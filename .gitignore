@@ -16,8 +16,8 @@ dist-ssr
 .env
 .env.local
 
-# Generated — contains API keys in photo URLs; run `npm run fetch-places` to regenerate
-src/data/places.ts
+# Generated — run `npm run fetch-places` to add photos (requires local API key)
+# src/data/places.ts is committed without photoUrls so Vercel can build
 
 # Editor directories and files
 .vscode/*
@@ -29,4 +29,3 @@ src/data/places.ts
 *.njsproj
 *.sln
 *.sw?
-src/data/places.ts
