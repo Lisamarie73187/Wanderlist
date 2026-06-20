@@ -17,8 +17,7 @@ export function ItineraryList({ places, selectedId, onSelect }: ItineraryListPro
   return (
     <div
       style={{
-        width: '460px',
-        minWidth: '400px',
+        width: '100%',
         height: '100vh',
         overflowY: 'auto',
         backgroundColor: '#fdf4ff',
