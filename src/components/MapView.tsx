@@ -1,0 +1,142 @@
+import { useEffect, useRef } from 'react';
+import mapboxgl from 'mapbox-gl';
+import 'mapbox-gl/dist/mapbox-gl.css';
+import type { Place } from '../types';
+
+const DAY_COLORS = ['#7c3aed', '#0d9488', '#db2777'];
+
+mapboxgl.accessToken = import.meta.env.VITE_MAPBOX_TOKEN;
+
+interface MapViewProps {
+  places: Place[];
+  selectedId: string | null;
+  onSelect: (place: Place) => void;
+}
+
+export function MapView({ places, selectedId, onSelect }: MapViewProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<mapboxgl.Map | null>(null);
+  const markersRef = useRef<Map<string, mapboxgl.Marker>>(new Map());
+
+  useEffect(() => {
+    if (!containerRef.current || mapRef.current) return;
+
+    const center: [number, number] =
+      places.length > 0 ? places[0].coordinates : [-98.5795, 39.8283];
+
+    const map = new mapboxgl.Map({
+      container: containerRef.current,
+      style: 'mapbox://styles/mapbox/streets-v12',
+      center,
+      zoom: places.length > 0 ? 13 : 4,
+    });
+
+    map.addControl(new mapboxgl.NavigationControl(), 'top-right');
+    mapRef.current = map;
+
+    map.on('load', () => {
+      places.forEach((place, index) => {
+        const pinColor = DAY_COLORS[(place.day - 1) % DAY_COLORS.length];
+
+        const el = document.createElement('div');
+        el.style.cssText = `
+          width: 28px;
+          height: 36px;
+          cursor: pointer;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+        `;
+
+        const bubble = document.createElement('div');
+        bubble.style.cssText = `
+          width: 28px;
+          height: 28px;
+          border-radius: 50% 50% 50% 0;
+          transform: rotate(-45deg);
+          background: ${pinColor};
+          border: 2px solid #fff;
+          box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          flex-shrink: 0;
+        `;
+
+        const label = document.createElement('span');
+        label.style.cssText = `
+          transform: rotate(45deg);
+          color: white;
+          font-weight: 700;
+          font-size: 11px;
+          line-height: 1;
+          display: block;
+        `;
+        label.textContent = String(index + 1);
+        bubble.appendChild(label);
+        el.appendChild(bubble);
+
+        const popup = new mapboxgl.Popup({ offset: 25, closeButton: false }).setHTML(`
+          <div style="font-family: system-ui; padding: 4px;">
+            <strong style="font-size: 14px;">${place.name}</strong>
+            <p style="margin: 4px 0 0; font-size: 12px; color: #6b7280;">${place.address}</p>
+            ${place.website ? `<a href="${place.website}" target="_blank" rel="noopener noreferrer" style="font-size: 12px; color: #7c3aed;">Visit Website →</a>` : ''}
+          </div>
+        `);
+
+        const marker = new mapboxgl.Marker({ element: el, anchor: 'bottom' })
+          .setLngLat(place.coordinates)
+          .setPopup(popup)
+          .addTo(map);
+
+        el.addEventListener('click', () => onSelect(place));
+        markersRef.current.set(place.id, marker);
+      });
+
+      if (places.length > 1) {
+        const bounds = places.reduce(
+          (b, p) => b.extend(p.coordinates as mapboxgl.LngLatLike),
+          new mapboxgl.LngLatBounds(places[0].coordinates, places[0].coordinates)
+        );
+        map.fitBounds(bounds, { padding: 60 });
+      }
+    });
+
+    return () => {
+      map.remove();
+      mapRef.current = null;
+    };
+    // Only run once on mount
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Fly to selected place and update marker colors
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !selectedId) return;
+
+    const place = places.find((p) => p.id === selectedId);
+    if (!place) return;
+
+    map.flyTo({ center: place.coordinates, zoom: 15, duration: 800 });
+
+    markersRef.current.forEach((marker, id) => {
+      const bubble = marker.getElement().firstElementChild as HTMLElement | null;
+      if (!bubble) return;
+      const place = places.find((p) => p.id === id);
+      const baseColor = place ? DAY_COLORS[(place.day - 1) % DAY_COLORS.length] : '#7c3aed';
+      bubble.style.background = id === selectedId ? '#f0abfc' : baseColor;
+      bubble.style.transform = id === selectedId ? 'rotate(-45deg) scale(1.2)' : 'rotate(-45deg) scale(1)';
+    });
+
+    const marker = markersRef.current.get(selectedId);
+    marker?.togglePopup();
+  }, [selectedId, places]);
+
+  return (
+    <div
+      ref={containerRef}
+      style={{ flex: 1, height: '100vh' }}
+    />
+  );
+}
