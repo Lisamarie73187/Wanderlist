@@ -11,7 +11,7 @@ interface ItineraryListProps {
   onEditPlace: (place: Place) => void;
   onDeletePlace: (place: Place) => void;
   onLogout: () => void;
-  onLogin: () => void;
+  onDashboard: () => void;
   shareButton: React.ReactNode;
 }
 
@@ -20,7 +20,7 @@ const DAY_COLORS = ['#7c3aed', '#0d9488', '#db2777'];
 export function ItineraryList({
   trip, places, selectedId, onSelect,
   isOwner, onAddPlace, onEditPlace, onDeletePlace,
-  onLogout, onLogin, shareButton,
+  onLogout, onDashboard, shareButton,
 }: ItineraryListProps) {
   const days = Array.from(new Set(places.map((p) => p.day))).sort((a, b) => a - b);
   const byDay = (day: number) => places.filter((p) => p.day === day);
@@ -48,28 +48,29 @@ export function ItineraryList({
           </div>
           <div style={{ display: 'flex', gap: '6px', flexShrink: 0, alignItems: 'center' }}>
             {shareButton}
-            {isOwner ? (
-              <button
-                onClick={onLogout}
-                style={{
-                  padding: '8px 14px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.3)',
-                  background: 'rgba(255,255,255,0.15)', color: '#fff',
-                  fontSize: '12px', fontWeight: '600', cursor: 'pointer',
-                }}
-              >
-                Sign Out
-              </button>
-            ) : (
-              <button
-                onClick={onLogin}
-                style={{
-                  padding: '8px 14px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.3)',
-                  background: 'rgba(255,255,255,0.15)', color: '#fff',
-                  fontSize: '12px', fontWeight: '600', cursor: 'pointer',
-                }}
-              >
-                ✏️ Edit
-              </button>
+            {isOwner && (
+              <>
+                <button
+                  onClick={onDashboard}
+                  style={{
+                    padding: '8px 14px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.3)',
+                    background: 'rgba(255,255,255,0.15)', color: '#fff',
+                    fontSize: '12px', fontWeight: '600', cursor: 'pointer',
+                  }}
+                >
+                  ← Trips
+                </button>
+                <button
+                  onClick={onLogout}
+                  style={{
+                    padding: '8px 14px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.3)',
+                    background: 'rgba(255,255,255,0.15)', color: '#fff',
+                    fontSize: '12px', fontWeight: '600', cursor: 'pointer',
+                  }}
+                >
+                  Sign Out
+                </button>
+              </>
             )}
           </div>
         </div>

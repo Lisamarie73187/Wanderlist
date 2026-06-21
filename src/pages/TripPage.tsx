@@ -88,7 +88,7 @@ export function TripPage() {
           onEditPlace={(p) => setEditPlace(p)}
           onDeletePlace={handleDelete}
           onLogout={handleLogout}
-          onLogin={() => navigate('/')}
+          onDashboard={() => navigate('/dashboard')}
           shareButton={<ShareButton />}
         />
       </div>
