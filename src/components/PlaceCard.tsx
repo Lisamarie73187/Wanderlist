@@ -1,11 +1,23 @@
 import type { Place } from '../types';
 
+const CATEGORY_COLORS: Record<string, { bg: string; text: string }> = {
+  Winery:     { bg: '#fdf2f8', text: '#9d174d' },   // deep rose
+  Attraction: { bg: '#fffbeb', text: '#b45309' },   // amber
+  Park:       { bg: '#f0fdf4', text: '#166534' },   // forest green
+  Restaurant: { bg: '#fff7ed', text: '#c2410c' },   // burnt orange
+  Lodging:    { bg: '#f0f9ff', text: '#0369a1' },   // slate blue
+  Place:      { bg: '#f8fafc', text: '#475569' },   // slate gray
+};
+
 interface PlaceCardProps {
   place: Place;
   isSelected: boolean;
   onSelect: (place: Place) => void;
   index: number;
   accentColor: string;
+  isEditMode?: boolean;
+  onEdit?: (place: Place) => void;
+  onDelete?: (place: Place) => void;
 }
 
 function StarRating({ rating, reviewCount }: { rating: number; reviewCount?: number }) {
@@ -26,7 +38,7 @@ function StarRating({ rating, reviewCount }: { rating: number; reviewCount?: num
   );
 }
 
-export function PlaceCard({ place, isSelected, onSelect, index, accentColor }: PlaceCardProps) {
+export function PlaceCard({ place, isSelected, onSelect, index, accentColor, isEditMode, onEdit, onDelete }: PlaceCardProps) {
   return (
     <div
       onClick={() => onSelect(place)}
@@ -96,24 +108,42 @@ export function PlaceCard({ place, isSelected, onSelect, index, accentColor }: P
         )}
 
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px' }}>
-          <h3 style={{ margin: 0, fontSize: '15px', fontWeight: '600', color: '#1e1b4b', lineHeight: '1.3' }}>
+          <h3 style={{ margin: 0, fontSize: '15px', fontWeight: '600', color: '#1e1b4b', lineHeight: '1.3', flex: 1 }}>
             {place.name}
           </h3>
-          {place.category && (
-            <span
-              style={{
-                flexShrink: 0,
-                padding: '2px 8px',
-                borderRadius: '12px',
-                backgroundColor: `${accentColor}18`,
-                color: accentColor,
-                fontSize: '11px',
-                fontWeight: '600',
-              }}
-            >
-              {place.category}
-            </span>
-          )}
+          <div style={{ display: 'flex', gap: '4px', alignItems: 'center', flexShrink: 0 }}>
+            {isEditMode && (
+              <>
+                <button
+                  onClick={(e) => { e.stopPropagation(); onEdit?.(place); }}
+                  title="Edit"
+                  style={{ border: 'none', background: 'none', cursor: 'pointer', fontSize: '15px', padding: '2px 4px', borderRadius: '4px', color: '#7c3aed' }}
+                >✏️</button>
+                <button
+                  onClick={(e) => { e.stopPropagation(); onDelete?.(place); }}
+                  title="Remove"
+                  style={{ border: 'none', background: 'none', cursor: 'pointer', fontSize: '15px', padding: '2px 4px', borderRadius: '4px', color: '#ef4444' }}
+                >🗑</button>
+              </>
+            )}
+            {place.category && (() => {
+              const cat = CATEGORY_COLORS[place.category] ?? { bg: '#f8fafc', text: '#475569' };
+              return (
+                <span style={{
+                  flexShrink: 0,
+                  padding: '2px 8px',
+                  borderRadius: '12px',
+                  backgroundColor: cat.bg,
+                  color: cat.text,
+                  fontSize: '11px',
+                  fontWeight: '700',
+                  border: `1px solid ${cat.text}30`,
+                }}>
+                  {place.category}
+                </span>
+              );
+            })()}
+          </div>
         </div>
 
         {place.rating && (
@@ -145,15 +175,25 @@ export function PlaceCard({ place, isSelected, onSelect, index, accentColor }: P
           </p>
         )}
 
-        {place.phone && (
-          <a
-            href={`tel:${place.phone}`}
-            onClick={(e) => e.stopPropagation()}
-            style={{ display: 'block', marginTop: '8px', fontSize: '12px', color: '#0d9488', textDecoration: 'none' }}
-          >
-            {place.phone}
-          </a>
-        )}
+        {place.appointments && (() => {
+          const appt = {
+            'Required':    { icon: '📅', label: 'Appointment required', bg: '#fef3c7', color: '#92400e', border: '#fde68a' },
+            'Recommended': { icon: '📋', label: 'Appointment recommended', bg: '#eff6ff', color: '#1e40af', border: '#bfdbfe' },
+            'walk ins':    { icon: '🚶', label: 'Walk-ins welcome', bg: '#f0fdf4', color: '#166534', border: '#bbf7d0' },
+          }[place.appointments];
+          if (!appt) return null;
+          return (
+            <div style={{
+              display: 'inline-flex', alignItems: 'center', gap: '5px',
+              marginTop: '8px', padding: '4px 10px', borderRadius: '6px',
+              fontSize: '12px', fontWeight: '600',
+              backgroundColor: appt.bg, color: appt.color,
+              border: `1px solid ${appt.border}`,
+            }}>
+              {appt.icon} {appt.label}
+            </div>
+          );
+        })()}
 
         <div style={{ display: 'flex', gap: '8px', marginTop: '10px', flexWrap: 'wrap' }}>
           {place.website && (
@@ -192,6 +232,24 @@ export function PlaceCard({ place, isSelected, onSelect, index, accentColor }: P
               }}
             >
               Menu →
+            </a>
+          )}
+          {place.phone && (
+            <a
+              href={`tel:${place.phone}`}
+              onClick={(e) => e.stopPropagation()}
+              style={{
+                padding: '5px 12px',
+                borderRadius: '6px',
+                backgroundColor: '#f0fdf4',
+                color: '#166534',
+                border: '1px solid #bbf7d0',
+                fontSize: '12px',
+                fontWeight: '500',
+                textDecoration: 'none',
+              }}
+            >
+              📞 Call
             </a>
           )}
         </div>

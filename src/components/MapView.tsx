@@ -11,13 +11,16 @@ interface MapViewProps {
   places: Place[];
   selectedId: string | null;
   onSelect: (place: Place) => void;
+  visible?: boolean;
 }
 
-export function MapView({ places, selectedId, onSelect }: MapViewProps) {
+export function MapView({ places, selectedId, onSelect, visible = true }: MapViewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);
   const markersRef = useRef<Map<string, mapboxgl.Marker>>(new Map());
+  const mapReadyRef = useRef(false);
 
+  // Initialize map once
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
 
@@ -35,52 +38,56 @@ export function MapView({ places, selectedId, onSelect }: MapViewProps) {
     mapRef.current = map;
 
     map.on('load', () => {
+      mapReadyRef.current = true;
+      // Trigger marker creation now that map is ready
+      map.fire('places-ready');
+    });
+
+    return () => {
+      map.remove();
+      mapRef.current = null;
+      mapReadyRef.current = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Re-create markers whenever places changes (or map becomes ready)
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    const addMarkers = () => {
+      if (!mapReadyRef.current) return;
+
+      // Remove existing markers
+      markersRef.current.forEach((m) => m.remove());
+      markersRef.current.clear();
+
       places.forEach((place, index) => {
         const pinColor = DAY_COLORS[(place.day - 1) % DAY_COLORS.length];
 
         const el = document.createElement('div');
-        el.style.cssText = `
-          width: 28px;
-          height: 36px;
-          cursor: pointer;
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-        `;
+        el.style.cssText = `width:28px;height:36px;cursor:pointer;display:flex;flex-direction:column;align-items:center;`;
 
         const bubble = document.createElement('div');
         bubble.style.cssText = `
-          width: 28px;
-          height: 28px;
-          border-radius: 50% 50% 50% 0;
-          transform: rotate(-45deg);
-          background: ${pinColor};
-          border: 2px solid #fff;
-          box-shadow: 0 2px 6px rgba(0,0,0,0.35);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          flex-shrink: 0;
+          width:28px;height:28px;border-radius:50% 50% 50% 0;
+          transform:rotate(-45deg);background:${pinColor};
+          border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.35);
+          display:flex;align-items:center;justify-content:center;flex-shrink:0;
         `;
 
         const label = document.createElement('span');
-        label.style.cssText = `
-          transform: rotate(45deg);
-          color: white;
-          font-weight: 700;
-          font-size: 11px;
-          line-height: 1;
-          display: block;
-        `;
+        label.style.cssText = `transform:rotate(45deg);color:white;font-weight:700;font-size:11px;line-height:1;display:block;`;
         label.textContent = String(index + 1);
         bubble.appendChild(label);
         el.appendChild(bubble);
 
         const popup = new mapboxgl.Popup({ offset: 25, closeButton: false }).setHTML(`
-          <div style="font-family: system-ui; padding: 4px;">
-            <strong style="font-size: 14px;">${place.name}</strong>
-            <p style="margin: 4px 0 0; font-size: 12px; color: #6b7280;">${place.address}</p>
-            ${place.website ? `<a href="${place.website}" target="_blank" rel="noopener noreferrer" style="font-size: 12px; color: #7c3aed;">Visit Website →</a>` : ''}
+          <div style="font-family:system-ui;padding:4px;">
+            <strong style="font-size:14px;">${place.name}</strong>
+            <p style="margin:4px 0 0;font-size:12px;color:#6b7280;">${place.address}</p>
+            ${place.website ? `<a href="${place.website}" target="_blank" rel="noopener noreferrer" style="font-size:12px;color:#7c3aed;">Visit Website →</a>` : ''}
           </div>
         `);
 
@@ -96,21 +103,28 @@ export function MapView({ places, selectedId, onSelect }: MapViewProps) {
       if (places.length > 1) {
         const bounds = places.reduce(
           (b, p) => b.extend(p.coordinates as mapboxgl.LngLatLike),
-          new mapboxgl.LngLatBounds(places[0].coordinates, places[0].coordinates)
+          new mapboxgl.LngLatBounds(places[0].coordinates, places[0].coordinates),
         );
         map.fitBounds(bounds, { padding: 60 });
       }
-    });
-
-    return () => {
-      map.remove();
-      mapRef.current = null;
     };
-    // Only run once on mount
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
-  // Fly to selected place and update marker colors
+    if (mapReadyRef.current) {
+      addMarkers();
+    } else {
+      map.once('places-ready', addMarkers);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [places]);
+
+  // Resize when becoming visible (mobile tab switch)
+  useEffect(() => {
+    if (visible && mapRef.current) {
+      setTimeout(() => mapRef.current?.resize(), 0);
+    }
+  }, [visible]);
+
+  // Fly to selected and update marker highlight
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !selectedId) return;
@@ -123,8 +137,8 @@ export function MapView({ places, selectedId, onSelect }: MapViewProps) {
     markersRef.current.forEach((marker, id) => {
       const bubble = marker.getElement().firstElementChild as HTMLElement | null;
       if (!bubble) return;
-      const place = places.find((p) => p.id === id);
-      const baseColor = place ? DAY_COLORS[(place.day - 1) % DAY_COLORS.length] : '#7c3aed';
+      const p = places.find((x) => x.id === id);
+      const baseColor = p ? DAY_COLORS[(p.day - 1) % DAY_COLORS.length] : '#7c3aed';
       bubble.style.background = id === selectedId ? '#f0abfc' : baseColor;
       bubble.style.transform = id === selectedId ? 'rotate(-45deg) scale(1.2)' : 'rotate(-45deg) scale(1)';
     });
