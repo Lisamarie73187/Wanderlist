@@ -1,16 +1,15 @@
 import { useState } from 'react';
+import { supabase } from '../lib/supabase';
 import type { Place } from '../types';
 
 interface EditPlaceModalProps {
   place: Place;
-  tripId: string;
-  token: string;
   maxDay: number;
   onClose: () => void;
   onSaved: () => void;
 }
 
-export function EditPlaceModal({ place, tripId, token, maxDay, onClose, onSaved }: EditPlaceModalProps) {
+export function EditPlaceModal({ place, maxDay, onClose, onSaved }: EditPlaceModalProps) {
   const [day, setDay] = useState(place.day);
   const [longDescription, setLongDescription] = useState(place.longDescription ?? '');
   const [appointments, setAppointments] = useState<Place['appointments'] | ''>(place.appointments ?? '');
@@ -22,32 +21,25 @@ export function EditPlaceModal({ place, tripId, token, maxDay, onClose, onSaved 
   async function handleSave() {
     setLoading(true);
     setError('');
-    try {
-      const res = await fetch('/api/places/mutate', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'update',
-          token,
-          tripId,
-          placeId: place.id,
-          place: {
-            day,
-            longDescription: longDescription || undefined,
-            appointments: appointments || undefined,
-            notes: notes || undefined,
-            menuUrl: menuUrl || undefined,
-          },
-        }),
-      });
-      if (!res.ok) { setError('Failed to save'); return; }
+
+    const { error: updateErr } = await supabase
+      .from('places')
+      .update({
+        day,
+        long_description: longDescription || null,
+        appointments: appointments || null,
+        notes: notes || null,
+        menu_url: menuUrl || null,
+      })
+      .eq('id', place.id);
+
+    if (updateErr) {
+      setError('Failed to save');
+    } else {
       onSaved();
       onClose();
-    } catch {
-      setError('Something went wrong');
-    } finally {
-      setLoading(false);
     }
+    setLoading(false);
   }
 
   return (

@@ -1,16 +1,17 @@
 import { useState, useRef, useCallback } from 'react';
+import { supabase } from '../lib/supabase';
 import { searchPlaces, getPlaceDetail, type PlaceSearchResult } from '../lib/placesApi';
 import type { Place } from '../types';
 
 interface AddPlaceModalProps {
   tripId: string;
-  token: string;
+  userId: string;
   maxDay: number;
   onClose: () => void;
   onAdded: () => void;
 }
 
-export function AddPlaceModal({ tripId, token, maxDay, onClose, onAdded }: AddPlaceModalProps) {
+export function AddPlaceModal({ tripId, userId, maxDay, onClose, onAdded }: AddPlaceModalProps) {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<PlaceSearchResult[]>([]);
   const [selected, setSelected] = useState<PlaceSearchResult | null>(null);
@@ -59,31 +60,47 @@ export function AddPlaceModal({ tripId, token, maxDay, onClose, onAdded }: AddPl
     if (!selected) return;
     setLoading(true);
     setError('');
-    try {
-      const res = await fetch('/api/places/mutate', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'insert',
-          token,
-          tripId,
-          place: {
-            ...selected,
-            day,
-            longDescription: longDescription || undefined,
-            appointments: appointments || undefined,
-            notes: notes || undefined,
-          },
-        }),
-      });
-      if (!res.ok) { setError('Failed to add place'); return; }
+
+    const { data: last } = await supabase
+      .from('places')
+      .select('order_index')
+      .eq('trip_id', tripId)
+      .eq('day', day)
+      .order('order_index', { ascending: false })
+      .limit(1)
+      .single();
+
+    const orderIndex = last ? (last.order_index as number) + 1 : 0;
+
+    const { error: insertErr } = await supabase.from('places').insert({
+      trip_id: tripId,
+      user_id: userId,
+      order_index: orderIndex,
+      day,
+      name: selected.name,
+      address: selected.address,
+      lng: selected.coordinates[0],
+      lat: selected.coordinates[1],
+      website: selected.website ?? null,
+      phone: selected.phone ?? null,
+      rating: selected.rating ?? null,
+      review_count: selected.reviewCount ?? null,
+      category: selected.category ?? null,
+      hours: selected.hours ?? null,
+      photo_url: selected.photoUrl ?? null,
+      google_place_id: selected.googlePlaceId ?? null,
+      long_description: longDescription || null,
+      appointments: appointments || null,
+      notes: notes || null,
+    });
+
+    if (insertErr) {
+      setError('Failed to add place');
+    } else {
       onAdded();
       onClose();
-    } catch {
-      setError('Something went wrong');
-    } finally {
-      setLoading(false);
     }
+    setLoading(false);
   }
 
   return (
@@ -92,18 +109,19 @@ export function AddPlaceModal({ tripId, token, maxDay, onClose, onAdded }: AddPl
       style={{
         position: 'fixed', inset: 0, zIndex: 500,
         background: 'rgba(0,0,0,0.5)',
-        display: 'flex', alignItems: 'flex-end', justifyContent: 'center',
-        padding: '0',
+        display: 'flex', alignItems: 'flex-start', justifyContent: 'center',
+        padding: '40px 16px 0',
+        overflowY: 'auto',
       }}
     >
       <div
         onClick={(e) => e.stopPropagation()}
         style={{
-          background: '#fff', borderRadius: '20px 20px 0 0',
+          background: '#fff', borderRadius: '20px',
           width: '100%', maxWidth: '560px',
-          maxHeight: '90vh', overflowY: 'auto',
+          marginBottom: '40px',
           padding: '24px 24px 40px',
-          boxShadow: '0 -8px 40px rgba(0,0,0,0.2)',
+          boxShadow: '0 8px 40px rgba(0,0,0,0.2)',
         }}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
@@ -111,7 +129,6 @@ export function AddPlaceModal({ tripId, token, maxDay, onClose, onAdded }: AddPl
           <button onClick={onClose} style={{ border: 'none', background: 'none', fontSize: '22px', cursor: 'pointer', color: '#9ca3af' }}>×</button>
         </div>
 
-        {/* Search */}
         <div style={{ position: 'relative', marginBottom: '16px' }}>
           <input
             type="text"
@@ -132,7 +149,7 @@ export function AddPlaceModal({ tripId, token, maxDay, onClose, onAdded }: AddPl
           )}
           {results.length > 0 && !selected && (
             <div style={{
-              position: 'absolute', top: '100%', left: 0, right: 0, zIndex: 10,
+              position: 'absolute', top: '100%', left: 0, right: 0, zIndex: 600,
               background: '#fff', border: '1px solid #e5e7eb', borderRadius: '10px',
               boxShadow: '0 4px 20px rgba(0,0,0,0.12)', marginTop: '4px', overflow: 'hidden',
             }}>
@@ -156,7 +173,6 @@ export function AddPlaceModal({ tripId, token, maxDay, onClose, onAdded }: AddPl
           )}
         </div>
 
-        {/* Preview */}
         {selected && (
           <div style={{ background: '#f9fafb', borderRadius: '12px', padding: '16px', marginBottom: '20px' }}>
             {selected.photoUrl && (
@@ -174,7 +190,6 @@ export function AddPlaceModal({ tripId, token, maxDay, onClose, onAdded }: AddPl
           </div>
         )}
 
-        {/* Form fields */}
         {selected && (
           <>
             <label style={{ display: 'block', marginBottom: '14px' }}>
@@ -227,8 +242,7 @@ export function AddPlaceModal({ tripId, token, maxDay, onClose, onAdded }: AddPl
                 width: '100%', padding: '14px', borderRadius: '12px', border: 'none',
                 background: 'linear-gradient(135deg, #7c3aed 0%, #db2777 100%)',
                 color: '#fff', fontSize: '15px', fontWeight: '700',
-                cursor: loading ? 'not-allowed' : 'pointer',
-                opacity: loading ? 0.7 : 1,
+                cursor: loading ? 'not-allowed' : 'pointer', opacity: loading ? 0.7 : 1,
               }}
             >
               {loading ? 'Adding…' : '+ Add to Itinerary'}

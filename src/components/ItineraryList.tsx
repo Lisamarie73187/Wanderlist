@@ -6,12 +6,12 @@ interface ItineraryListProps {
   places: Place[];
   selectedId: string | null;
   onSelect: (place: Place) => void;
-  isEditMode: boolean;
+  isOwner: boolean;
   onAddPlace: () => void;
   onEditPlace: (place: Place) => void;
   onDeletePlace: (place: Place) => void;
-  onEditTrip: () => void;
   onLogout: () => void;
+  onLogin: () => void;
   shareButton: React.ReactNode;
 }
 
@@ -19,8 +19,8 @@ const DAY_COLORS = ['#7c3aed', '#0d9488', '#db2777'];
 
 export function ItineraryList({
   trip, places, selectedId, onSelect,
-  isEditMode, onAddPlace, onEditPlace, onDeletePlace,
-  onEditTrip, onLogout, shareButton,
+  isOwner, onAddPlace, onEditPlace, onDeletePlace,
+  onLogout, onLogin, shareButton,
 }: ItineraryListProps) {
   const days = Array.from(new Set(places.map((p) => p.day))).sort((a, b) => a - b);
   const byDay = (day: number) => places.filter((p) => p.day === day);
@@ -32,7 +32,6 @@ export function ItineraryList({
       backgroundColor: '#fdf4ff', borderRight: '1px solid #e9d5ff',
       display: 'flex', flexDirection: 'column',
     }}>
-      {/* Header */}
       <div style={{
         padding: '20px 20px 14px',
         background: 'linear-gradient(135deg, #7c3aed 0%, #db2777 100%)',
@@ -49,7 +48,7 @@ export function ItineraryList({
           </div>
           <div style={{ display: 'flex', gap: '6px', flexShrink: 0, alignItems: 'center' }}>
             {shareButton}
-            {isEditMode ? (
+            {isOwner ? (
               <button
                 onClick={onLogout}
                 style={{
@@ -58,11 +57,11 @@ export function ItineraryList({
                   fontSize: '12px', fontWeight: '600', cursor: 'pointer',
                 }}
               >
-                Lock
+                Sign Out
               </button>
             ) : (
               <button
-                onClick={onEditTrip}
+                onClick={onLogin}
                 style={{
                   padding: '8px 14px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.3)',
                   background: 'rgba(255,255,255,0.15)', color: '#fff',
@@ -75,7 +74,7 @@ export function ItineraryList({
           </div>
         </div>
 
-        {isEditMode && (
+        {isOwner && (
           <button
             onClick={onAddPlace}
             style={{
@@ -90,13 +89,12 @@ export function ItineraryList({
         )}
       </div>
 
-      {/* Place list */}
       <div style={{ padding: '20px' }}>
         {days.length === 0 && (
           <div style={{ padding: '40px 16px', textAlign: 'center', color: '#9ca3af' }}>
             <p style={{ fontSize: '24px', marginBottom: '8px' }}>🏔️</p>
             <p style={{ fontWeight: '600', color: '#6b7280' }}>No places yet.</p>
-            {isEditMode && <p style={{ fontSize: '13px' }}>Click "+ Add a Place" to get started.</p>}
+            {isOwner && <p style={{ fontSize: '13px' }}>Click "+ Add a Place" to get started.</p>}
           </div>
         )}
 
@@ -123,7 +121,7 @@ export function ItineraryList({
                   isSelected={selectedId === place.id}
                   onSelect={onSelect}
                   accentColor={color}
-                  isEditMode={isEditMode}
+                  isEditMode={isOwner}
                   onEdit={onEditPlace}
                   onDelete={onDeletePlace}
                 />

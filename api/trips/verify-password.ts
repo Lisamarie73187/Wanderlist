@@ -3,6 +3,7 @@ import { supabaseAdmin } from '../_lib/supabaseAdmin.js';
 import { signToken } from '../_lib/auth.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
+  console.log('ENV CHECK', process.env.SUPABASE_URL, process.env.VITE_SUPABASE_URL);
   if (req.method !== 'POST') return res.status(405).end();
 
   const { slug, password } = req.body as { slug?: string; password?: string };

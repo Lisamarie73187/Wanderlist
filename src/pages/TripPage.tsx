@@ -1,27 +1,26 @@
 import { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { ItineraryList } from '../components/ItineraryList';
 import { MapView } from '../components/MapView';
 import { PlaceDrawer } from '../components/PlaceDrawer';
-import { TripLogin } from '../components/TripLogin';
 import { AddPlaceModal } from '../components/AddPlaceModal';
 import { EditPlaceModal } from '../components/EditPlaceModal';
 import { ShareButton } from '../components/ShareButton';
 import { useTrip } from '../hooks/useTrip';
-import { useEditSession } from '../hooks/useEditSession';
-import { getSession } from '../lib/session';
+import { useAuth } from '../hooks/useAuth';
+import { supabase } from '../lib/supabase';
 import type { Place } from '../types';
 
 export function TripPage() {
   const { slug } = useParams<{ slug: string }>();
+  const navigate = useNavigate();
+  const { user, loading: authLoading } = useAuth();
   const { trip, places, loading, error, refetch } = useTrip(slug!);
-  const { isEditMode, login, logout } = useEditSession(slug!);
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [drawerPlace, setDrawerPlace] = useState<Place | null>(null);
   const [mobileView, setMobileView] = useState<'list' | 'map'>('list');
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
-  const [showLogin, setShowLogin] = useState(false);
   const [showAddPlace, setShowAddPlace] = useState(false);
   const [editPlace, setEditPlace] = useState<Place | null>(null);
 
@@ -31,26 +30,22 @@ export function TripPage() {
     return () => window.removeEventListener('resize', handler);
   }, []);
 
-  function handleSelect(place: Place) {
-    setSelectedId(place.id === selectedId ? null : place.id);
-    setDrawerPlace(place);
+  const isOwner = !!(user && trip && trip.userId === user.id);
+
+  async function handleDelete(place: Place) {
+    if (!window.confirm(`Remove "${place.name}" from this itinerary?`)) return;
+    await supabase.from('places').delete().eq('id', place.id);
+    refetch();
   }
 
-  function handleDelete(place: Place) {
-    if (!window.confirm(`Remove "${place.name}" from this itinerary?`)) return;
-    const session = getSession(slug!);
-    if (!session) return;
-    fetch('/api/places/mutate', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'delete', token: session.token, tripId: session.tripId, placeId: place.id }),
-    }).then(() => refetch());
+  async function handleLogout() {
+    await supabase.auth.signOut();
+    navigate('/dashboard');
   }
 
   const maxDay = places.length > 0 ? Math.max(...places.map((p) => p.day)) : 3;
-  const session = getSession(slug!);
 
-  if (loading) {
+  if (authLoading || loading) {
     return (
       <div style={{ height: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'system-ui' }}>
         <div style={{ textAlign: 'center', color: '#6b7280' }}>
@@ -75,7 +70,6 @@ export function TripPage() {
 
   return (
     <div style={{ display: 'flex', height: '100vh', overflow: 'hidden', fontFamily: 'system-ui, -apple-system, sans-serif' }}>
-      {/* List panel */}
       <div style={{
         width: isMobile ? '100%' : '460px',
         minWidth: isMobile ? 'unset' : '400px',
@@ -88,18 +82,17 @@ export function TripPage() {
           trip={trip}
           places={places}
           selectedId={selectedId}
-          onSelect={handleSelect}
-          isEditMode={isEditMode}
+          onSelect={(place) => { setSelectedId(place.id === selectedId ? null : place.id); setDrawerPlace(place); }}
+          isOwner={isOwner}
           onAddPlace={() => setShowAddPlace(true)}
           onEditPlace={(p) => setEditPlace(p)}
           onDeletePlace={handleDelete}
-          onEditTrip={() => setShowLogin(true)}
-          onLogout={logout}
+          onLogout={handleLogout}
+          onLogin={() => navigate('/')}
           shareButton={<ShareButton />}
         />
       </div>
 
-      {/* Map panel */}
       <div style={{
         flex: 1,
         display: isMobile && mobileView !== 'map' ? 'none' : 'block',
@@ -115,15 +108,13 @@ export function TripPage() {
         />
       </div>
 
-      {/* Detail drawer */}
       <PlaceDrawer
         place={drawerPlace}
         onClose={() => setDrawerPlace(null)}
-        isEditMode={isEditMode}
+        isEditMode={isOwner}
         onEdit={(p) => setEditPlace(p)}
       />
 
-      {/* Mobile toggle */}
       {isMobile && (
         <div style={{
           position: 'fixed', bottom: '20px', left: '50%', transform: 'translateX(-50%)',
@@ -142,28 +133,18 @@ export function TripPage() {
         </div>
       )}
 
-      {/* Modals */}
-      {showLogin && (
-        <TripLogin
-          slug={slug!}
-          onSuccess={(s) => { login(s); setShowLogin(false); }}
-          onClose={() => setShowLogin(false)}
-        />
-      )}
-      {showAddPlace && session && (
+      {showAddPlace && user && (
         <AddPlaceModal
-          tripId={session.tripId}
-          token={session.token}
+          tripId={trip.id}
+          userId={user.id}
           maxDay={maxDay}
           onClose={() => setShowAddPlace(false)}
           onAdded={refetch}
         />
       )}
-      {editPlace && session && (
+      {editPlace && (
         <EditPlaceModal
           place={editPlace}
-          tripId={session.tripId}
-          token={session.token}
           maxDay={maxDay}
           onClose={() => setEditPlace(null)}
           onSaved={refetch}

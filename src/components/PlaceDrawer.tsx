@@ -1,5 +1,59 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import type { Place } from '../types';
+
+const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+function HoursDisplay({ hours }: { hours: string }) {
+  const [expanded, setExpanded] = useState(false);
+  const days = hours.split(' | ');
+  const todayName = DAY_NAMES[new Date().getDay()];
+  const todayLine = days.find((d) => d.startsWith(todayName));
+  const todayHours = todayLine ? todayLine.replace(`${todayName}: `, '') : null;
+
+  return (
+    <div style={{ margin: '14px 0 0' }}>
+      <button
+        onClick={() => setExpanded((x) => !x)}
+        style={{
+          display: 'flex', alignItems: 'center', gap: '8px',
+          width: '100%', textAlign: 'left',
+          padding: '10px 14px', borderRadius: '8px',
+          backgroundColor: '#f0fdf4', border: '1px solid #bbf7d0',
+          cursor: 'pointer',
+        }}
+      >
+        <span style={{ fontSize: '15px' }}>🕐</span>
+        <span style={{ fontSize: '13px', color: '#166534', fontWeight: '600', flex: 1 }}>
+          {todayHours ?? days[0]}
+        </span>
+        <span style={{ fontSize: '11px', color: '#6b7280' }}>{expanded ? '▲' : '▼'}</span>
+      </button>
+      {expanded && (
+        <div style={{
+          backgroundColor: '#f9fafb', borderRadius: '0 0 8px 8px',
+          border: '1px solid #e5e7eb', borderTop: 'none',
+          padding: '8px 14px',
+        }}>
+          {days.map((line) => {
+            const [day, time] = line.split(': ');
+            const isToday = day === todayName;
+            return (
+              <div key={day} style={{
+                display: 'flex', justifyContent: 'space-between',
+                padding: '4px 0', fontSize: '12px',
+                fontWeight: isToday ? '700' : '400',
+                color: isToday ? '#1e1b4b' : '#6b7280',
+              }}>
+                <span>{day}</span>
+                <span>{time}</span>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
 
 const DAY_COLORS = ['#7c3aed', '#0d9488', '#db2777'];
 
@@ -17,6 +71,7 @@ interface PlaceDrawerProps {
   onClose: () => void;
   isEditMode?: boolean;
   onEdit?: (place: Place) => void;
+  isMobile?: boolean;
 }
 
 export function PlaceDrawer({ place, onClose, isEditMode, onEdit }: PlaceDrawerProps) {
@@ -44,12 +99,13 @@ export function PlaceDrawer({ place, onClose, isEditMode, onEdit }: PlaceDrawerP
 
   return (
     <>
-      {/* Backdrop */}
+      {/* Backdrop — only over the list panel */}
       <div
         onClick={onClose}
         style={{
-          position: 'fixed', inset: 0,
-          backgroundColor: 'rgba(0,0,0,0.45)',
+          position: 'fixed', top: 0, bottom: 0, left: 0,
+          width: 'min(460px, 100vw)',
+          backgroundColor: 'rgba(0,0,0,0.3)',
           zIndex: 300,
           animation: 'fadeIn 0.2s ease',
         }}
@@ -60,7 +116,8 @@ export function PlaceDrawer({ place, onClose, isEditMode, onEdit }: PlaceDrawerP
         position: 'fixed',
         bottom: 0,
         left: 0,
-        right: 0,
+        right: 'auto',
+        width: 'min(460px, 100vw)',
         maxHeight: '90vh',
         backgroundColor: '#fff',
         borderRadius: '20px 20px 0 0',
@@ -155,19 +212,7 @@ export function PlaceDrawer({ place, onClose, isEditMode, onEdit }: PlaceDrawerP
           <p style={{ margin: '4px 0 0', fontSize: '13px', color: '#6b7280' }}>{place.address}</p>
 
           {/* Hours */}
-          {place.hours && (
-            <div style={{
-              display: 'flex', alignItems: 'flex-start', gap: '8px',
-              margin: '14px 0 0',
-              padding: '10px 14px',
-              backgroundColor: '#f0fdf4',
-              borderRadius: '8px',
-              border: '1px solid #bbf7d0',
-            }}>
-              <span style={{ fontSize: '16px' }}>🕐</span>
-              <span style={{ fontSize: '13px', color: '#166534', fontWeight: '500' }}>{place.hours}</span>
-            </div>
-          )}
+          {place.hours && <HoursDisplay hours={place.hours} />}
 
           {/* Appointment */}
           {place.appointments && (() => {

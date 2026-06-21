@@ -1,6 +1,10 @@
 {
+  "installCommand": "npm install",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
   "rewrites": [
     { "source": "/trip/:slug", "destination": "/index.html" },
+    { "source": "/dashboard",  "destination": "/index.html" },
     { "source": "/",           "destination": "/index.html" }
   ]
 }

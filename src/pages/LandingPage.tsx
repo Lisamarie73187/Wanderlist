@@ -1,37 +1,40 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { saveSession } from '../lib/session';
+import { supabase } from '../lib/supabase';
+
+type Mode = 'login' | 'signup';
 
 export function LandingPage() {
   const navigate = useNavigate();
-  const [name, setName] = useState('');
+  const [mode, setMode] = useState<Mode>('login');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [confirm, setConfirm] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  async function handleCreate(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (password !== confirm) { setError('Passwords do not match'); return; }
-    if (password.length < 4) { setError('Password must be at least 4 characters'); return; }
     setLoading(true);
     setError('');
 
-    try {
-      const res = await fetch('/api/trips/create', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, password }),
-      });
-      if (!res.ok) { setError('Failed to create trip. Try again.'); return; }
-      const data = await res.json();
-      saveSession(data.slug, { tripId: data.tripId, token: data.token, expiresAt: data.expiresAt });
-      navigate(`/trip/${data.slug}`);
-    } catch {
-      setError('Something went wrong. Try again.');
-    } finally {
-      setLoading(false);
+    if (mode === 'signup') {
+      const { error: authErr } = await supabase.auth.signUp({ email, password });
+      if (authErr) {
+        setError(authErr.message);
+        setLoading(false);
+        return;
+      }
+    } else {
+      const { error: authErr } = await supabase.auth.signInWithPassword({ email, password });
+      if (authErr) {
+        setError(authErr.message);
+        setLoading(false);
+        return;
+      }
     }
+
+    navigate('/dashboard');
+    setLoading(false);
   }
 
   return (
@@ -58,48 +61,30 @@ export function LandingPage() {
             Trip Planner
           </h1>
           <p style={{ margin: 0, color: '#6b7280', fontSize: '15px' }}>
-            Create a shared travel itinerary
+            {mode === 'login' ? 'Sign in to your account' : 'Create your account'}
           </p>
         </div>
 
-        <form onSubmit={handleCreate}>
+        <form onSubmit={handleSubmit}>
           <label style={{ display: 'block', marginBottom: '16px' }}>
-            <span style={{ fontSize: '13px', fontWeight: '600', color: '#374151', display: 'block', marginBottom: '6px' }}>
-              Trip name
-            </span>
+            <span style={labelStyle}>Email</span>
             <input
-              type="text"
-              placeholder="e.g. Oregon Wine Country 2026"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              required
-              style={inputStyle}
-            />
-          </label>
-
-          <label style={{ display: 'block', marginBottom: '16px' }}>
-            <span style={{ fontSize: '13px', fontWeight: '600', color: '#374151', display: 'block', marginBottom: '6px' }}>
-              Password
-            </span>
-            <input
-              type="password"
-              placeholder="Share this to allow co-editing"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              type="email"
+              placeholder="you@example.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
               required
               style={inputStyle}
             />
           </label>
 
           <label style={{ display: 'block', marginBottom: '24px' }}>
-            <span style={{ fontSize: '13px', fontWeight: '600', color: '#374151', display: 'block', marginBottom: '6px' }}>
-              Confirm password
-            </span>
+            <span style={labelStyle}>Password</span>
             <input
               type="password"
-              placeholder="Confirm password"
-              value={confirm}
-              onChange={(e) => setConfirm(e.target.value)}
+              placeholder="••••••••"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
               required
               style={inputStyle}
             />
@@ -111,36 +96,39 @@ export function LandingPage() {
 
           <button
             type="submit"
-            disabled={loading || !name || !password || !confirm}
+            disabled={loading || !email || !password}
             style={{
               width: '100%', padding: '14px',
               borderRadius: '12px', border: 'none',
               background: 'linear-gradient(135deg, #7c3aed 0%, #db2777 100%)',
               color: '#fff', fontSize: '16px', fontWeight: '700',
-              cursor: loading || !name || !password || !confirm ? 'not-allowed' : 'pointer',
-              opacity: loading || !name || !password || !confirm ? 0.7 : 1,
-              transition: 'opacity 0.15s',
+              cursor: 'pointer', opacity: loading ? 0.7 : 1,
             }}
           >
-            {loading ? 'Creating…' : 'Create Trip →'}
+            {loading ? '…' : mode === 'login' ? 'Sign In →' : 'Create Account →'}
           </button>
         </form>
 
-        <p style={{ textAlign: 'center', marginTop: '20px', fontSize: '13px', color: '#9ca3af' }}>
-          Anyone with the trip URL can view it. Share the password to allow editing.
+        <p style={{ textAlign: 'center', marginTop: '20px', fontSize: '13px', color: '#6b7280' }}>
+          {mode === 'login' ? "Don't have an account? " : 'Already have an account? '}
+          <button
+            onClick={() => { setMode(mode === 'login' ? 'signup' : 'login'); setError(''); }}
+            style={{ background: 'none', border: 'none', color: '#7c3aed', fontWeight: '600', cursor: 'pointer', fontSize: '13px' }}
+          >
+            {mode === 'login' ? 'Sign up' : 'Sign in'}
+          </button>
         </p>
       </div>
     </div>
   );
 }
 
+const labelStyle: React.CSSProperties = {
+  fontSize: '13px', fontWeight: '600', color: '#374151', display: 'block', marginBottom: '6px',
+};
+
 const inputStyle: React.CSSProperties = {
-  width: '100%',
-  boxSizing: 'border-box',
-  padding: '12px 14px',
-  borderRadius: '10px',
-  border: '2px solid #e5e7eb',
-  fontSize: '15px',
-  outline: 'none',
-  transition: 'border-color 0.15s',
+  width: '100%', boxSizing: 'border-box',
+  padding: '12px 14px', borderRadius: '10px',
+  border: '2px solid #e5e7eb', fontSize: '15px', outline: 'none',
 };

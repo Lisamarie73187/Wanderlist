@@ -3,6 +3,7 @@ export interface Trip {
   name: string;
   slug: string;
   createdAt: string;
+  userId?: string;
 }
 
 export interface Place {
