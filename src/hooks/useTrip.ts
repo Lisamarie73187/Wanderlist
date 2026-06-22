@@ -1,10 +1,11 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, type Dispatch, type SetStateAction } from 'react';
 import { supabase } from '../lib/supabase';
 import type { Trip, Place } from '../types';
 
 interface UseTripResult {
   trip: Trip | null;
   places: Place[];
+  setPlaces: Dispatch<SetStateAction<Place[]>>;
   loading: boolean;
   error: string | null;
   refetch: () => void;
@@ -85,5 +86,5 @@ export function useTrip(slug: string): UseTripResult {
     fetch();
   }, [fetch]);
 
-  return { trip, places, loading, error, refetch: fetch };
+  return { trip, places, setPlaces, loading, error, refetch: fetch };
 }

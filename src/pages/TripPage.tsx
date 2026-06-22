@@ -15,7 +15,7 @@ export function TripPage() {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
   const { user, loading: authLoading } = useAuth();
-  const { trip, places, loading, error, refetch } = useTrip(slug!);
+  const { trip, places, setPlaces, loading, error, refetch } = useTrip(slug!);
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [drawerPlace, setDrawerPlace] = useState<Place | null>(null);
@@ -89,6 +89,7 @@ export function TripPage() {
           onDeletePlace={handleDelete}
           onLogout={handleLogout}
           onDashboard={() => navigate('/dashboard')}
+          onReorder={setPlaces}
           shareButton={<ShareButton />}
         />
       </div>
