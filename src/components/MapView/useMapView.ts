@@ -1,31 +1,11 @@
 import { useEffect, useRef } from 'react';
 import mapboxgl from 'mapbox-gl';
-import 'mapbox-gl/dist/mapbox-gl.css';
-import type { Place } from '../types';
-
-const DAY_COLORS = [
-  '#7c3aed', // purple
-  '#0d9488', // teal
-  '#db2777', // pink
-  '#ea580c', // orange
-  '#2563eb', // blue
-  '#16a34a', // green
-  '#dc2626', // red
-  '#ca8a04', // amber
-  '#0891b2', // cyan
-  '#9333ea', // violet
-];
+import type { Place } from '../../types';
+import { DAY_COLORS } from './styles';
 
 mapboxgl.accessToken = import.meta.env.VITE_MAPBOX_TOKEN;
 
-interface MapViewProps {
-  places: Place[];
-  selectedId: string | null;
-  onSelect: (place: Place) => void;
-  visible?: boolean;
-}
-
-export function MapView({ places, selectedId, onSelect, visible = true }: MapViewProps) {
+export function useMapView(places: Place[], selectedId: string | null, onSelect: (place: Place) => void, visible: boolean) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);
   const markersRef = useRef<Map<string, mapboxgl.Marker>>(new Map());
@@ -50,7 +30,6 @@ export function MapView({ places, selectedId, onSelect, visible = true }: MapVie
 
     map.on('load', () => {
       mapReadyRef.current = true;
-      // Trigger marker creation now that map is ready
       map.fire('places-ready');
     });
 
@@ -70,7 +49,6 @@ export function MapView({ places, selectedId, onSelect, visible = true }: MapVie
     const addMarkers = () => {
       if (!mapReadyRef.current) return;
 
-      // Remove existing markers
       markersRef.current.forEach((m) => m.remove());
       markersRef.current.clear();
 
@@ -161,10 +139,5 @@ export function MapView({ places, selectedId, onSelect, visible = true }: MapVie
     marker?.togglePopup();
   }, [selectedId, places]);
 
-  return (
-    <div
-      ref={containerRef}
-      style={{ width: '100%', height: '100%', position: 'absolute', top: 0, left: 0 }}
-    />
-  );
+  return { containerRef };
 }

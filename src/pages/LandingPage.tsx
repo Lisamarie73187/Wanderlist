@@ -1,41 +1,20 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { supabase } from '../lib/supabase';
+import { useLandingPage } from '../hooks/useLandingPage';
 
-type Mode = 'login' | 'signup';
+const labelStyle: React.CSSProperties = {
+  fontSize: '13px', fontWeight: '600', color: '#374151', display: 'block', marginBottom: '6px',
+};
+
+const inputStyle: React.CSSProperties = {
+  width: '100%', boxSizing: 'border-box',
+  padding: '12px 14px', borderRadius: '10px',
+  border: '2px solid #e5e7eb', fontSize: '15px', outline: 'none',
+};
 
 export function LandingPage() {
-  const navigate = useNavigate();
-  const [mode, setMode] = useState<Mode>('login');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
-
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setLoading(true);
-    setError('');
-
-    if (mode === 'signup') {
-      const { error: authErr } = await supabase.auth.signUp({ email, password });
-      if (authErr) {
-        setError(authErr.message);
-        setLoading(false);
-        return;
-      }
-    } else {
-      const { error: authErr } = await supabase.auth.signInWithPassword({ email, password });
-      if (authErr) {
-        setError(authErr.message);
-        setLoading(false);
-        return;
-      }
-    }
-
-    navigate('/dashboard');
-    setLoading(false);
-  }
+  const {
+    mode, email, setEmail, password, setPassword,
+    error, loading, handleSubmit, toggleMode,
+  } = useLandingPage();
 
   return (
     <div style={{
@@ -112,7 +91,7 @@ export function LandingPage() {
         <p style={{ textAlign: 'center', marginTop: '20px', fontSize: '13px', color: '#6b7280' }}>
           {mode === 'login' ? "Don't have an account? " : 'Already have an account? '}
           <button
-            onClick={() => { setMode(mode === 'login' ? 'signup' : 'login'); setError(''); }}
+            onClick={toggleMode}
             style={{ background: 'none', border: 'none', color: '#7c3aed', fontWeight: '600', cursor: 'pointer', fontSize: '13px' }}
           >
             {mode === 'login' ? 'Sign up' : 'Sign in'}
@@ -122,13 +101,3 @@ export function LandingPage() {
     </div>
   );
 }
-
-const labelStyle: React.CSSProperties = {
-  fontSize: '13px', fontWeight: '600', color: '#374151', display: 'block', marginBottom: '6px',
-};
-
-const inputStyle: React.CSSProperties = {
-  width: '100%', boxSizing: 'border-box',
-  padding: '12px 14px', borderRadius: '10px',
-  border: '2px solid #e5e7eb', fontSize: '15px', outline: 'none',
-};

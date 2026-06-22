@@ -1,0 +1,1 @@
+Stage all changes and create a git commit with a clear, descriptive message summarizing what changed and why. Follow the existing commit style in this repo. Use a HEREDOC to pass the message. Add the Co-Authored-By trailer. Do not push.

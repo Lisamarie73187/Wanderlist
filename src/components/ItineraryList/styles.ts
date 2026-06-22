@@ -1,0 +1,164 @@
+import type React from 'react';
+
+export const DAY_COLORS = [
+  '#7c3aed', // purple
+  '#0d9488', // teal
+  '#db2777', // pink
+  '#ea580c', // orange
+  '#2563eb', // blue
+  '#16a34a', // green
+  '#dc2626', // red
+  '#ca8a04', // amber
+  '#0891b2', // cyan
+  '#9333ea', // violet
+];
+
+export const containerStyle: React.CSSProperties = {
+  width: '100%',
+  height: '100vh',
+  overflowY: 'auto',
+  backgroundColor: '#fdf4ff',
+  borderRight: '1px solid #e9d5ff',
+  display: 'flex',
+  flexDirection: 'column',
+};
+
+export const headerStyle: React.CSSProperties = {
+  padding: '20px 20px 14px',
+  background: 'linear-gradient(135deg, #7c3aed 0%, #db2777 100%)',
+  position: 'sticky',
+  top: 0,
+  zIndex: 10,
+};
+
+export const headerTopRowStyle: React.CSSProperties = {
+  display: 'flex',
+  alignItems: 'flex-start',
+  justifyContent: 'space-between',
+  gap: '12px',
+};
+
+export const tripTitleStyle: React.CSSProperties = {
+  margin: 0,
+  fontSize: '18px',
+  fontWeight: '700',
+  color: '#fff',
+  lineHeight: '1.3',
+};
+
+export const tripSubtitleStyle: React.CSSProperties = {
+  margin: '3px 0 0',
+  fontSize: '12px',
+  color: 'rgba(255,255,255,0.8)',
+};
+
+export const actionsColumnStyle: React.CSSProperties = {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '6px',
+  flexShrink: 0,
+  alignItems: 'flex-end',
+};
+
+export const actionsRowStyle: React.CSSProperties = {
+  display: 'flex',
+  gap: '6px',
+};
+
+export const headerButtonStyle: React.CSSProperties = {
+  padding: '8px 14px',
+  borderRadius: '8px',
+  border: '1px solid rgba(255,255,255,0.3)',
+  background: 'rgba(255,255,255,0.15)',
+  color: '#fff',
+  fontSize: '12px',
+  fontWeight: '600',
+  cursor: 'pointer',
+};
+
+export const addPlaceButtonStyle: React.CSSProperties = {
+  marginTop: '12px',
+  width: '100%',
+  padding: '10px',
+  borderRadius: '10px',
+  border: '2px dashed rgba(255,255,255,0.5)',
+  background: 'rgba(255,255,255,0.1)',
+  color: '#fff',
+  fontSize: '14px',
+  fontWeight: '600',
+  cursor: 'pointer',
+};
+
+export const bodyStyle: React.CSSProperties = {
+  padding: '20px',
+};
+
+export const emptyStateStyle: React.CSSProperties = {
+  padding: '40px 16px',
+  textAlign: 'center',
+  color: '#9ca3af',
+};
+
+export function getDayHeaderStyle(color: string): React.CSSProperties {
+  return {
+    padding: '7px 22px',
+    borderRadius: '20px',
+    backgroundColor: color,
+    color: '#fff',
+    fontSize: '15px',
+    fontWeight: '700',
+    letterSpacing: '0.5px',
+  };
+}
+
+export const dayRowStyle: React.CSSProperties = {
+  display: 'flex',
+  alignItems: 'center',
+  gap: '12px',
+  margin: '16px 0 14px',
+};
+
+export function getDividerStyle(color: string): React.CSSProperties {
+  return {
+    flex: 1,
+    height: '1px',
+    backgroundColor: color,
+    opacity: 0.3,
+  };
+}
+
+export const dragHandleStyle: React.CSSProperties = {
+  cursor: 'grab',
+  display: 'flex',
+  alignItems: 'center',
+  marginBottom: '4px',
+};
+
+export const dragHandleIconStyle: React.CSSProperties = {
+  color: '#c4b5fd',
+  fontSize: '16px',
+  padding: '0 6px 0 2px',
+  userSelect: 'none',
+};
+
+export const legConnectorStyle: React.CSSProperties = {
+  display: 'flex',
+  alignItems: 'center',
+  gap: '8px',
+  padding: '6px 12px',
+  margin: '0 0 0 8px',
+};
+
+export const legLineStyle: React.CSSProperties = {
+  width: '1px',
+  alignSelf: 'stretch',
+};
+
+export const legPillStyle: React.CSSProperties = {
+  fontSize: '12px',
+  color: '#6b7280',
+  background: '#f3f4f6',
+  borderRadius: '20px',
+  padding: '3px 10px',
+  whiteSpace: 'nowrap',
+};

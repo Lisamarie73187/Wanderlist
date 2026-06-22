@@ -1,86 +1,14 @@
-import { useState, useEffect, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { supabase } from '../lib/supabase';
-import { useAuth } from '../hooks/useAuth';
-
-interface TripRow {
-  id: string;
-  name: string;
-  slug: string;
-  created_at: string;
-}
+import { useDashboardPage } from '../hooks/useDashboardPage';
 
 export function DashboardPage() {
-  const { user, loading: authLoading } = useAuth();
-  const navigate = useNavigate();
-  const [myTrips, setMyTrips] = useState<TripRow[]>([]);
-  const [sharedTrips, setSharedTrips] = useState<TripRow[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [newTripName, setNewTripName] = useState('');
-  const [creating, setCreating] = useState(false);
-  const [showCreate, setShowCreate] = useState(false);
-  const [error, setError] = useState('');
-
-  const loadTrips = useCallback(async () => {
-    if (!user) return;
-    setLoading(true);
-
-    const [ownedResult, collabResult] = await Promise.all([
-      supabase
-        .from('trips')
-        .select('id, name, slug, created_at')
-        .eq('user_id', user.id)
-        .order('created_at', { ascending: false }),
-      supabase
-        .from('trip_collaborators')
-        .select('trips(id, name, slug, created_at)')
-        .eq('user_id', user.id),
-    ]);
-
-    setMyTrips(ownedResult.data ?? []);
-    setSharedTrips(
-      ((collabResult.data ?? []) as unknown as Array<{ trips: TripRow | null }>)
-        .map((r) => r.trips)
-        .filter((t): t is TripRow => t !== null)
-    );
-    setLoading(false);
-  }, [user]);
-
-  useEffect(() => {
-    if (!authLoading && !user) navigate('/');
-  }, [authLoading, user, navigate]);
-
-  useEffect(() => {
-    if (user) loadTrips();
-  }, [user, loadTrips]);
-
-  async function handleCreate(e: React.FormEvent) {
-    e.preventDefault();
-    if (!user || !newTripName.trim()) return;
-    setCreating(true);
-    setError('');
-
-    const slug = `${newTripName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50)}-${Math.random().toString(36).slice(2, 8)}`;
-
-    const { data: trip, error: tripErr } = await supabase
-      .from('trips')
-      .insert({ name: newTripName.trim(), slug, user_id: user.id })
-      .select('slug')
-      .single();
-
-    if (tripErr || !trip) {
-      setError('Failed to create trip');
-      setCreating(false);
-      return;
-    }
-
-    navigate(`/trip/${trip.slug}`);
-  }
-
-  async function handleLogout() {
-    await supabase.auth.signOut();
-    navigate('/');
-  }
+  const {
+    user, authLoading, loading,
+    myTrips, sharedTrips,
+    newTripName, setNewTripName,
+    creating, showCreate, setShowCreate,
+    error,
+    handleCreate, handleLogout, cancelCreate, navigateToTrip,
+  } = useDashboardPage();
 
   if (authLoading || loading) {
     return (
@@ -126,7 +54,7 @@ export function DashboardPage() {
             </div>
           )}
           {myTrips.map((trip) => (
-            <TripCard key={trip.id} trip={trip} onClick={() => navigate(`/trip/${trip.slug}`)} />
+            <TripCard key={trip.id} trip={trip} onClick={() => navigateToTrip(trip.slug)} />
           ))}
         </div>
 
@@ -164,7 +92,7 @@ export function DashboardPage() {
               </button>
               <button
                 type="button"
-                onClick={() => { setShowCreate(false); setNewTripName(''); setError(''); }}
+                onClick={cancelCreate}
                 style={{
                   padding: '12px 16px', borderRadius: '10px', border: '2px solid #e5e7eb',
                   background: '#fff', fontSize: '15px', fontWeight: '600', cursor: 'pointer', color: '#6b7280',
@@ -200,7 +128,7 @@ export function DashboardPage() {
                 <TripCard
                   key={trip.id}
                   trip={trip}
-                  onClick={() => navigate(`/trip/${trip.slug}`)}
+                  onClick={() => navigateToTrip(trip.slug)}
                   badge="Collaborator"
                 />
               ))}
