@@ -103,6 +103,7 @@ export function ItineraryList({
                                       isSelected={selectedId === place.id}
                                       onSelect={onSelect}
                                       accentColor={color}
+                                      tripId={trip.id}
                                       isEditMode={isOwner}
                                       onEdit={onEditPlace}
                                       onDelete={onDeletePlace}
@@ -117,6 +118,7 @@ export function ItineraryList({
                                 isSelected={selectedId === place.id}
                                 onSelect={onSelect}
                                 accentColor={color}
+                                tripId={trip.id}
                                 isEditMode={false}
                                 onEdit={onEditPlace}
                                 onDelete={onDeletePlace}
