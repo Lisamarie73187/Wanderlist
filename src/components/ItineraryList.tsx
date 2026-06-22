@@ -1,5 +1,6 @@
 import { DragDropContext, Droppable, Draggable, type DropResult } from '@hello-pangea/dnd';
 import { supabase } from '../lib/supabase';
+import { useDistances } from '../hooks/useDistances';
 import type { Trip, Place } from '../types';
 import { PlaceCard } from './PlaceCard';
 
@@ -14,20 +15,32 @@ interface ItineraryListProps {
   onDeletePlace: (place: Place) => void;
   onLogout: () => void;
   onDashboard: () => void;
+  onManageCollaborators?: () => void;
   shareButton: React.ReactNode;
   onReorder: (places: Place[]) => void;
 }
 
-const DAY_COLORS = ['#7c3aed', '#0d9488', '#db2777'];
+const DAY_COLORS = [
+  '#7c3aed', // purple
+  '#0d9488', // teal
+  '#db2777', // pink
+  '#ea580c', // orange
+  '#2563eb', // blue
+  '#16a34a', // green
+  '#dc2626', // red
+  '#ca8a04', // amber
+  '#0891b2', // cyan
+  '#9333ea', // violet
+];
 
 export function ItineraryList({
   trip, places, selectedId, onSelect,
   isOwner, onAddPlace, onEditPlace, onDeletePlace,
-  onLogout, onDashboard, shareButton, onReorder,
+  onLogout, onDashboard, onManageCollaborators, shareButton, onReorder,
 }: ItineraryListProps) {
   const days = Array.from(new Set(places.map((p) => p.day))).sort((a, b) => a - b);
-  const byDay = (day: number) => places.filter((p) => p.day === day);
-  const globalIndex = (place: Place) => places.indexOf(place);
+  const byDay = (day: number) => places.filter((p) => p.day === day).sort((a, b) => a.orderIndex - b.orderIndex);
+  const legs = useDistances(places);
 
   async function handleDragEnd(result: DropResult) {
     if (!result.destination) return;
@@ -74,10 +87,26 @@ export function ItineraryList({
               {days.length} {days.length === 1 ? 'day' : 'days'} · {places.length} {places.length === 1 ? 'stop' : 'stops'}
             </p>
           </div>
-          <div style={{ display: 'flex', gap: '6px', flexShrink: 0, alignItems: 'center' }}>
-            {shareButton}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', flexShrink: 0, alignItems: 'flex-end' }}>
+            {/* Row 1 */}
+            <div style={{ display: 'flex', gap: '6px' }}>
+              {shareButton}
+              {isOwner && onManageCollaborators && (
+                <button
+                  onClick={onManageCollaborators}
+                  style={{
+                    padding: '8px 14px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.3)',
+                    background: 'rgba(255,255,255,0.15)', color: '#fff',
+                    fontSize: '12px', fontWeight: '600', cursor: 'pointer',
+                  }}
+                >
+                  👥 Collaborate
+                </button>
+              )}
+            </div>
+            {/* Row 2 */}
             {isOwner && (
-              <>
+              <div style={{ display: 'flex', gap: '6px' }}>
                 <button
                   onClick={onDashboard}
                   style={{
@@ -98,7 +127,7 @@ export function ItineraryList({
                 >
                   Sign Out
                 </button>
-              </>
+              </div>
             )}
           </div>
         </div>
@@ -146,52 +175,69 @@ export function ItineraryList({
                 <Droppable droppableId={String(day)} isDropDisabled={!isOwner}>
                   {(provided) => (
                     <div ref={provided.innerRef} {...provided.droppableProps}>
-                      {byDay(day).map((place, idx) => (
-                        isOwner ? (
-                          <Draggable key={place.id} draggableId={place.id} index={idx}>
-                            {(drag, snapshot) => (
-                              <div
-                                ref={drag.innerRef}
-                                {...drag.draggableProps}
-                                style={{
-                                  ...drag.draggableProps.style,
-                                  opacity: snapshot.isDragging ? 0.85 : 1,
-                                }}
-                              >
-                                <div
-                                  {...drag.dragHandleProps}
-                                  style={{ cursor: 'grab', display: 'flex', alignItems: 'center', marginBottom: '4px' }}
-                                  onClick={(e) => e.stopPropagation()}
-                                >
-                                  <span style={{ color: '#c4b5fd', fontSize: '16px', padding: '0 6px 0 2px', userSelect: 'none' }}>⠿</span>
-                                </div>
-                                <PlaceCard
-                                  place={place}
-                                  index={globalIndex(place)}
-                                  isSelected={selectedId === place.id}
-                                  onSelect={onSelect}
-                                  accentColor={color}
-                                  isEditMode={isOwner}
-                                  onEdit={onEditPlace}
-                                  onDelete={onDeletePlace}
-                                />
+                      {byDay(day).map((place, idx, dayArr) => {
+                        const nextPlace = dayArr[idx + 1];
+                        const leg = nextPlace ? legs[`${place.id}-${nextPlace.id}`] : null;
+                        return (
+                          <div key={place.id}>
+                            {isOwner ? (
+                              <Draggable draggableId={place.id} index={idx}>
+                                {(drag, snapshot) => (
+                                  <div
+                                    ref={drag.innerRef}
+                                    {...drag.draggableProps}
+                                    style={{ ...drag.draggableProps.style, opacity: snapshot.isDragging ? 0.85 : 1 }}
+                                  >
+                                    <div
+                                      {...drag.dragHandleProps}
+                                      style={{ cursor: 'grab', display: 'flex', alignItems: 'center', marginBottom: '4px' }}
+                                      onClick={(e) => e.stopPropagation()}
+                                    >
+                                      <span style={{ color: '#c4b5fd', fontSize: '16px', padding: '0 6px 0 2px', userSelect: 'none' }}>⠿</span>
+                                    </div>
+                                    <PlaceCard
+                                      place={place}
+                                      index={idx}
+                                      isSelected={selectedId === place.id}
+                                      onSelect={onSelect}
+                                      accentColor={color}
+                                      isEditMode={isOwner}
+                                      onEdit={onEditPlace}
+                                      onDelete={onDeletePlace}
+                                    />
+                                  </div>
+                                )}
+                              </Draggable>
+                            ) : (
+                              <PlaceCard
+                                place={place}
+                                index={idx}
+                                isSelected={selectedId === place.id}
+                                onSelect={onSelect}
+                                accentColor={color}
+                                isEditMode={false}
+                                onEdit={onEditPlace}
+                                onDelete={onDeletePlace}
+                              />
+                            )}
+                            {leg && (
+                              <div style={{
+                                display: 'flex', alignItems: 'center', gap: '8px',
+                                padding: '6px 12px', margin: '0 0 0 8px',
+                              }}>
+                                <div style={{ width: '1px', alignSelf: 'stretch', background: color, opacity: 0.3 }} />
+                                <span style={{
+                                  fontSize: '12px', color: '#6b7280',
+                                  background: '#f3f4f6', borderRadius: '20px',
+                                  padding: '3px 10px', whiteSpace: 'nowrap',
+                                }}>
+                                  🚗 {leg.duration} · {leg.distance}
+                                </span>
                               </div>
                             )}
-                          </Draggable>
-                        ) : (
-                          <PlaceCard
-                            key={place.id}
-                            place={place}
-                            index={globalIndex(place)}
-                            isSelected={selectedId === place.id}
-                            onSelect={onSelect}
-                            accentColor={color}
-                            isEditMode={false}
-                            onEdit={onEditPlace}
-                            onDelete={onDeletePlace}
-                          />
-                        )
-                      ))}
+                          </div>
+                        );
+                      })}
                       {provided.placeholder}
                     </div>
                   )}

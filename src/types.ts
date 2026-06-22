@@ -25,7 +25,7 @@ export interface Place {
   menuUrl?: string;
   appointments?: 'Required' | 'Recommended' | 'walk ins';
   hours?: string;
-  notes?: string;
+  notes?: string[];
   googlePlaceId?: string;
 }
 

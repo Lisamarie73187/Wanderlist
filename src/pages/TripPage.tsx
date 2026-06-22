@@ -5,8 +5,9 @@ import { MapView } from '../components/MapView';
 import { PlaceDrawer } from '../components/PlaceDrawer';
 import { AddPlaceModal } from '../components/AddPlaceModal';
 import { EditPlaceModal } from '../components/EditPlaceModal';
+import { CollaboratorsPanel } from '../components/CollaboratorsPanel';
 import { ShareButton } from '../components/ShareButton';
-import { useTrip } from '../hooks/useTrip';
+import { useTrip, rowToPlace } from '../hooks/useTrip';
 import { useAuth } from '../hooks/useAuth';
 import { supabase } from '../lib/supabase';
 import type { Place } from '../types';
@@ -15,7 +16,7 @@ export function TripPage() {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
   const { user, loading: authLoading } = useAuth();
-  const { trip, places, setPlaces, loading, error, refetch } = useTrip(slug!);
+  const { trip, places, setPlaces, loading, error } = useTrip(slug!);
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [drawerPlace, setDrawerPlace] = useState<Place | null>(null);
@@ -23,6 +24,10 @@ export function TripPage() {
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
   const [showAddPlace, setShowAddPlace] = useState(false);
   const [editPlace, setEditPlace] = useState<Place | null>(null);
+  const [showCollaborators, setShowCollaborators] = useState(false);
+
+  const [isCollaborator, setIsCollaborator] = useState(false);
+  const [collaboratorChecked, setCollaboratorChecked] = useState(false);
 
   useEffect(() => {
     const handler = () => setIsMobile(window.innerWidth <= 768);
@@ -32,10 +37,23 @@ export function TripPage() {
 
   const isOwner = !!(user && trip && trip.userId === user.id);
 
+  useEffect(() => {
+    if (!user || !trip || isOwner) { setCollaboratorChecked(true); return; }
+    supabase
+      .from('trip_collaborators')
+      .select('trip_id')
+      .eq('trip_id', trip.id)
+      .eq('user_id', user.id)
+      .maybeSingle()
+      .then(({ data }) => { setIsCollaborator(!!data); setCollaboratorChecked(true); });
+  }, [user, trip, isOwner]);
+
+  const canEdit = isOwner || isCollaborator;
+
   async function handleDelete(place: Place) {
     if (!window.confirm(`Remove "${place.name}" from this itinerary?`)) return;
+    setPlaces((prev) => prev.filter((p) => p.id !== place.id));
     await supabase.from('places').delete().eq('id', place.id);
-    refetch();
   }
 
   async function handleLogout() {
@@ -44,8 +62,9 @@ export function TripPage() {
   }
 
   const maxDay = places.length > 0 ? Math.max(...places.map((p) => p.day)) : 3;
+  const readyToShow = !authLoading && !loading && (isOwner || collaboratorChecked);
 
-  if (authLoading || loading) {
+  if (!readyToShow) {
     return (
       <div style={{ height: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'system-ui' }}>
         <div style={{ textAlign: 'center', color: '#6b7280' }}>
@@ -83,12 +102,13 @@ export function TripPage() {
           places={places}
           selectedId={selectedId}
           onSelect={(place) => { setSelectedId(place.id === selectedId ? null : place.id); setDrawerPlace(place); }}
-          isOwner={isOwner}
+          isOwner={canEdit}
           onAddPlace={() => setShowAddPlace(true)}
           onEditPlace={(p) => setEditPlace(p)}
           onDeletePlace={handleDelete}
           onLogout={handleLogout}
           onDashboard={() => navigate('/dashboard')}
+          onManageCollaborators={isOwner ? () => setShowCollaborators(true) : undefined}
           onReorder={setPlaces}
           shareButton={<ShareButton />}
         />
@@ -112,7 +132,7 @@ export function TripPage() {
       <PlaceDrawer
         place={drawerPlace}
         onClose={() => setDrawerPlace(null)}
-        isEditMode={isOwner}
+        isEditMode={canEdit}
         onEdit={(p) => setEditPlace(p)}
       />
 
@@ -140,7 +160,7 @@ export function TripPage() {
           userId={user.id}
           maxDay={maxDay}
           onClose={() => setShowAddPlace(false)}
-          onAdded={refetch}
+          onAdded={(row) => setPlaces((prev) => [...prev, rowToPlace(row)])}
         />
       )}
       {editPlace && (
@@ -148,7 +168,13 @@ export function TripPage() {
           place={editPlace}
           maxDay={maxDay}
           onClose={() => setEditPlace(null)}
-          onSaved={refetch}
+          onSaved={(updated) => setPlaces((prev) => prev.map((p) => p.id === updated.id ? updated : p))}
+        />
+      )}
+      {showCollaborators && isOwner && (
+        <CollaboratorsPanel
+          tripId={trip.id}
+          onClose={() => setShowCollaborators(false)}
         />
       )}
     </div>

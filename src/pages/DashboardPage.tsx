@@ -13,7 +13,8 @@ interface TripRow {
 export function DashboardPage() {
   const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
-  const [trips, setTrips] = useState<TripRow[]>([]);
+  const [myTrips, setMyTrips] = useState<TripRow[]>([]);
+  const [sharedTrips, setSharedTrips] = useState<TripRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [newTripName, setNewTripName] = useState('');
   const [creating, setCreating] = useState(false);
@@ -23,12 +24,25 @@ export function DashboardPage() {
   const loadTrips = useCallback(async () => {
     if (!user) return;
     setLoading(true);
-    const { data } = await supabase
-      .from('trips')
-      .select('id, name, slug, created_at')
-      .eq('user_id', user.id)
-      .order('created_at', { ascending: false });
-    setTrips(data ?? []);
+
+    const [ownedResult, collabResult] = await Promise.all([
+      supabase
+        .from('trips')
+        .select('id, name, slug, created_at')
+        .eq('user_id', user.id)
+        .order('created_at', { ascending: false }),
+      supabase
+        .from('trip_collaborators')
+        .select('trips(id, name, slug, created_at)')
+        .eq('user_id', user.id),
+    ]);
+
+    setMyTrips(ownedResult.data ?? []);
+    setSharedTrips(
+      ((collabResult.data ?? []) as unknown as Array<{ trips: TripRow | null }>)
+        .map((r) => r.trips)
+        .filter((t): t is TripRow => t !== null)
+    );
     setLoading(false);
   }, [user]);
 
@@ -79,7 +93,7 @@ export function DashboardPage() {
   return (
     <div style={{
       minHeight: '100vh',
-      background: 'linear-gradient(135deg, #7c3aed 0%, #db2777 100%)',
+      background: 'linear-gradient(135deg, #7c3aed 0%, #db2877 100%)',
       fontFamily: 'system-ui, -apple-system, sans-serif',
       padding: '40px 20px',
     }}>
@@ -102,37 +116,23 @@ export function DashboardPage() {
           </button>
         </div>
 
-        {/* Trip list */}
+        {/* My trips */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '20px' }}>
-          {trips.length === 0 && !showCreate && (
+          {myTrips.length === 0 && !showCreate && (
             <div style={{ background: 'rgba(255,255,255,0.1)', borderRadius: '16px', padding: '40px', textAlign: 'center', color: '#fff' }}>
               <p style={{ fontSize: '32px', margin: '0 0 12px' }}>✈️</p>
               <p style={{ fontWeight: '600', margin: '0 0 4px' }}>No trips yet</p>
               <p style={{ fontSize: '13px', opacity: 0.7, margin: 0 }}>Create your first trip below</p>
             </div>
           )}
-          {trips.map((trip) => (
-            <button
-              key={trip.id}
-              onClick={() => navigate(`/trip/${trip.slug}`)}
-              style={{
-                display: 'block', width: '100%', textAlign: 'left',
-                background: '#fff', borderRadius: '14px', padding: '18px 20px',
-                border: 'none', cursor: 'pointer',
-                boxShadow: '0 2px 12px rgba(0,0,0,0.1)',
-              }}
-            >
-              <div style={{ fontWeight: '700', fontSize: '16px', color: '#1e1b4b' }}>{trip.name}</div>
-              <div style={{ fontSize: '12px', color: '#9ca3af', marginTop: '4px' }}>
-                Created {new Date(trip.created_at).toLocaleDateString()}
-              </div>
-            </button>
+          {myTrips.map((trip) => (
+            <TripCard key={trip.id} trip={trip} onClick={() => navigate(`/trip/${trip.slug}`)} />
           ))}
         </div>
 
         {/* Create trip */}
         {showCreate ? (
-          <form onSubmit={handleCreate} style={{ background: '#fff', borderRadius: '16px', padding: '24px' }}>
+          <form onSubmit={handleCreate} style={{ background: '#fff', borderRadius: '16px', padding: '24px', marginBottom: '20px' }}>
             <h3 style={{ margin: '0 0 16px', fontSize: '16px', fontWeight: '700', color: '#1e1b4b' }}>New Trip</h3>
             <input
               type="text"
@@ -155,7 +155,7 @@ export function DashboardPage() {
                 disabled={creating || !newTripName.trim()}
                 style={{
                   flex: 1, padding: '12px', borderRadius: '10px', border: 'none',
-                  background: 'linear-gradient(135deg, #7c3aed 0%, #db2777 100%)',
+                  background: 'linear-gradient(135deg, #7c3aed 0%, #db2877 100%)',
                   color: '#fff', fontSize: '15px', fontWeight: '700', cursor: 'pointer',
                   opacity: creating ? 0.7 : 1,
                 }}
@@ -182,12 +182,63 @@ export function DashboardPage() {
               border: '2px dashed rgba(255,255,255,0.5)',
               background: 'rgba(255,255,255,0.1)', color: '#fff',
               fontSize: '15px', fontWeight: '600', cursor: 'pointer',
+              marginBottom: sharedTrips.length > 0 ? '32px' : '0',
             }}
           >
             + New Trip
           </button>
         )}
+
+        {/* Shared with me */}
+        {sharedTrips.length > 0 && (
+          <>
+            <h2 style={{ margin: '0 0 16px', fontSize: '18px', fontWeight: '700', color: 'rgba(255,255,255,0.9)' }}>
+              Shared with me
+            </h2>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              {sharedTrips.map((trip) => (
+                <TripCard
+                  key={trip.id}
+                  trip={trip}
+                  onClick={() => navigate(`/trip/${trip.slug}`)}
+                  badge="Collaborator"
+                />
+              ))}
+            </div>
+          </>
+        )}
       </div>
     </div>
+  );
+}
+
+function TripCard({ trip, onClick, badge }: { trip: { name: string; created_at: string }; onClick: () => void; badge?: string }) {
+  return (
+    <button
+      onClick={onClick}
+      style={{
+        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+        width: '100%', textAlign: 'left',
+        background: '#fff', borderRadius: '14px', padding: '18px 20px',
+        border: 'none', cursor: 'pointer',
+        boxShadow: '0 2px 12px rgba(0,0,0,0.1)',
+      }}
+    >
+      <div>
+        <div style={{ fontWeight: '700', fontSize: '16px', color: '#1e1b4b' }}>{trip.name}</div>
+        <div style={{ fontSize: '12px', color: '#9ca3af', marginTop: '4px' }}>
+          Created {new Date(trip.created_at).toLocaleDateString()}
+        </div>
+      </div>
+      {badge && (
+        <span style={{
+          padding: '3px 10px', borderRadius: '12px',
+          background: '#ede9fe', color: '#7c3aed',
+          fontSize: '11px', fontWeight: '700', flexShrink: 0,
+        }}>
+          {badge}
+        </span>
+      )}
+    </button>
   );
 }

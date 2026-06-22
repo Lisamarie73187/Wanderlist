@@ -8,7 +8,7 @@ interface AddPlaceModalProps {
   userId: string;
   maxDay: number;
   onClose: () => void;
-  onAdded: () => void;
+  onAdded: (row: Record<string, unknown>) => void;
 }
 
 export function AddPlaceModal({ tripId, userId, maxDay, onClose, onAdded }: AddPlaceModalProps) {
@@ -18,7 +18,8 @@ export function AddPlaceModal({ tripId, userId, maxDay, onClose, onAdded }: AddP
   const [day, setDay] = useState(1);
   const [longDescription, setLongDescription] = useState('');
   const [appointments, setAppointments] = useState<Place['appointments'] | ''>('');
-  const [notes, setNotes] = useState('');
+  const [notes, setNotes] = useState<string[]>([]);
+  const [newNote, setNewNote] = useState('');
   const [searching, setSearching] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -72,7 +73,7 @@ export function AddPlaceModal({ tripId, userId, maxDay, onClose, onAdded }: AddP
 
     const orderIndex = last ? (last.order_index as number) + 1 : 0;
 
-    const { error: insertErr } = await supabase.from('places').insert({
+    const { data: newRow, error: insertErr } = await supabase.from('places').insert({
       trip_id: tripId,
       user_id: userId,
       order_index: orderIndex,
@@ -91,13 +92,13 @@ export function AddPlaceModal({ tripId, userId, maxDay, onClose, onAdded }: AddP
       google_place_id: selected.googlePlaceId ?? null,
       long_description: longDescription || null,
       appointments: appointments || null,
-      notes: notes || null,
-    });
+      notes: notes.length > 0 ? JSON.stringify(notes) : null,
+    }).select('*').single();
 
-    if (insertErr) {
+    if (insertErr || !newRow) {
       setError('Failed to add place');
     } else {
-      onAdded();
+      onAdded(newRow as Record<string, unknown>);
       onClose();
     }
     setLoading(false);
@@ -195,14 +196,14 @@ export function AddPlaceModal({ tripId, userId, maxDay, onClose, onAdded }: AddP
             <label style={{ display: 'block', marginBottom: '14px' }}>
               <span style={labelStyle}>Day</span>
               <select value={day} onChange={(e) => setDay(Number(e.target.value))} style={inputStyle}>
-                {Array.from({ length: Math.max(maxDay, 3) }, (_, i) => i + 1).map((d) => (
-                  <option key={d} value={d}>Day {d}</option>
+                {Array.from({ length: Math.min(Math.max(maxDay + 1, 3), 10) }, (_, i) => i + 1).map((d) => (
+                  <option key={d} value={d}>{d > maxDay ? `Day ${d} (new)` : `Day ${d}`}</option>
                 ))}
               </select>
             </label>
 
             <label style={{ display: 'block', marginBottom: '14px' }}>
-              <span style={labelStyle}>Long description (optional)</span>
+              <span style={labelStyle}>Description (optional)</span>
               <textarea
                 placeholder="Add extra details, tips, or context…"
                 value={longDescription}
@@ -222,16 +223,39 @@ export function AddPlaceModal({ tripId, userId, maxDay, onClose, onAdded }: AddP
               </select>
             </label>
 
-            <label style={{ display: 'block', marginBottom: '20px' }}>
+            <div style={{ marginBottom: '20px' }}>
               <span style={labelStyle}>Notes (optional)</span>
-              <input
-                type="text"
-                placeholder="e.g. Ask for the barrel room tour"
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-                style={inputStyle}
-              />
-            </label>
+              {notes.map((note, i) => (
+                <div key={i} style={{ display: 'flex', gap: '6px', marginBottom: '6px', alignItems: 'center' }}>
+                  <input
+                    type="text"
+                    value={note}
+                    onChange={(e) => setNotes(notes.map((n, j) => j === i ? e.target.value : n))}
+                    style={{ ...inputStyle, marginBottom: 0, flex: 1 }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setNotes(notes.filter((_, j) => j !== i))}
+                    style={{ border: 'none', background: 'none', cursor: 'pointer', fontSize: '16px', color: '#ef4444', padding: '0 4px', flexShrink: 0 }}
+                  >×</button>
+                </div>
+              ))}
+              <div style={{ display: 'flex', gap: '6px' }}>
+                <input
+                  type="text"
+                  placeholder="e.g. Ask for the barrel room tour"
+                  value={newNote}
+                  onChange={(e) => setNewNote(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === 'Enter' && newNote.trim()) { setNotes([...notes, newNote.trim()]); setNewNote(''); e.preventDefault(); } }}
+                  style={{ ...inputStyle, marginBottom: 0, flex: 1 }}
+                />
+                <button
+                  type="button"
+                  onClick={() => { if (newNote.trim()) { setNotes([...notes, newNote.trim()]); setNewNote(''); } }}
+                  style={{ padding: '10px 14px', borderRadius: '10px', border: 'none', background: '#7c3aed', color: '#fff', fontWeight: '600', cursor: 'pointer', flexShrink: 0 }}
+                >+</button>
+              </div>
+            </div>
 
             {error && <p style={{ margin: '0 0 12px', fontSize: '13px', color: '#ef4444' }}>{error}</p>}
 

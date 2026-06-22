@@ -158,21 +158,10 @@ export function PlaceCard({ place, isSelected, onSelect, index, accentColor, isE
           </p>
         )}
 
-        {place.notes && (
-          <p
-            style={{
-              margin: '8px 0 0',
-              fontSize: '12px',
-              color: '#374151',
-              fontStyle: 'italic',
-              backgroundColor: '#fdf4ff',
-              padding: '4px 8px',
-              borderRadius: '4px',
-              border: `1px solid ${accentColor}33`,
-            }}
-          >
-            {place.notes}
-          </p>
+        {place.notes && place.notes.length > 0 && (
+          <ul style={{ margin: '8px 0 0', padding: '6px 10px 6px 22px', fontSize: '12px', color: '#374151', fontStyle: 'italic', backgroundColor: '#fdf4ff', borderRadius: '4px', border: `1px solid ${accentColor}33`, listStyle: 'disc' }}>
+            {place.notes.map((n, i) => <li key={i} style={{ marginBottom: i < place.notes!.length - 1 ? '2px' : 0 }}>{n}</li>)}
+          </ul>
         )}
 
         {place.appointments && (() => {
@@ -196,9 +185,9 @@ export function PlaceCard({ place, isSelected, onSelect, index, accentColor, isE
         })()}
 
         <div style={{ display: 'flex', gap: '8px', marginTop: '10px', flexWrap: 'wrap' }}>
-          {place.website && (
+          {(place.website || place.menuUrl) && (
             <a
-              href={place.website}
+              href={place.website || place.menuUrl}
               target="_blank"
               rel="noopener noreferrer"
               onClick={(e) => e.stopPropagation()}
@@ -213,25 +202,6 @@ export function PlaceCard({ place, isSelected, onSelect, index, accentColor, isE
               }}
             >
               Website →
-            </a>
-          )}
-          {place.menuUrl && (
-            <a
-              href={place.menuUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={(e) => e.stopPropagation()}
-              style={{
-                padding: '5px 12px',
-                borderRadius: '6px',
-                backgroundColor: '#0d9488',
-                color: '#fff',
-                fontSize: '12px',
-                fontWeight: '500',
-                textDecoration: 'none',
-              }}
-            >
-              Menu →
             </a>
           )}
           {place.phone && (

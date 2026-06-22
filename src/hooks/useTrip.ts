@@ -11,7 +11,7 @@ interface UseTripResult {
   refetch: () => void;
 }
 
-function rowToPlace(row: Record<string, unknown>): Place {
+export function rowToPlace(row: Record<string, unknown>): Place {
   return {
     id: row.id as string,
     tripId: row.trip_id as string,
@@ -31,7 +31,7 @@ function rowToPlace(row: Record<string, unknown>): Place {
     menuUrl: row.menu_url as string | undefined,
     appointments: row.appointments as Place['appointments'],
     hours: row.hours as string | undefined,
-    notes: row.notes as string | undefined,
+    notes: row.notes ? (() => { try { const p = JSON.parse(row.notes as string); return Array.isArray(p) ? p : [row.notes as string]; } catch { return [row.notes as string]; } })() : undefined,
     googlePlaceId: row.google_place_id as string | undefined,
   };
 }

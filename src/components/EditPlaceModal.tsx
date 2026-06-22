@@ -6,14 +6,15 @@ interface EditPlaceModalProps {
   place: Place;
   maxDay: number;
   onClose: () => void;
-  onSaved: () => void;
+  onSaved: (updated: Place) => void;
 }
 
 export function EditPlaceModal({ place, maxDay, onClose, onSaved }: EditPlaceModalProps) {
   const [day, setDay] = useState(place.day);
   const [longDescription, setLongDescription] = useState(place.longDescription ?? '');
   const [appointments, setAppointments] = useState<Place['appointments'] | ''>(place.appointments ?? '');
-  const [notes, setNotes] = useState(place.notes ?? '');
+  const [notes, setNotes] = useState<string[]>(place.notes ?? []);
+  const [newNote, setNewNote] = useState('');
   const [menuUrl, setMenuUrl] = useState(place.menuUrl ?? '');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -28,7 +29,7 @@ export function EditPlaceModal({ place, maxDay, onClose, onSaved }: EditPlaceMod
         day,
         long_description: longDescription || null,
         appointments: appointments || null,
-        notes: notes || null,
+        notes: notes.length > 0 ? JSON.stringify(notes) : null,
         menu_url: menuUrl || null,
       })
       .eq('id', place.id);
@@ -36,7 +37,14 @@ export function EditPlaceModal({ place, maxDay, onClose, onSaved }: EditPlaceMod
     if (updateErr) {
       setError('Failed to save');
     } else {
-      onSaved();
+      onSaved({
+        ...place,
+        day,
+        longDescription: longDescription || undefined,
+        appointments: (appointments || undefined) as Place['appointments'],
+        notes: notes.length > 0 ? notes : undefined,
+        menuUrl: menuUrl || undefined,
+      });
       onClose();
     }
     setLoading(false);
@@ -78,7 +86,7 @@ export function EditPlaceModal({ place, maxDay, onClose, onSaved }: EditPlaceMod
         </label>
 
         <label style={{ display: 'block', marginBottom: '14px' }}>
-          <span style={labelStyle}>Long description</span>
+          <span style={labelStyle}>Description</span>
           <textarea
             value={longDescription}
             onChange={(e) => setLongDescription(e.target.value)}
@@ -97,13 +105,42 @@ export function EditPlaceModal({ place, maxDay, onClose, onSaved }: EditPlaceMod
           </select>
         </label>
 
-        <label style={{ display: 'block', marginBottom: '14px' }}>
+        <div style={{ marginBottom: '14px' }}>
           <span style={labelStyle}>Notes</span>
-          <input type="text" value={notes} onChange={(e) => setNotes(e.target.value)} style={inputStyle} />
-        </label>
+          {notes.map((note, i) => (
+            <div key={i} style={{ display: 'flex', gap: '6px', marginBottom: '6px', alignItems: 'center' }}>
+              <input
+                type="text"
+                value={note}
+                onChange={(e) => setNotes(notes.map((n, j) => j === i ? e.target.value : n))}
+                style={{ ...inputStyle, marginBottom: 0, flex: 1 }}
+              />
+              <button
+                type="button"
+                onClick={() => setNotes(notes.filter((_, j) => j !== i))}
+                style={{ border: 'none', background: 'none', cursor: 'pointer', fontSize: '16px', color: '#ef4444', padding: '0 4px', flexShrink: 0 }}
+              >×</button>
+            </div>
+          ))}
+          <div style={{ display: 'flex', gap: '6px' }}>
+            <input
+              type="text"
+              placeholder="Add a note…"
+              value={newNote}
+              onChange={(e) => setNewNote(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Enter' && newNote.trim()) { setNotes([...notes, newNote.trim()]); setNewNote(''); e.preventDefault(); } }}
+              style={{ ...inputStyle, marginBottom: 0, flex: 1 }}
+            />
+            <button
+              type="button"
+              onClick={() => { if (newNote.trim()) { setNotes([...notes, newNote.trim()]); setNewNote(''); } }}
+              style={{ padding: '10px 14px', borderRadius: '10px', border: 'none', background: '#7c3aed', color: '#fff', fontWeight: '600', cursor: 'pointer', flexShrink: 0 }}
+            >+</button>
+          </div>
+        </div>
 
         <label style={{ display: 'block', marginBottom: '24px' }}>
-          <span style={labelStyle}>Menu URL</span>
+          <span style={labelStyle}>Website URL</span>
           <input type="url" placeholder="https://…" value={menuUrl} onChange={(e) => setMenuUrl(e.target.value)} style={inputStyle} />
         </label>
 

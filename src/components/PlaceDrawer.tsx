@@ -243,14 +243,10 @@ export function PlaceDrawer({ place, onClose, isEditMode, onEdit }: PlaceDrawerP
           )}
 
           {/* Notes */}
-          {place.notes && (
-            <p style={{
-              margin: '12px 0 0', fontSize: '13px', color: '#374151', fontStyle: 'italic',
-              backgroundColor: '#fdf4ff', padding: '8px 12px', borderRadius: '8px',
-              border: `1px solid ${accentColor}33`,
-            }}>
-              {place.notes}
-            </p>
+          {place.notes && place.notes.length > 0 && (
+            <ul style={{ margin: '12px 0 0', padding: '8px 12px 8px 28px', fontSize: '13px', color: '#374151', fontStyle: 'italic', backgroundColor: '#fdf4ff', borderRadius: '8px', border: `1px solid ${accentColor}33`, listStyle: 'disc' }}>
+              {place.notes.map((n, i) => <li key={i} style={{ marginBottom: i < place.notes!.length - 1 ? '4px' : 0 }}>{n}</li>)}
+            </ul>
           )}
 
           {/* Action buttons */}
@@ -268,9 +264,9 @@ export function PlaceDrawer({ place, onClose, isEditMode, onEdit }: PlaceDrawerP
             >
               🗺 Directions
             </a>
-            {place.website && (
+            {(place.website || place.menuUrl) && (
               <a
-                href={place.website} target="_blank" rel="noopener noreferrer"
+                href={place.website || place.menuUrl} target="_blank" rel="noopener noreferrer"
                 style={{
                   flex: 1, minWidth: '120px',
                   padding: '12px', borderRadius: '10px', textAlign: 'center',
@@ -293,19 +289,6 @@ export function PlaceDrawer({ place, onClose, isEditMode, onEdit }: PlaceDrawerP
                 }}
               >
                 📞 Call
-              </a>
-            )}
-            {place.menuUrl && (
-              <a
-                href={place.menuUrl} target="_blank" rel="noopener noreferrer"
-                style={{
-                  flex: 1, minWidth: '120px',
-                  padding: '12px', borderRadius: '10px', textAlign: 'center',
-                  backgroundColor: '#0d9488', color: '#fff',
-                  fontSize: '14px', fontWeight: '600', textDecoration: 'none',
-                }}
-              >
-                🍽 Menu
               </a>
             )}
           </div>

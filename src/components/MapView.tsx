@@ -3,7 +3,18 @@ import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import type { Place } from '../types';
 
-const DAY_COLORS = ['#7c3aed', '#0d9488', '#db2777'];
+const DAY_COLORS = [
+  '#7c3aed', // purple
+  '#0d9488', // teal
+  '#db2777', // pink
+  '#ea580c', // orange
+  '#2563eb', // blue
+  '#16a34a', // green
+  '#dc2626', // red
+  '#ca8a04', // amber
+  '#0891b2', // cyan
+  '#9333ea', // violet
+];
 
 mapboxgl.accessToken = import.meta.env.VITE_MAPBOX_TOKEN;
 
@@ -63,7 +74,10 @@ export function MapView({ places, selectedId, onSelect, visible = true }: MapVie
       markersRef.current.forEach((m) => m.remove());
       markersRef.current.clear();
 
-      places.forEach((place, index) => {
+      const dayCounters: Record<number, number> = {};
+      places.forEach((place) => {
+        dayCounters[place.day] = (dayCounters[place.day] ?? 0) + 1;
+        const dayIndex = dayCounters[place.day];
         const pinColor = DAY_COLORS[(place.day - 1) % DAY_COLORS.length];
 
         const el = document.createElement('div');
@@ -79,7 +93,7 @@ export function MapView({ places, selectedId, onSelect, visible = true }: MapVie
 
         const label = document.createElement('span');
         label.style.cssText = `transform:rotate(45deg);color:white;font-weight:700;font-size:11px;line-height:1;display:block;`;
-        label.textContent = String(index + 1);
+        label.textContent = String(dayIndex);
         bubble.appendChild(label);
         el.appendChild(bubble);
 
