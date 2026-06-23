@@ -6,6 +6,7 @@ export interface PlaceCardProps {
   onSelect: (place: Place) => void;
   index: number;
   accentColor: string;
+  tripId: string;
   isEditMode?: boolean;
   onEdit?: (place: Place) => void;
   onDelete?: (place: Place) => void;

@@ -1,5 +1,5 @@
 import type { PlaceCardProps, StarRatingProps } from './types';
-import { usePlaceCard } from './usePlaceCard';
+import { usePlaceCard, RANK_LABELS, type Rank } from './usePlaceCard';
 import {
   getCardStyle, getBadgeStyle, getBadgeOverlayStyle,
   photoStyle, photoWrapperStyle, paddingStyle,
@@ -8,6 +8,7 @@ import {
   addressStyle, descriptionStyle, getNotesStyle,
   getAppointmentStyle, linkRowStyle, getWebsiteLinkStyle, phoneLinkStyle,
   starRowStyle, starStyle, reviewCountStyle,
+  rankingWrapperStyle, getRankingSelectStyle,
 } from './styles';
 
 function StarRating({ rating, reviewCount }: StarRatingProps) {
@@ -28,8 +29,8 @@ function StarRating({ rating, reviewCount }: StarRatingProps) {
   );
 }
 
-export function PlaceCard({ place, isSelected, onSelect, index, accentColor, isEditMode, onEdit, onDelete }: PlaceCardProps) {
-  const { categoryColors, appointmentConfig } = usePlaceCard(place);
+export function PlaceCard({ place, isSelected, onSelect, index, accentColor, tripId, isEditMode, onEdit, onDelete }: PlaceCardProps) {
+  const { categoryColors, appointmentConfig, currentRank, handleRank, isLoggedIn } = usePlaceCard(place, tripId);
 
   return (
     <div onClick={() => onSelect(place)} style={getCardStyle(isSelected, accentColor)}>
@@ -104,6 +105,22 @@ export function PlaceCard({ place, isSelected, onSelect, index, accentColor, isE
             {appointmentConfig.icon} {appointmentConfig.label}
           </div>
         )}
+
+        {isLoggedIn && <div style={rankingWrapperStyle} onClick={(e) => e.stopPropagation()}>
+          <select
+            value={currentRank ?? ''}
+            onChange={(e) => {
+              const val = e.target.value;
+              handleRank(val === '' ? null as unknown as Rank : Number(val) as Rank);
+            }}
+            style={getRankingSelectStyle(currentRank)}
+          >
+            <option value="">Rate this place</option>
+            {([1, 2, 3] as Rank[]).map((rank) => (
+              <option key={rank} value={rank}>{RANK_LABELS[rank]}</option>
+            ))}
+          </select>
+        </div>}
 
         <div style={linkRowStyle}>
           {(place.website || place.menuUrl) && (

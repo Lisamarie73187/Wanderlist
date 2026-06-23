@@ -203,3 +203,39 @@ export const reviewCountStyle: React.CSSProperties = {
   fontSize: '12px',
   color: '#6b7280',
 };
+
+export const RANK_COLORS: Record<1 | 2 | 3, string> = {
+  1: '#0d9488', // teal   — "Let's do it!"
+  2: '#7c3aed', // purple — "Like it"
+  3: '#ea580c', // orange — "Maybe next time"
+};
+
+export const rankingWrapperStyle: React.CSSProperties = {
+  display: 'flex',
+  justifyContent: 'flex-end',
+  marginTop: '8px',
+};
+
+export function getRankingSelectStyle(rank: 1 | 2 | 3 | null): React.CSSProperties {
+  const color = rank ? RANK_COLORS[rank] : '#6b7280';
+  const bg = rank ? color : '#ffffff';
+  return {
+    padding: '3px 22px 3px 8px',
+    borderRadius: '20px',
+    border: `1px solid ${rank ? color : '#d1d5db'}`,
+    backgroundColor: bg,
+    color: rank ? '#fff' : '#6b7280',
+    fontSize: '11px',
+    fontWeight: '600',
+    cursor: 'pointer',
+    outline: 'none',
+    appearance: 'none' as const,
+    WebkitAppearance: 'none' as const,
+    MozAppearance: 'none' as const,
+    backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath fill='${rank ? '%23ffffff' : '%236b7280'}' d='M0 0l5 6 5-6z'/%3E%3C/svg%3E")`,
+    backgroundRepeat: 'no-repeat',
+    backgroundPosition: 'right 7px center',
+    backgroundSize: '8px',
+    WebkitBackgroundSize: '8px',
+  };
+}
