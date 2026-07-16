@@ -1,4 +1,5 @@
 import { ItineraryList } from '../components/ItineraryList';
+import { BudgetPanel } from '../components/BudgetPanel';
 import { MapView } from '../components/MapView';
 import { PlaceDrawer } from '../components/PlaceDrawer';
 import { AddPlaceModal } from '../components/AddPlaceModal';
@@ -18,6 +19,8 @@ export function TripPage() {
     editPlace, setEditPlace,
     showCollaborators, setShowCollaborators,
     isOwner, canEdit, maxDay,
+    activeLeftPanel, setActiveLeftPanel,
+    members,
     handleSelectPlace, handleDelete, handleLogout,
     handlePlaceAdded, handlePlaceSaved,
     navigate,
@@ -46,36 +49,56 @@ export function TripPage() {
     );
   }
 
+  const showLeftPanel = !isMobile || mobileView === 'list' || mobileView === 'budget';
+  const showMap = !isMobile || mobileView === 'map';
+
   return (
     <div style={{ display: 'flex', height: '100vh', overflow: 'hidden', fontFamily: 'system-ui, -apple-system, sans-serif' }}>
       <div style={{
         width: isMobile ? '100%' : '460px',
         minWidth: isMobile ? 'unset' : '400px',
         flexShrink: 0,
-        display: isMobile && mobileView !== 'list' ? 'none' : 'flex',
+        display: showLeftPanel ? 'flex' : 'none',
         flexDirection: 'column',
         height: '100vh',
       }}>
-        <ItineraryList
-          trip={trip}
-          places={places}
-          selectedId={selectedId}
-          onSelect={handleSelectPlace}
-          isOwner={canEdit}
-          onAddPlace={() => setShowAddPlace(true)}
-          onEditPlace={(p) => setEditPlace(p)}
-          onDeletePlace={handleDelete}
-          onLogout={handleLogout}
-          onDashboard={() => navigate('/dashboard')}
-          onManageCollaborators={isOwner ? () => setShowCollaborators(true) : undefined}
-          onReorder={setPlaces}
-          shareButton={<ShareButton />}
-        />
+        {activeLeftPanel === 'budget' && user ? (
+          <BudgetPanel
+            tripId={trip.id}
+            places={places}
+            members={members}
+            currentUserId={user.id}
+            onBack={() => {
+              setActiveLeftPanel('list');
+              if (isMobile) setMobileView('list');
+            }}
+          />
+        ) : (
+          <ItineraryList
+            trip={trip}
+            places={places}
+            selectedId={selectedId}
+            onSelect={handleSelectPlace}
+            isOwner={canEdit}
+            onAddPlace={() => setShowAddPlace(true)}
+            onEditPlace={(p) => setEditPlace(p)}
+            onDeletePlace={handleDelete}
+            onLogout={handleLogout}
+            onDashboard={() => navigate('/dashboard')}
+            onManageCollaborators={isOwner ? () => setShowCollaborators(true) : undefined}
+            onReorder={setPlaces}
+            shareButton={<ShareButton />}
+            onOpenBudget={canEdit ? () => {
+              setActiveLeftPanel('budget');
+              if (isMobile) setMobileView('list');
+            } : undefined}
+          />
+        )}
       </div>
 
       <div style={{
         flex: 1,
-        display: isMobile && mobileView !== 'map' ? 'none' : 'block',
+        display: showMap ? 'block' : 'none',
         position: 'relative',
         height: '100vh',
         width: isMobile ? '100%' : undefined,
@@ -103,13 +126,19 @@ export function TripPage() {
           boxShadow: '0 4px 20px rgba(124,58,237,0.4)', display: 'flex',
         }}>
           <button
-            onClick={() => setMobileView('list')}
-            style={{ padding: '10px 24px', borderRadius: '26px', border: 'none', fontSize: '14px', fontWeight: '600', cursor: 'pointer', background: mobileView === 'list' ? '#fff' : 'transparent', color: mobileView === 'list' ? '#7c3aed' : '#fff', transition: 'all 0.2s ease' }}
+            onClick={() => { setMobileView('list'); setActiveLeftPanel('list'); }}
+            style={{ padding: '10px 20px', borderRadius: '26px', border: 'none', fontSize: '14px', fontWeight: '600', cursor: 'pointer', background: mobileView === 'list' && activeLeftPanel === 'list' ? '#fff' : 'transparent', color: mobileView === 'list' && activeLeftPanel === 'list' ? '#7c3aed' : '#fff', transition: 'all 0.2s ease' }}
           >☰ List</button>
           <button
             onClick={() => setMobileView('map')}
-            style={{ padding: '10px 24px', borderRadius: '26px', border: 'none', fontSize: '14px', fontWeight: '600', cursor: 'pointer', background: mobileView === 'map' ? '#fff' : 'transparent', color: mobileView === 'map' ? '#db2777' : '#fff', transition: 'all 0.2s ease' }}
+            style={{ padding: '10px 20px', borderRadius: '26px', border: 'none', fontSize: '14px', fontWeight: '600', cursor: 'pointer', background: mobileView === 'map' ? '#fff' : 'transparent', color: mobileView === 'map' ? '#db2777' : '#fff', transition: 'all 0.2s ease' }}
           >🗺 Map</button>
+          {canEdit && (
+            <button
+              onClick={() => { setMobileView('budget'); setActiveLeftPanel('budget'); }}
+              style={{ padding: '10px 20px', borderRadius: '26px', border: 'none', fontSize: '14px', fontWeight: '600', cursor: 'pointer', background: activeLeftPanel === 'budget' ? '#fff' : 'transparent', color: activeLeftPanel === 'budget' ? '#7c3aed' : '#fff', transition: 'all 0.2s ease' }}
+            >💰 Budget</button>
+          )}
         </div>
       )}
 
@@ -117,6 +146,7 @@ export function TripPage() {
         <AddPlaceModal
           tripId={trip.id}
           userId={user.id}
+          places={places}
           maxDay={maxDay}
           onClose={() => setShowAddPlace(false)}
           onAdded={handlePlaceAdded}

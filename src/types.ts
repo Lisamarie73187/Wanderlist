@@ -41,3 +41,21 @@ export interface DayGroup {
   day: number;
   places: Place[];
 }
+
+export interface Expense {
+  id: string;
+  tripId: string;
+  placeId: string | null;
+  paidBy: string;
+  paidByEmail: string;
+  amount: number;
+  description: string;
+  splitWith: string[];
+  createdAt: string;
+}
+
+export interface Settlement {
+  fromEmail: string;
+  toEmail: string;
+  amount: number;
+}

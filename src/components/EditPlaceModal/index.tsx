@@ -1,4 +1,3 @@
-import type { Place } from '../../types';
 import type { EditPlaceModalProps } from './types';
 import { useEditPlaceModal } from './useEditPlaceModal';
 import {
@@ -8,17 +7,16 @@ import {
   errorStyle, getSaveButtonStyle,
 } from './styles';
 
-export function EditPlaceModal({ place, maxDay, onClose, onSaved }: EditPlaceModalProps) {
+export function EditPlaceModal({ place, maxDay, isGuest, onClose, onSaved }: EditPlaceModalProps) {
   const {
     day, setDay,
     longDescription, setLongDescription,
-    appointments, setAppointments,
     notes, newNote, setNewNote,
     menuUrl, setMenuUrl,
     loading, error,
     addNote, removeNote, updateNote, handleNewNoteKeyDown,
     handleSave,
-  } = useEditPlaceModal(place, onSaved, onClose);
+  } = useEditPlaceModal(place, onSaved, onClose, isGuest);
 
   return (
     <div onClick={onClose} style={backdropStyle}>
@@ -47,20 +45,6 @@ export function EditPlaceModal({ place, maxDay, onClose, onSaved }: EditPlaceMod
             rows={4}
             style={{ ...inputStyle, resize: 'vertical' }}
           />
-        </label>
-
-        <label style={fieldWrapStyle}>
-          <span style={labelStyle}>Appointments</span>
-          <select
-            value={appointments}
-            onChange={(e) => setAppointments(e.target.value as Place['appointments'] | '')}
-            style={inputStyle}
-          >
-            <option value="">— none —</option>
-            <option value="Required">Required</option>
-            <option value="Recommended">Recommended</option>
-            <option value="walk ins">Walk-ins welcome</option>
-          </select>
         </label>
 
         <div style={{ marginBottom: '14px' }}>

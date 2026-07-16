@@ -1,4 +1,3 @@
-import type { Place } from '../../types';
 import type { AddPlaceModalProps } from './types';
 import { useAddPlaceModal } from './useAddPlaceModal';
 import {
@@ -12,17 +11,16 @@ import {
   errorStyle, getAddButtonStyle,
 } from './styles';
 
-export function AddPlaceModal({ tripId, userId, maxDay, onClose, onAdded }: AddPlaceModalProps) {
+export function AddPlaceModal({ tripId, userId, places, maxDay, onClose, onAdded }: AddPlaceModalProps) {
   const {
     query, results, selected, day, setDay,
     longDescription, setLongDescription,
-    appointments, setAppointments,
     notes, newNote, setNewNote,
     searching, loading, error,
     handleQueryChange, handleSelect,
     addNote, removeNote, updateNote, handleNewNoteKeyDown,
     handleAdd,
-  } = useAddPlaceModal(tripId, userId, onClose, onAdded);
+  } = useAddPlaceModal(tripId, userId, places, onClose, onAdded);
 
   return (
     <div onClick={onClose} style={backdropStyle}>
@@ -101,20 +99,6 @@ export function AddPlaceModal({ tripId, userId, maxDay, onClose, onAdded }: AddP
                 rows={3}
                 style={{ ...inputStyle, resize: 'vertical' }}
               />
-            </label>
-
-            <label style={fieldWrapStyle}>
-              <span style={labelStyle}>Appointments</span>
-              <select
-                value={appointments}
-                onChange={(e) => setAppointments(e.target.value as Place['appointments'] | '')}
-                style={inputStyle}
-              >
-                <option value="">— none —</option>
-                <option value="Required">Required</option>
-                <option value="Recommended">Recommended</option>
-                <option value="walk ins">Walk-ins welcome</option>
-              </select>
             </label>
 
             <div style={{ marginBottom: '20px' }}>

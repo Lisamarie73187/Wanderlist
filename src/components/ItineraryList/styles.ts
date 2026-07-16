@@ -162,3 +162,65 @@ export const legPillStyle: React.CSSProperties = {
   padding: '3px 10px',
   whiteSpace: 'nowrap',
 };
+
+export const hamburgerButtonStyle: React.CSSProperties = {
+  padding: '8px 10px',
+  borderRadius: '8px',
+  border: '1px solid rgba(255,255,255,0.3)',
+  background: 'rgba(255,255,255,0.15)',
+  color: '#fff',
+  fontSize: '18px',
+  lineHeight: 1,
+  cursor: 'pointer',
+  flexShrink: 0,
+};
+
+export const menuWrapperStyle: React.CSSProperties = {
+  position: 'relative',
+};
+
+export const menuDropdownStyle: React.CSSProperties = {
+  position: 'absolute',
+  top: 'calc(100% + 6px)',
+  right: 0,
+  background: '#fff',
+  borderRadius: '12px',
+  boxShadow: '0 8px 32px rgba(0,0,0,0.18)',
+  minWidth: '180px',
+  zIndex: 100,
+  overflow: 'hidden',
+};
+
+export const menuItemStyle: React.CSSProperties = {
+  display: 'block',
+  width: '100%',
+  padding: '12px 16px',
+  border: 'none',
+  background: 'none',
+  textAlign: 'left',
+  fontSize: '14px',
+  fontWeight: '500',
+  color: '#1e1b4b',
+  cursor: 'pointer',
+  boxSizing: 'border-box',
+};
+
+export const menuDividerStyle: React.CSSProperties = {
+  height: '1px',
+  background: '#f3f4f6',
+  margin: '0',
+};
+
+export const menuItemDangerStyle: React.CSSProperties = {
+  display: 'block',
+  width: '100%',
+  padding: '12px 16px',
+  border: 'none',
+  background: 'none',
+  textAlign: 'left',
+  fontSize: '14px',
+  fontWeight: '500',
+  color: '#dc2626',
+  cursor: 'pointer',
+  boxSizing: 'border-box',
+};

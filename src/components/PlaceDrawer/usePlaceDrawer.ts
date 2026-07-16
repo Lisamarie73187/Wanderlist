@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { Place } from '../../types';
-import { DAY_COLORS, CATEGORY_COLORS, appointmentConfigs } from './styles';
+import { DAY_COLORS, CATEGORY_COLORS } from './styles';
 
 export function usePlaceDrawer(place: Place | null, onClose: () => void) {
   // Close on Escape
@@ -22,9 +22,8 @@ export function usePlaceDrawer(place: Place | null, onClose: () => void) {
 
   const accentColor = place ? DAY_COLORS[(place.day - 1) % DAY_COLORS.length] : DAY_COLORS[0];
   const cat = place?.category ? (CATEGORY_COLORS[place.category] ?? { bg: '#f8fafc', text: '#475569' }) : null;
-  const appointmentConfig = place?.appointments ? (appointmentConfigs[place.appointments] ?? null) : null;
 
-  return { accentColor, cat, appointmentConfig };
+  return { accentColor, cat };
 }
 
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];

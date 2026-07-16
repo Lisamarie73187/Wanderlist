@@ -134,28 +134,6 @@ export function getNotesStyle(accentColor: string): React.CSSProperties {
   };
 }
 
-export const appointmentBadgeConfigs = {
-  Required:    { icon: '📅', label: 'Appointment required', bg: '#fef3c7', color: '#92400e', border: '#fde68a' },
-  Recommended: { icon: '📋', label: 'Appointment recommended', bg: '#eff6ff', color: '#1e40af', border: '#bfdbfe' },
-  'walk ins':  { icon: '🚶', label: 'Walk-ins welcome', bg: '#f0fdf4', color: '#166534', border: '#bbf7d0' },
-} as const;
-
-export function getAppointmentStyle(bg: string, color: string, border: string): React.CSSProperties {
-  return {
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: '5px',
-    marginTop: '8px',
-    padding: '4px 10px',
-    borderRadius: '6px',
-    fontSize: '12px',
-    fontWeight: '600',
-    backgroundColor: bg,
-    color,
-    border: `1px solid ${border}`,
-  };
-}
-
 export const linkRowStyle: React.CSSProperties = {
   display: 'flex',
   gap: '8px',

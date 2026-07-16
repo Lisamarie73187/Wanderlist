@@ -1,13 +1,15 @@
 import { useState, useRef, useCallback } from 'react';
 import { supabase } from '../../lib/supabase';
+import { rowToPlace } from '../../hooks/useTrip';
 import { searchPlaces, getPlaceDetail, type PlaceSearchResult } from '../../lib/placesApi';
 import type { Place } from '../../types';
 
 export function useAddPlaceModal(
-  tripId: string,
-  userId: string,
+  tripId: string | null,
+  userId: string | null,
+  places: Place[],
   onClose: () => void,
-  onAdded: (row: Record<string, unknown>) => void,
+  onAdded: (place: Place) => void,
 ) {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<PlaceSearchResult[]>([]);
@@ -76,10 +78,42 @@ export function useAddPlaceModal(
     }
   }
 
+  function nextOrderIndex(): number {
+    const dayPlaces = places.filter((p) => p.day === day);
+    return dayPlaces.length > 0 ? Math.max(...dayPlaces.map((p) => p.orderIndex)) + 1 : 0;
+  }
+
   async function handleAdd() {
     if (!selected) return;
     setLoading(true);
     setError('');
+
+    if (!tripId || !userId) {
+      const place: Place = {
+        id: crypto.randomUUID(),
+        tripId: tripId ?? '',
+        orderIndex: nextOrderIndex(),
+        day,
+        name: selected.name,
+        address: selected.address,
+        coordinates: selected.coordinates,
+        website: selected.website,
+        phone: selected.phone,
+        rating: selected.rating,
+        reviewCount: selected.reviewCount,
+        category: selected.category,
+        hours: selected.hours,
+        photoUrl: selected.photoUrl,
+        googlePlaceId: selected.googlePlaceId,
+        longDescription: longDescription || undefined,
+        appointments: appointments || undefined,
+        notes: notes.length > 0 ? notes : undefined,
+      };
+      onAdded(place);
+      onClose();
+      setLoading(false);
+      return;
+    }
 
     const { data: last } = await supabase
       .from('places')
@@ -117,7 +151,7 @@ export function useAddPlaceModal(
     if (insertErr || !newRow) {
       setError('Failed to add place');
     } else {
-      onAdded(newRow as Record<string, unknown>);
+      onAdded(rowToPlace(newRow as Record<string, unknown>));
       onClose();
     }
     setLoading(false);

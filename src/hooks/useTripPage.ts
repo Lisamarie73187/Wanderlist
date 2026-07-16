@@ -1,9 +1,14 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { useTrip, rowToPlace } from './useTrip';
+import { useTrip } from './useTrip';
 import { useAuth } from './useAuth';
 import { supabase } from '../lib/supabase';
 import type { Place } from '../types';
+
+interface Member {
+  user_id: string;
+  email: string;
+}
 
 export function useTripPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -13,13 +18,15 @@ export function useTripPage() {
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [drawerPlace, setDrawerPlace] = useState<Place | null>(null);
-  const [mobileView, setMobileView] = useState<'list' | 'map'>('list');
+  const [mobileView, setMobileView] = useState<'list' | 'map' | 'budget'>('list');
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
   const [showAddPlace, setShowAddPlace] = useState(false);
   const [editPlace, setEditPlace] = useState<Place | null>(null);
   const [showCollaborators, setShowCollaborators] = useState(false);
   const [isCollaborator, setIsCollaborator] = useState(false);
   const [collaboratorChecked, setCollaboratorChecked] = useState(false);
+  const [activeLeftPanel, setActiveLeftPanel] = useState<'list' | 'budget'>('list');
+  const [members, setMembers] = useState<Member[]>([]);
 
   useEffect(() => {
     const handler = () => setIsMobile(window.innerWidth <= 768);
@@ -39,6 +46,27 @@ export function useTripPage() {
       .maybeSingle()
       .then(({ data }) => { setIsCollaborator(!!data); setCollaboratorChecked(true); });
   }, [user, trip, isOwner]);
+
+  useEffect(() => {
+    if (!trip) return;
+    supabase
+      .from('trip_collaborators')
+      .select('user_id, email')
+      .eq('trip_id', trip.id)
+      .then(({ data }) => {
+        const collaboratorMembers = (data ?? []) as Member[];
+        if (user && trip.userId) {
+          const ownerAlreadyIncluded = collaboratorMembers.some((m) => m.user_id === trip.userId);
+          if (!ownerAlreadyIncluded && user.email) {
+            setMembers([{ user_id: user.id, email: user.email }, ...collaboratorMembers]);
+          } else {
+            setMembers(collaboratorMembers);
+          }
+        } else {
+          setMembers(collaboratorMembers);
+        }
+      });
+  }, [trip, user]);
 
   const canEdit = isOwner || isCollaborator;
   const maxDay = places.length > 0 ? Math.max(...places.map((p) => p.day)) : 3;
@@ -60,8 +88,8 @@ export function useTripPage() {
     navigate('/dashboard');
   }
 
-  function handlePlaceAdded(row: Record<string, unknown>) {
-    setPlaces((prev) => [...prev, rowToPlace(row)]);
+  function handlePlaceAdded(place: Place) {
+    setPlaces((prev) => [...prev, place]);
   }
 
   function handlePlaceSaved(updated: Place) {
@@ -78,6 +106,8 @@ export function useTripPage() {
     editPlace, setEditPlace,
     showCollaborators, setShowCollaborators,
     isOwner, canEdit, maxDay, readyToShow,
+    activeLeftPanel, setActiveLeftPanel,
+    members,
     handleSelectPlace, handleDelete, handleLogout,
     handlePlaceAdded, handlePlaceSaved,
     navigate,

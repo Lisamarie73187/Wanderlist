@@ -9,9 +9,12 @@ export interface ItineraryListProps {
   onAddPlace: () => void;
   onEditPlace: (place: Place) => void;
   onDeletePlace: (place: Place) => void;
-  onLogout: () => void;
-  onDashboard: () => void;
+  onLogout?: () => void;
+  onDashboard?: () => void;
   onManageCollaborators?: () => void;
-  shareButton: React.ReactNode;
+  shareButton?: React.ReactNode;
   onReorder: (places: Place[]) => void;
+  onOpenBudget?: () => void;
+  onSaveTrip?: () => void;
+  isGuest?: boolean;
 }

@@ -1,20 +1,20 @@
 import { useCallback } from 'react';
 import type { Place } from '../../types';
-import { useRankings, RANK_LABELS, type Rank } from '../../hooks/useRankings';
-import { CATEGORY_COLORS, appointmentBadgeConfigs } from './styles';
+import { type Rank, RANK_LABELS } from '../../hooks/useRankings';
+import { CATEGORY_COLORS } from './styles';
 
 export { RANK_LABELS };
 export type { Rank };
 
-export function usePlaceCard(place: Place, tripId: string) {
-  const { getRank, setRank, isLoggedIn } = useRankings(tripId);
+interface UsePlaceCardProps {
+  place: Place;
+  getRank: (placeId: string) => Rank | null;
+  setRank: (placeId: string, rank: Rank | null) => void;
+}
 
+export function usePlaceCard({ place, getRank, setRank }: UsePlaceCardProps) {
   const categoryColors = place.category
     ? (CATEGORY_COLORS[place.category] ?? { bg: '#f8fafc', text: '#475569' })
-    : null;
-
-  const appointmentConfig = place.appointments
-    ? (appointmentBadgeConfigs[place.appointments] ?? null)
     : null;
 
   const starFull = place.rating ? Math.floor(place.rating) : 0;
@@ -27,5 +27,5 @@ export function usePlaceCard(place: Place, tripId: string) {
     setRank(place.id, rank);
   }, [place.id, setRank]);
 
-  return { categoryColors, appointmentConfig, starFull, starHalf, starEmpty, currentRank, handleRank, isLoggedIn };
+  return { categoryColors, starFull, starHalf, starEmpty, currentRank, handleRank };
 }
