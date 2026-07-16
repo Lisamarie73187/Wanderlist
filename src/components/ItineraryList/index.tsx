@@ -2,23 +2,29 @@ import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
 import { PlaceCard } from '../PlaceCard';
 import type { ItineraryListProps } from './types';
 import { useItineraryList } from './useItineraryList';
+import { useRankings } from '../../hooks/useRankings';
 import {
   DAY_COLORS,
   containerStyle, headerStyle, headerTopRowStyle,
   tripTitleStyle, tripSubtitleStyle,
-  actionsColumnStyle, actionsRowStyle, headerButtonStyle, addPlaceButtonStyle,
+  actionsRowStyle, addPlaceButtonStyle, headerButtonStyle,
   bodyStyle, emptyStateStyle,
   getDayHeaderStyle, dayRowStyle, getDividerStyle,
   dragHandleStyle, dragHandleIconStyle,
   legConnectorStyle, legLineStyle, legPillStyle,
+  hamburgerButtonStyle, menuWrapperStyle, menuDropdownStyle,
+  menuItemStyle, menuDividerStyle, menuItemDangerStyle,
 } from './styles';
 
 export function ItineraryList({
   trip, places, selectedId, onSelect,
   isOwner, onAddPlace, onEditPlace, onDeletePlace,
   onLogout, onDashboard, onManageCollaborators, shareButton, onReorder,
+  onOpenBudget, onSaveTrip, isGuest = false,
 }: ItineraryListProps) {
-  const { days, byDay, legs, handleDragEnd } = useItineraryList(places, onReorder);
+  const { days, byDay, legs, handleDragEnd, menuOpen, setMenuOpen, menuRef } = useItineraryList(places, onReorder, isGuest);
+  const placeIds = places.map((p) => p.id);
+  const { getRank, setRank, isLoggedIn } = useRankings(placeIds);
 
   return (
     <div style={containerStyle}>
@@ -30,19 +36,47 @@ export function ItineraryList({
               {days.length} {days.length === 1 ? 'day' : 'days'} · {places.length} {places.length === 1 ? 'stop' : 'stops'}
             </p>
           </div>
-          <div style={actionsColumnStyle}>
-            <div style={actionsRowStyle}>
-              {shareButton}
-              {isOwner && onManageCollaborators && (
-                <button onClick={onManageCollaborators} style={headerButtonStyle}>
-                  👥 Collaborate
+          <div style={actionsRowStyle}>
+            {shareButton}
+            {isGuest && onSaveTrip && (
+              <button onClick={onSaveTrip} style={headerButtonStyle}>
+                💾 Save Trip
+              </button>
+            )}
+            {!isGuest && (
+              <div ref={menuRef} style={menuWrapperStyle}>
+                <button
+                  onClick={() => setMenuOpen((o) => !o)}
+                  style={hamburgerButtonStyle}
+                  aria-label="Menu"
+                >
+                  ☰
                 </button>
-              )}
-            </div>
-            {isOwner && (
-              <div style={actionsRowStyle}>
-                <button onClick={onDashboard} style={headerButtonStyle}>← Trips</button>
-                <button onClick={onLogout} style={headerButtonStyle}>Sign Out</button>
+                {menuOpen && (
+                  <div style={menuDropdownStyle}>
+                    {onOpenBudget && (
+                      <button style={menuItemStyle} onClick={() => { onOpenBudget(); setMenuOpen(false); }}>
+                        💰 Budget
+                      </button>
+                    )}
+                    {isOwner && onManageCollaborators && (
+                      <button style={menuItemStyle} onClick={() => { onManageCollaborators(); setMenuOpen(false); }}>
+                        👥 Collaborate
+                      </button>
+                    )}
+                    <div style={menuDividerStyle} />
+                    {onDashboard && (
+                      <button style={menuItemStyle} onClick={() => { onDashboard(); setMenuOpen(false); }}>
+                        ← Trips
+                      </button>
+                    )}
+                    {onLogout && (
+                      <button style={menuItemDangerStyle} onClick={() => { onLogout(); setMenuOpen(false); }}>
+                        Sign Out
+                      </button>
+                    )}
+                  </div>
+                )}
               </div>
             )}
           </div>
@@ -103,7 +137,9 @@ export function ItineraryList({
                                       isSelected={selectedId === place.id}
                                       onSelect={onSelect}
                                       accentColor={color}
-                                      tripId={trip.id}
+                                      getRank={getRank}
+                                      setRank={setRank}
+                                      isLoggedIn={isLoggedIn}
                                       isEditMode={isOwner}
                                       onEdit={onEditPlace}
                                       onDelete={onDeletePlace}
@@ -118,7 +154,9 @@ export function ItineraryList({
                                 isSelected={selectedId === place.id}
                                 onSelect={onSelect}
                                 accentColor={color}
-                                tripId={trip.id}
+                                getRank={getRank}
+                                setRank={setRank}
+                                isLoggedIn={isLoggedIn}
                                 isEditMode={false}
                                 onEdit={onEditPlace}
                                 onDelete={onDeletePlace}

@@ -36,6 +36,31 @@ export function rowToPlace(row: Record<string, unknown>): Place {
   };
 }
 
+export function placeToRow(place: Place, tripId: string, userId: string): Record<string, unknown> {
+  return {
+    trip_id: tripId,
+    user_id: userId,
+    order_index: place.orderIndex,
+    day: place.day,
+    name: place.name,
+    address: place.address,
+    lng: place.coordinates[0],
+    lat: place.coordinates[1],
+    website: place.website ?? null,
+    phone: place.phone ?? null,
+    rating: place.rating ?? null,
+    review_count: place.reviewCount ?? null,
+    category: place.category ?? null,
+    hours: place.hours ?? null,
+    photo_url: place.photoUrl ?? null,
+    google_place_id: place.googlePlaceId ?? null,
+    long_description: place.longDescription ?? null,
+    appointments: place.appointments ?? null,
+    menu_url: place.menuUrl ?? null,
+    notes: place.notes && place.notes.length > 0 ? JSON.stringify(place.notes) : null,
+  };
+}
+
 export function useTrip(slug: string): UseTripResult {
   const [trip, setTrip] = useState<Trip | null>(null);
   const [places, setPlaces] = useState<Place[]>([]);

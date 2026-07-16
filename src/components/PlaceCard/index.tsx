@@ -6,7 +6,7 @@ import {
   titleRowStyle, titleStyle, actionRowStyle,
   editButtonStyle, deleteButtonStyle,
   addressStyle, descriptionStyle, getNotesStyle,
-  getAppointmentStyle, linkRowStyle, getWebsiteLinkStyle, phoneLinkStyle,
+  linkRowStyle, getWebsiteLinkStyle, phoneLinkStyle,
   starRowStyle, starStyle, reviewCountStyle,
   rankingWrapperStyle, getRankingSelectStyle,
 } from './styles';
@@ -29,8 +29,8 @@ function StarRating({ rating, reviewCount }: StarRatingProps) {
   );
 }
 
-export function PlaceCard({ place, isSelected, onSelect, index, accentColor, tripId, isEditMode, onEdit, onDelete }: PlaceCardProps) {
-  const { categoryColors, appointmentConfig, currentRank, handleRank, isLoggedIn } = usePlaceCard(place, tripId);
+export function PlaceCard({ place, isSelected, onSelect, index, accentColor, getRank, setRank, isLoggedIn, isEditMode, onEdit, onDelete }: PlaceCardProps) {
+  const { categoryColors, currentRank, handleRank } = usePlaceCard({ place, getRank, setRank });
 
   return (
     <div onClick={() => onSelect(place)} style={getCardStyle(isSelected, accentColor)}>
@@ -100,18 +100,12 @@ export function PlaceCard({ place, isSelected, onSelect, index, accentColor, tri
           </ul>
         )}
 
-        {appointmentConfig && (
-          <div style={getAppointmentStyle(appointmentConfig.bg, appointmentConfig.color, appointmentConfig.border)}>
-            {appointmentConfig.icon} {appointmentConfig.label}
-          </div>
-        )}
-
         {isLoggedIn && <div style={rankingWrapperStyle} onClick={(e) => e.stopPropagation()}>
           <select
             value={currentRank ?? ''}
             onChange={(e) => {
               const val = e.target.value;
-              handleRank(val === '' ? null as unknown as Rank : Number(val) as Rank);
+              handleRank(val === '' ? null : Number(val) as Rank);
             }}
             style={getRankingSelectStyle(currentRank)}
           >

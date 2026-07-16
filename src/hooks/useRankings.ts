@@ -15,27 +15,31 @@ interface RankingRow {
   rank: number;
 }
 
-export function useRankings(tripId: string) {
+export function useRankings(placeIds: string[]) {
   const { user } = useAuth();
   const [rankings, setRankings] = useState<Record<string, Rank>>({});
 
-  // Load all rankings for this trip's places for the current user
   useEffect(() => {
-    if (!user || !tripId) return;
+    if (!user || placeIds.length === 0) return;
+    let cancelled = false;
 
     supabase
       .from('place_rankings')
       .select('place_id, rank')
       .eq('user_id', user.id)
+      .in('place_id', placeIds)
       .then(({ data }) => {
-        if (!data) return;
+        if (cancelled || !data) return;
         const map: Record<string, Rank> = {};
         (data as RankingRow[]).forEach((row) => {
           map[row.place_id] = row.rank as Rank;
         });
         setRankings(map);
       });
-  }, [user, tripId]);
+
+    return () => { cancelled = true; };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user, placeIds.join(',')]);
 
   const getRank = useCallback((placeId: string): Rank | null => {
     return rankings[placeId] ?? null;
@@ -44,9 +48,10 @@ export function useRankings(tripId: string) {
   const setRank = useCallback((placeId: string, rank: Rank | null) => {
     if (!user) return;
 
-    // Optimistic update
-    setRankings((prev) => {
-      const next = { ...prev };
+    const prev = rankings;
+
+    setRankings((current) => {
+      const next = { ...current };
       if (rank === null) {
         delete next[placeId];
       } else {
@@ -55,19 +60,24 @@ export function useRankings(tripId: string) {
       return next;
     });
 
-    // Persist to Supabase
     if (rank === null) {
       supabase
         .from('place_rankings')
         .delete()
         .eq('place_id', placeId)
-        .eq('user_id', user.id);
+        .eq('user_id', user.id)
+        .then(({ error }) => {
+          if (error) setRankings(prev);
+        });
     } else {
       supabase
         .from('place_rankings')
-        .upsert({ place_id: placeId, user_id: user.id, rank });
+        .upsert({ place_id: placeId, user_id: user.id, rank })
+        .then(({ error }) => {
+          if (error) setRankings(prev);
+        });
     }
-  }, [user]);
+  }, [user, rankings]);
 
   return { getRank, setRank, isLoggedIn: !!user };
 }

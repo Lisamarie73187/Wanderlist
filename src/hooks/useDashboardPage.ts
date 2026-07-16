@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
+import { generateSlug } from '../lib/slug';
 import { useAuth } from './useAuth';
 
 interface TripRow {
@@ -60,7 +61,7 @@ export function useDashboardPage() {
     setCreating(true);
     setError('');
 
-    const slug = `${newTripName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50)}-${Math.random().toString(36).slice(2, 8)}`;
+    const slug = generateSlug(newTripName.trim());
 
     const { data: trip, error: tripErr } = await supabase
       .from('trips')

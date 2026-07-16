@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import type { Place } from '../../types';
 
-export function useEditPlaceModal(place: Place, onSaved: (updated: Place) => void, onClose: () => void) {
+export function useEditPlaceModal(place: Place, onSaved: (updated: Place) => void, onClose: () => void, isGuest = false) {
   const [day, setDay] = useState(place.day);
   const [longDescription, setLongDescription] = useState(place.longDescription ?? '');
   const [appointments, setAppointments] = useState<Place['appointments'] | ''>(place.appointments ?? '');
@@ -37,6 +37,20 @@ export function useEditPlaceModal(place: Place, onSaved: (updated: Place) => voi
   async function handleSave() {
     setLoading(true);
     setError('');
+
+    if (isGuest) {
+      onSaved({
+        ...place,
+        day,
+        longDescription: longDescription || undefined,
+        appointments: (appointments || undefined) as Place['appointments'],
+        notes: notes.length > 0 ? notes : undefined,
+        menuUrl: menuUrl || undefined,
+      });
+      onClose();
+      setLoading(false);
+      return;
+    }
 
     const { error: updateErr } = await supabase
       .from('places')

@@ -6,7 +6,7 @@ import {
   photoStyle, bodyStyle, badgeRowStyle,
   getCategoryBadgeStyle, getDayBadgeStyle,
   namStyle, ratingRowStyle, starStyle, reviewCountStyle, addressStyle,
-  getAppointmentStyle, descriptionStyle, getNotesStyle,
+  descriptionStyle, getNotesStyle,
   actionRowStyle, directionsLinkStyle, getWebsiteLinkStyle, phoneLinkStyle,
   hoursWrapStyle, hoursButtonStyle, hoursTodayStyle, hoursToggleStyle,
   hoursExpandedStyle, getHoursRowStyle,
@@ -41,7 +41,7 @@ function HoursDisplay({ hours }: HoursDisplayProps) {
 }
 
 export function PlaceDrawer({ place, onClose, isEditMode, onEdit }: PlaceDrawerProps) {
-  const { accentColor, cat, appointmentConfig } = usePlaceDrawer(place, onClose);
+  const { accentColor, cat } = usePlaceDrawer(place, onClose);
 
   if (!place) return null;
 
@@ -98,12 +98,6 @@ export function PlaceDrawer({ place, onClose, isEditMode, onEdit }: PlaceDrawerP
           <p style={addressStyle}>{place.address}</p>
 
           {place.hours && <HoursDisplay hours={place.hours} />}
-
-          {appointmentConfig && (
-            <div style={getAppointmentStyle(appointmentConfig.bg, appointmentConfig.color, appointmentConfig.border)}>
-              {appointmentConfig.icon} {appointmentConfig.label}
-            </div>
-          )}
 
           {(place.longDescription || place.description) && (
             <p style={descriptionStyle}>
