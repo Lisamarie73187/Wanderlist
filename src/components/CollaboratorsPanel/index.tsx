@@ -22,7 +22,8 @@ export function CollaboratorsPanel({ tripId, onClose }: CollaboratorsPanelProps)
         </div>
 
         <p style={subtitleStyle}>
-          Invite people to edit this trip. They'll need to create an account with the same email address.
+          Invite people to edit this trip. If they don't have an account yet, we'll email them an
+          invitation to create one.
         </p>
 
         <form onSubmit={handleInvite} style={formStyle}>

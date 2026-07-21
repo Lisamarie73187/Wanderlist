@@ -15,7 +15,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   const { data: trip } = await supabaseAdmin
     .from('trips')
-    .select('user_id')
+    .select('user_id, slug')
     .eq('id', tripId)
     .single();
 
@@ -23,15 +23,35 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(403).json({ error: 'Only the trip owner can invite collaborators' });
   }
 
+  const normalizedEmail = email.toLowerCase().trim();
+
   const { data: { users }, error: listErr } = await supabaseAdmin.auth.admin.listUsers({ perPage: 1000 });
   if (listErr) return res.status(500).json({ error: 'Failed to look up user' });
 
-  const invitee = users.find((u) => u.email === email.toLowerCase().trim());
-  if (!invitee) {
-    return res.status(404).json({ error: 'No account found for that email address' });
-  }
-  if (invitee.id === caller.id) {
+  let invitee = users.find((u) => u.email === normalizedEmail);
+  let invited = false;
+
+  if (invitee && invitee.id === caller.id) {
     return res.status(400).json({ error: 'You are already the owner of this trip' });
+  }
+
+  if (!invitee) {
+    // No account yet — create one and email them a signup link. They land on
+    // /invite to set a password, then get redirected into the shared trip.
+    const origin = req.headers.origin ?? `https://${req.headers.host}`;
+    const redirectTo = `${origin}/invite?trip=${trip.slug}`;
+
+    const { data: inviteData, error: inviteErr } =
+      await supabaseAdmin.auth.admin.inviteUserByEmail(normalizedEmail, { redirectTo });
+
+    if (inviteErr || !inviteData?.user) {
+      return res.status(500).json({
+        error: inviteErr?.message ?? 'Failed to send invitation email',
+      });
+    }
+
+    invitee = inviteData.user;
+    invited = true;
   }
 
   const { error: insertErr } = await supabaseAdmin
@@ -40,5 +60,5 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   if (insertErr) return res.status(500).json({ error: 'Failed to add collaborator' });
 
-  return res.json({ ok: true });
+  return res.json({ ok: true, invited });
 }

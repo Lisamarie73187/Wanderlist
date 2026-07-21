@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useTrip } from './useTrip';
 import { useAuth } from './useAuth';
 import { supabase } from '../lib/supabase';
+import { deleteTrip, renameTrip } from '../lib/tripMutations';
 import type { Place } from '../types';
 
 interface Member {
@@ -14,7 +15,7 @@ export function useTripPage() {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
   const { user, loading: authLoading } = useAuth();
-  const { trip, places, setPlaces, loading, error } = useTrip(slug!);
+  const { trip, setTrip, places, setPlaces, loading, error } = useTrip(slug!);
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [drawerPlace, setDrawerPlace] = useState<Place | null>(null);
@@ -83,6 +84,42 @@ export function useTripPage() {
     await supabase.from('places').delete().eq('id', place.id);
   }
 
+  async function handleRenameTrip() {
+    if (!trip) return;
+
+    const name = window.prompt('Rename trip', trip.name);
+    if (name === null) return;
+
+    const trimmed = name.trim();
+    if (!trimmed || trimmed === trip.name) return;
+
+    const { slug: newSlug, error: renameErr } = await renameTrip(trip.id, trimmed);
+    if (renameErr || !newSlug) {
+      window.alert(renameErr ?? 'Failed to rename trip');
+      return;
+    }
+
+    setTrip((prev) => (prev ? { ...prev, name: trimmed, slug: newSlug } : prev));
+    navigate(`/trip/${newSlug}`, { replace: true });
+  }
+
+  async function handleDeleteTrip() {
+    if (!trip) return;
+
+    const confirmed = window.confirm(
+      `Delete "${trip.name}"? This permanently removes the trip and all of its places.`
+    );
+    if (!confirmed) return;
+
+    const deleteErr = await deleteTrip(trip.id);
+    if (deleteErr) {
+      window.alert(deleteErr);
+      return;
+    }
+
+    navigate('/dashboard');
+  }
+
   async function handleLogout() {
     await supabase.auth.signOut();
     navigate('/dashboard');
@@ -109,6 +146,7 @@ export function useTripPage() {
     activeLeftPanel, setActiveLeftPanel,
     members,
     handleSelectPlace, handleDelete, handleLogout,
+    handleRenameTrip, handleDeleteTrip,
     handlePlaceAdded, handlePlaceSaved,
     navigate,
   };

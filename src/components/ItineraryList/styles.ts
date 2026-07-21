@@ -76,6 +76,17 @@ export const headerButtonStyle: React.CSSProperties = {
   cursor: 'pointer',
 };
 
+export const logInButtonStyle: React.CSSProperties = {
+  padding: '8px 14px',
+  borderRadius: '8px',
+  border: 'none',
+  background: '#fff',
+  color: '#7c3aed',
+  fontSize: '12px',
+  fontWeight: '700',
+  cursor: 'pointer',
+};
+
 export const addPlaceButtonStyle: React.CSSProperties = {
   marginTop: '12px',
   width: '100%',

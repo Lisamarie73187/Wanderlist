@@ -4,6 +4,7 @@ import { PlaceDrawer } from '../components/PlaceDrawer';
 import { AddPlaceModal } from '../components/AddPlaceModal';
 import { EditPlaceModal } from '../components/EditPlaceModal';
 import { SaveTripModal } from '../components/SaveTripModal';
+import { LogInModal } from '../components/LogInModal';
 import { useGuestTripPage } from '../hooks/useGuestTripPage';
 
 export function GuestTripPage() {
@@ -15,6 +16,7 @@ export function GuestTripPage() {
     showAddPlace, setShowAddPlace,
     editPlace, setEditPlace,
     showSaveTrip, setShowSaveTrip,
+    showLogIn, setShowLogIn,
     maxDay,
     handleSelectPlace, handleDelete,
     handlePlaceAdded, handlePlaceSaved,
@@ -45,6 +47,7 @@ export function GuestTripPage() {
           onDeletePlace={handleDelete}
           onReorder={setPlaces}
           onSaveTrip={() => setShowSaveTrip(true)}
+          onLogIn={() => setShowLogIn(true)}
         />
       </div>
 
@@ -114,6 +117,7 @@ export function GuestTripPage() {
           onClose={() => setShowSaveTrip(false)}
         />
       )}
+      {showLogIn && <LogInModal onClose={() => setShowLogIn(false)} />}
     </div>
   );
 }

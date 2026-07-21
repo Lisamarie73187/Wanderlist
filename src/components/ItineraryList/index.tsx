@@ -7,7 +7,7 @@ import {
   DAY_COLORS,
   containerStyle, headerStyle, headerTopRowStyle,
   tripTitleStyle, tripSubtitleStyle,
-  actionsRowStyle, addPlaceButtonStyle, headerButtonStyle,
+  actionsRowStyle, addPlaceButtonStyle, headerButtonStyle, logInButtonStyle,
   bodyStyle, emptyStateStyle,
   getDayHeaderStyle, dayRowStyle, getDividerStyle,
   dragHandleStyle, dragHandleIconStyle,
@@ -19,8 +19,8 @@ import {
 export function ItineraryList({
   trip, places, selectedId, onSelect,
   isOwner, onAddPlace, onEditPlace, onDeletePlace,
-  onLogout, onDashboard, onManageCollaborators, shareButton, onReorder,
-  onOpenBudget, onSaveTrip, isGuest = false,
+  onLogout, onDashboard, onManageCollaborators, onRenameTrip, onDeleteTrip, shareButton, onReorder,
+  onOpenBudget, onSaveTrip, onLogIn, isGuest = false,
 }: ItineraryListProps) {
   const { days, byDay, legs, handleDragEnd, menuOpen, setMenuOpen, menuRef } = useItineraryList(places, onReorder, isGuest);
   const placeIds = places.map((p) => p.id);
@@ -43,6 +43,11 @@ export function ItineraryList({
                 💾 Save Trip
               </button>
             )}
+            {isGuest && onLogIn && !isLoggedIn && (
+              <button onClick={onLogIn} style={logInButtonStyle}>
+                Log In
+              </button>
+            )}
             {!isGuest && (
               <div ref={menuRef} style={menuWrapperStyle}>
                 <button
@@ -62,6 +67,16 @@ export function ItineraryList({
                     {isOwner && onManageCollaborators && (
                       <button style={menuItemStyle} onClick={() => { onManageCollaborators(); setMenuOpen(false); }}>
                         👥 Collaborate
+                      </button>
+                    )}
+                    {onRenameTrip && (
+                      <button style={menuItemStyle} onClick={() => { onRenameTrip(); setMenuOpen(false); }}>
+                        ✏️ Rename Trip
+                      </button>
+                    )}
+                    {onDeleteTrip && (
+                      <button style={menuItemDangerStyle} onClick={() => { onDeleteTrip(); setMenuOpen(false); }}>
+                        🗑 Delete Trip
                       </button>
                     )}
                     <div style={menuDividerStyle} />

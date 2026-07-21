@@ -7,6 +7,8 @@ export function DashboardPage() {
     newTripName, setNewTripName,
     creating, showCreate, setShowCreate,
     error,
+    editingTripId, editingName, setEditingName, savingEdit,
+    startEditing, cancelEditing, handleRename, handleDeleteTrip,
     handleCreate, handleLogout, cancelCreate, navigateToTrip,
   } = useDashboardPage();
 
@@ -44,6 +46,16 @@ export function DashboardPage() {
           </button>
         </div>
 
+        {error && !showCreate && !editingTripId && (
+          <div style={{
+            background: 'rgba(255,255,255,0.95)', borderRadius: '12px',
+            padding: '12px 16px', marginBottom: '16px',
+            fontSize: '13px', fontWeight: '600', color: '#ef4444',
+          }}>
+            {error}
+          </div>
+        )}
+
         {/* My trips */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '20px' }}>
           {myTrips.length === 0 && !showCreate && (
@@ -54,7 +66,60 @@ export function DashboardPage() {
             </div>
           )}
           {myTrips.map((trip) => (
-            <TripCard key={trip.id} trip={trip} onClick={() => navigateToTrip(trip.slug)} />
+            editingTripId === trip.id ? (
+              <form
+                key={trip.id}
+                onSubmit={handleRename}
+                style={{ background: '#fff', borderRadius: '14px', padding: '18px 20px', boxShadow: '0 2px 12px rgba(0,0,0,0.1)' }}
+              >
+                <input
+                  type="text"
+                  value={editingName}
+                  onChange={(e) => setEditingName(e.target.value)}
+                  autoFocus
+                  required
+                  style={{
+                    width: '100%', boxSizing: 'border-box',
+                    padding: '10px 12px', borderRadius: '10px',
+                    border: '2px solid #e5e7eb', fontSize: '15px', outline: 'none',
+                    marginBottom: '12px',
+                  }}
+                />
+                {error && <p style={{ margin: '0 0 12px', fontSize: '13px', color: '#ef4444' }}>{error}</p>}
+                <div style={{ display: 'flex', gap: '8px' }}>
+                  <button
+                    type="submit"
+                    disabled={savingEdit || !editingName.trim()}
+                    style={{
+                      flex: 1, padding: '10px', borderRadius: '10px', border: 'none',
+                      background: 'linear-gradient(135deg, #7c3aed 0%, #db2877 100%)',
+                      color: '#fff', fontSize: '14px', fontWeight: '700', cursor: 'pointer',
+                      opacity: savingEdit ? 0.7 : 1,
+                    }}
+                  >
+                    {savingEdit ? 'Saving…' : 'Save'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={cancelEditing}
+                    style={{
+                      padding: '10px 16px', borderRadius: '10px', border: '2px solid #e5e7eb',
+                      background: '#fff', fontSize: '14px', fontWeight: '600', cursor: 'pointer', color: '#6b7280',
+                    }}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <TripCard
+                key={trip.id}
+                trip={trip}
+                onClick={() => navigateToTrip(trip.slug)}
+                onEdit={() => startEditing(trip)}
+                onDelete={() => handleDeleteTrip(trip)}
+              />
+            )
           ))}
         </div>
 
@@ -140,33 +205,60 @@ export function DashboardPage() {
   );
 }
 
-function TripCard({ trip, onClick, badge }: { trip: { name: string; created_at: string }; onClick: () => void; badge?: string }) {
+function TripCard({ trip, onClick, badge, onEdit, onDelete }: {
+  trip: { name: string; created_at: string };
+  onClick: () => void;
+  badge?: string;
+  onEdit?: () => void;
+  onDelete?: () => void;
+}) {
   return (
-    <button
-      onClick={onClick}
+    <div
       style={{
-        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-        width: '100%', textAlign: 'left',
+        display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px',
         background: '#fff', borderRadius: '14px', padding: '18px 20px',
-        border: 'none', cursor: 'pointer',
         boxShadow: '0 2px 12px rgba(0,0,0,0.1)',
       }}
     >
-      <div>
+      <button
+        onClick={onClick}
+        style={{
+          flex: 1, minWidth: 0, textAlign: 'left',
+          background: 'none', border: 'none', padding: 0, cursor: 'pointer',
+        }}
+      >
         <div style={{ fontWeight: '700', fontSize: '16px', color: '#1e1b4b' }}>{trip.name}</div>
         <div style={{ fontSize: '12px', color: '#9ca3af', marginTop: '4px' }}>
           Created {new Date(trip.created_at).toLocaleDateString()}
         </div>
+      </button>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
+        {badge && (
+          <span style={{
+            padding: '3px 10px', borderRadius: '12px',
+            background: '#ede9fe', color: '#7c3aed',
+            fontSize: '11px', fontWeight: '700',
+          }}>
+            {badge}
+          </span>
+        )}
+        {onEdit && (
+          <button onClick={onEdit} aria-label={`Rename ${trip.name}`} style={cardActionStyle}>
+            ✏️
+          </button>
+        )}
+        {onDelete && (
+          <button onClick={onDelete} aria-label={`Delete ${trip.name}`} style={cardActionStyle}>
+            🗑
+          </button>
+        )}
       </div>
-      {badge && (
-        <span style={{
-          padding: '3px 10px', borderRadius: '12px',
-          background: '#ede9fe', color: '#7c3aed',
-          fontSize: '11px', fontWeight: '700', flexShrink: 0,
-        }}>
-          {badge}
-        </span>
-      )}
-    </button>
+    </div>
   );
 }
+
+const cardActionStyle: React.CSSProperties = {
+  padding: '6px 8px', borderRadius: '8px',
+  border: '1px solid #e5e7eb', background: '#fff',
+  fontSize: '13px', lineHeight: 1, cursor: 'pointer',
+};

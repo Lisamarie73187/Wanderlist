@@ -41,7 +41,12 @@ export function useCollaboratorsPanel(tripId: string) {
     if (!res.ok) {
       setError(data.error ?? 'Failed to invite collaborator');
     } else {
-      setSuccess(`${email.trim()} can now edit this trip`);
+      const invitee = email.trim();
+      setSuccess(
+        data.invited
+          ? `Invitation sent to ${invitee}. They'll get an email to set up their account.`
+          : `${invitee} can now edit this trip`
+      );
       setEmail('');
       loadCollaborators();
     }

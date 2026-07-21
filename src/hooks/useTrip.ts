@@ -4,6 +4,7 @@ import type { Trip, Place } from '../types';
 
 interface UseTripResult {
   trip: Trip | null;
+  setTrip: Dispatch<SetStateAction<Trip | null>>;
   places: Place[];
   setPlaces: Dispatch<SetStateAction<Place[]>>;
   loading: boolean;
@@ -111,5 +112,5 @@ export function useTrip(slug: string): UseTripResult {
     fetch();
   }, [fetch]);
 
-  return { trip, places, setPlaces, loading, error, refetch: fetch };
+  return { trip, setTrip, places, setPlaces, loading, error, refetch: fetch };
 }

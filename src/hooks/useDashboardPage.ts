@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { generateSlug } from '../lib/slug';
+import { deleteTrip, renameTrip } from '../lib/tripMutations';
 import { useAuth } from './useAuth';
 
 interface TripRow {
@@ -21,6 +22,9 @@ export function useDashboardPage() {
   const [creating, setCreating] = useState(false);
   const [showCreate, setShowCreate] = useState(false);
   const [error, setError] = useState('');
+  const [editingTripId, setEditingTripId] = useState<string | null>(null);
+  const [editingName, setEditingName] = useState('');
+  const [savingEdit, setSavingEdit] = useState(false);
 
   const loadTrips = useCallback(async () => {
     if (!user) return;
@@ -93,12 +97,65 @@ export function useDashboardPage() {
     navigate(`/trip/${slug}`);
   }
 
+  function startEditing(trip: TripRow) {
+    setEditingTripId(trip.id);
+    setEditingName(trip.name);
+    setError('');
+  }
+
+  function cancelEditing() {
+    setEditingTripId(null);
+    setEditingName('');
+    setError('');
+  }
+
+  async function handleRename(e: React.FormEvent) {
+    e.preventDefault();
+    if (!editingTripId || !editingName.trim()) return;
+
+    const tripId = editingTripId;
+    const name = editingName.trim();
+    setSavingEdit(true);
+    setError('');
+
+    const { slug, error: renameErr } = await renameTrip(tripId, name);
+
+    if (renameErr || !slug) {
+      setError(renameErr ?? 'Failed to rename trip');
+      setSavingEdit(false);
+      return;
+    }
+
+    setMyTrips((prev) => prev.map((t) => (t.id === tripId ? { ...t, name, slug } : t)));
+    setSavingEdit(false);
+    cancelEditing();
+  }
+
+  async function handleDeleteTrip(trip: TripRow) {
+    const confirmed = window.confirm(
+      `Delete "${trip.name}"? This permanently removes the trip and all of its places.`
+    );
+    if (!confirmed) return;
+
+    setError('');
+    const previous = myTrips;
+    setMyTrips((prev) => prev.filter((t) => t.id !== trip.id));
+
+    const deleteErr = await deleteTrip(trip.id);
+    if (deleteErr) {
+      setMyTrips(previous);
+      setError(deleteErr);
+    }
+  }
+
   return {
     user, authLoading, loading,
     myTrips, sharedTrips,
     newTripName, setNewTripName,
     creating, showCreate, setShowCreate,
     error,
+    editingTripId, editingName, setEditingName, savingEdit,
+    startEditing, cancelEditing, handleRename, handleDeleteTrip,
     handleCreate, handleLogout, cancelCreate, navigateToTrip,
   };
 }

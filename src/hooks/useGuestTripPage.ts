@@ -12,6 +12,7 @@ export function useGuestTripPage() {
   const [showAddPlace, setShowAddPlace] = useState(false);
   const [editPlace, setEditPlace] = useState<Place | null>(null);
   const [showSaveTrip, setShowSaveTrip] = useState(false);
+  const [showLogIn, setShowLogIn] = useState(false);
 
   useEffect(() => {
     const handler = () => setIsMobile(window.innerWidth <= 768);
@@ -47,6 +48,7 @@ export function useGuestTripPage() {
     showAddPlace, setShowAddPlace,
     editPlace, setEditPlace,
     showSaveTrip, setShowSaveTrip,
+    showLogIn, setShowLogIn,
     maxDay,
     handleSelectPlace, handleDelete,
     handlePlaceAdded, handlePlaceSaved,
