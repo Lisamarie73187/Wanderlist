@@ -13,6 +13,7 @@ export interface ItineraryListProps {
   onDashboard?: () => void;
   onManageCollaborators?: () => void;
   onRenameTrip?: () => void;
+  onSetStartDate?: () => void;
   onDeleteTrip?: () => void;
   shareButton?: React.ReactNode;
   onReorder: (places: Place[]) => void;

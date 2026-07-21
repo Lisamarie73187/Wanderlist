@@ -3,7 +3,8 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useTrip } from './useTrip';
 import { useAuth } from './useAuth';
 import { supabase } from '../lib/supabase';
-import { deleteTrip, renameTrip } from '../lib/tripMutations';
+import { deleteTrip, renameTrip, setTripStartDate } from '../lib/tripMutations';
+import { parseTripDate } from '../lib/tripDates';
 import type { Place } from '../types';
 
 interface Member {
@@ -56,16 +57,30 @@ export function useTripPage() {
       .eq('trip_id', trip.id)
       .then(({ data }) => {
         const collaboratorMembers = (data ?? []) as Member[];
-        if (user && trip.userId) {
-          const ownerAlreadyIncluded = collaboratorMembers.some((m) => m.user_id === trip.userId);
-          if (!ownerAlreadyIncluded && user.email) {
-            setMembers([{ user_id: user.id, email: user.email }, ...collaboratorMembers]);
-          } else {
-            setMembers(collaboratorMembers);
-          }
-        } else {
+
+        // The owner isn't a row in trip_collaborators, so prepend them. Use the
+        // trip's own owner fields — not the current user, who may be a collaborator.
+        if (!trip.userId) {
           setMembers(collaboratorMembers);
+          return;
         }
+
+        const ownerId = trip.userId;
+        const alreadyIncluded = collaboratorMembers.some((m) => m.user_id === ownerId);
+        if (alreadyIncluded) {
+          setMembers(collaboratorMembers);
+          return;
+        }
+
+        // owner_email is backfilled by migration; fall back to the current
+        // user's email when they are the owner, so older rows still render.
+        const ownerEmail = trip.ownerEmail
+          ?? (user?.id === ownerId ? user.email : undefined);
+
+        setMembers([
+          { user_id: ownerId, email: ownerEmail ?? 'Trip owner' },
+          ...collaboratorMembers,
+        ]);
       });
   }, [trip, user]);
 
@@ -101,6 +116,32 @@ export function useTripPage() {
 
     setTrip((prev) => (prev ? { ...prev, name: trimmed, slug: newSlug } : prev));
     navigate(`/trip/${newSlug}`, { replace: true });
+  }
+
+  async function handleSetStartDate() {
+    if (!trip) return;
+
+    const entered = window.prompt(
+      'Trip start date (YYYY-MM-DD). Day 1 falls on this date. Leave blank to remove dates.',
+      trip.startDate ?? '',
+    );
+    if (entered === null) return;
+
+    const trimmed = entered.trim();
+
+    if (trimmed && !parseTripDate(trimmed)) {
+      window.alert('Please enter a valid date as YYYY-MM-DD, e.g. 2026-08-15');
+      return;
+    }
+
+    const nextDate = trimmed || null;
+    const saveErr = await setTripStartDate(trip.id, nextDate);
+    if (saveErr) {
+      window.alert(saveErr);
+      return;
+    }
+
+    setTrip((prev) => (prev ? { ...prev, startDate: nextDate ?? undefined } : prev));
   }
 
   async function handleDeleteTrip() {
@@ -146,7 +187,7 @@ export function useTripPage() {
     activeLeftPanel, setActiveLeftPanel,
     members,
     handleSelectPlace, handleDelete, handleLogout,
-    handleRenameTrip, handleDeleteTrip,
+    handleRenameTrip, handleDeleteTrip, handleSetStartDate,
     handlePlaceAdded, handlePlaceSaved,
     navigate,
   };

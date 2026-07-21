@@ -74,7 +74,7 @@ export function useTrip(slug: string): UseTripResult {
 
     const { data: tripData, error: tripErr } = await supabase
       .from('trips')
-      .select('id, name, slug, created_at, user_id')
+      .select('id, name, slug, created_at, user_id, owner_email, start_date')
       .eq('slug', slug)
       .single();
 
@@ -90,6 +90,8 @@ export function useTrip(slug: string): UseTripResult {
       slug: tripData.slug,
       createdAt: tripData.created_at,
       userId: tripData.user_id,
+      ownerEmail: tripData.owner_email ?? undefined,
+      startDate: tripData.start_date ?? undefined,
     });
 
     const { data: placesData, error: placesErr } = await supabase

@@ -9,9 +9,10 @@ import {
   tripTitleStyle, tripSubtitleStyle,
   actionsRowStyle, addPlaceButtonStyle, headerButtonStyle, logInButtonStyle,
   bodyStyle, emptyStateStyle,
-  getDayHeaderStyle, dayRowStyle, getDividerStyle,
+  getDayHeaderStyle, getDayDateStyle, dayRowStyle, getDividerStyle,
   dragHandleStyle, dragHandleIconStyle,
   legConnectorStyle, legLineStyle, legPillStyle,
+  overnightConnectorStyle, overnightLineStyle, overnightPillStyle,
   hamburgerButtonStyle, menuWrapperStyle, menuDropdownStyle,
   menuItemStyle, menuDividerStyle, menuItemDangerStyle,
 } from './styles';
@@ -19,10 +20,10 @@ import {
 export function ItineraryList({
   trip, places, selectedId, onSelect,
   isOwner, onAddPlace, onEditPlace, onDeletePlace,
-  onLogout, onDashboard, onManageCollaborators, onRenameTrip, onDeleteTrip, shareButton, onReorder,
+  onLogout, onDashboard, onManageCollaborators, onRenameTrip, onSetStartDate, onDeleteTrip, shareButton, onReorder,
   onOpenBudget, onSaveTrip, onLogIn, isGuest = false,
 }: ItineraryListProps) {
-  const { days, byDay, legs, handleDragEnd, menuOpen, setMenuOpen, menuRef } = useItineraryList(places, onReorder, isGuest);
+  const { days, byDay, dayLabel, legs, overnightLeg, handleDragEnd, menuOpen, setMenuOpen, menuRef } = useItineraryList(places, onReorder, isGuest, trip.startDate);
   const placeIds = places.map((p) => p.id);
   const { getRank, setRank, isLoggedIn } = useRankings(placeIds);
 
@@ -74,6 +75,11 @@ export function ItineraryList({
                         ✏️ Rename Trip
                       </button>
                     )}
+                    {onSetStartDate && (
+                      <button style={menuItemStyle} onClick={() => { onSetStartDate(); setMenuOpen(false); }}>
+                        📅 {trip.startDate ? 'Change Dates' : 'Set Start Date'}
+                      </button>
+                    )}
                     {onDeleteTrip && (
                       <button style={menuItemDangerStyle} onClick={() => { onDeleteTrip(); setMenuOpen(false); }}>
                         🗑 Delete Trip
@@ -116,10 +122,14 @@ export function ItineraryList({
         <DragDropContext onDragEnd={handleDragEnd}>
           {days.map((day, i) => {
             const color = DAY_COLORS[i % DAY_COLORS.length];
+            const nightLeg = overnightLeg(day);
             return (
               <div key={day}>
                 <div style={dayRowStyle}>
                   <div style={getDayHeaderStyle(color)}>Day {day}</div>
+                  {dayLabel(day) && (
+                    <div style={getDayDateStyle(color)}>{dayLabel(day)}</div>
+                  )}
                   <div style={getDividerStyle(color)} />
                 </div>
 
@@ -192,6 +202,15 @@ export function ItineraryList({
                     </div>
                   )}
                 </Droppable>
+
+                {nightLeg && (
+                  <div style={overnightConnectorStyle}>
+                    <div style={overnightLineStyle} />
+                    <span style={overnightPillStyle}>
+                      🌙 to Day {days[i + 1]} · {nightLeg.duration} · {nightLeg.distance}
+                    </span>
+                  </div>
+                )}
               </div>
             );
           })}

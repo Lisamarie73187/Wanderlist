@@ -2,12 +2,29 @@ import { useState, useEffect, useRef } from 'react';
 import type { DropResult } from '@hello-pangea/dnd';
 import { supabase } from '../../lib/supabase';
 import { useDistances } from '../../hooks/useDistances';
+import { formatDayLabel } from '../../lib/tripDates';
 import type { Place } from '../../types';
 
-export function useItineraryList(places: Place[], onReorder: (places: Place[]) => void, isGuest = false) {
+export function useItineraryList(
+  places: Place[],
+  onReorder: (places: Place[]) => void,
+  isGuest = false,
+  startDate?: string,
+) {
   const days = Array.from(new Set(places.map((p) => p.day))).sort((a, b) => a - b);
+  const dayLabel = (day: number) => formatDayLabel(startDate, day);
   const byDay = (day: number) => places.filter((p) => p.day === day).sort((a, b) => a.orderIndex - b.orderIndex);
   const legs = useDistances(places);
+
+  // Leg from the last place of `day` to the first place of the following day.
+  const overnightLeg = (day: number) => {
+    const nextDay = days[days.indexOf(day) + 1];
+    if (nextDay === undefined) return null;
+    const from = byDay(day).at(-1);
+    const to = byDay(nextDay)[0];
+    if (!from || !to) return null;
+    return legs[`${from.id}-${to.id}`] ?? null;
+  };
 
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -48,5 +65,5 @@ export function useItineraryList(places: Place[], onReorder: (places: Place[]) =
     );
   }
 
-  return { days, byDay, legs, handleDragEnd, menuOpen, setMenuOpen, menuRef };
+  return { days, byDay, dayLabel, legs, overnightLeg, handleDragEnd, menuOpen, setMenuOpen, menuRef };
 }

@@ -122,6 +122,16 @@ export function getDayHeaderStyle(color: string): React.CSSProperties {
   };
 }
 
+export function getDayDateStyle(color: string): React.CSSProperties {
+  return {
+    fontSize: '13px',
+    fontWeight: '600',
+    color,
+    opacity: 0.75,
+    whiteSpace: 'nowrap',
+  };
+}
+
 export const dayRowStyle: React.CSSProperties = {
   display: 'flex',
   alignItems: 'center',
@@ -169,6 +179,30 @@ export const legPillStyle: React.CSSProperties = {
   fontSize: '12px',
   color: '#6b7280',
   background: '#f3f4f6',
+  borderRadius: '20px',
+  padding: '3px 10px',
+  whiteSpace: 'nowrap',
+};
+
+export const overnightConnectorStyle: React.CSSProperties = {
+  display: 'flex',
+  alignItems: 'center',
+  gap: '8px',
+  padding: '10px 12px 4px',
+  margin: '0 0 0 8px',
+};
+
+export const overnightLineStyle: React.CSSProperties = {
+  width: '1px',
+  alignSelf: 'stretch',
+  borderLeft: '1px dashed #d1d5db',
+};
+
+export const overnightPillStyle: React.CSSProperties = {
+  fontSize: '12px',
+  color: '#6b7280',
+  background: 'transparent',
+  border: '1px dashed #d1d5db',
   borderRadius: '20px',
   padding: '3px 10px',
   whiteSpace: 'nowrap',

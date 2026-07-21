@@ -4,6 +4,8 @@ export interface Trip {
   slug: string;
   createdAt: string;
   userId?: string;
+  ownerEmail?: string;
+  startDate?: string; // YYYY-MM-DD; day N === startDate + (N - 1)
 }
 
 export interface Place {

@@ -22,7 +22,7 @@ export function TripPage() {
     activeLeftPanel, setActiveLeftPanel,
     members,
     handleSelectPlace, handleDelete, handleLogout,
-    handleRenameTrip, handleDeleteTrip,
+    handleRenameTrip, handleDeleteTrip, handleSetStartDate,
     handlePlaceAdded, handlePlaceSaved,
     navigate,
   } = useTripPage();
@@ -88,6 +88,7 @@ export function TripPage() {
             onDashboard={() => navigate('/dashboard')}
             onManageCollaborators={isOwner ? () => setShowCollaborators(true) : undefined}
             onRenameTrip={isOwner ? handleRenameTrip : undefined}
+            onSetStartDate={isOwner ? handleSetStartDate : undefined}
             onDeleteTrip={isOwner ? handleDeleteTrip : undefined}
             onReorder={setPlaces}
             shareButton={<ShareButton />}

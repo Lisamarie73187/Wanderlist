@@ -16,6 +16,19 @@ export async function deleteTrip(tripId: string): Promise<string | null> {
   return null;
 }
 
+/** Sets (or clears, with null) the trip start date. Returns an error message or null. */
+export async function setTripStartDate(
+  tripId: string,
+  startDate: string | null,
+): Promise<string | null> {
+  const { error } = await supabase
+    .from('trips')
+    .update({ start_date: startDate })
+    .eq('id', tripId);
+
+  return error ? 'Failed to save start date' : null;
+}
+
 /** Renames a trip, regenerating its slug. Returns the new slug, or an error. */
 export async function renameTrip(
   tripId: string,
