@@ -20,6 +20,7 @@ export function GuestTripPage() {
     maxDay,
     handleSelectPlace, handleDelete,
     handlePlaceAdded, handlePlaceSaved,
+    navigate,
   } = useGuestTripPage();
 
   const showLeftPanel = !isMobile || mobileView === 'list';
@@ -48,6 +49,7 @@ export function GuestTripPage() {
           onReorder={setPlaces}
           onSaveTrip={() => setShowSaveTrip(true)}
           onLogIn={() => setShowLogIn(true)}
+          onDashboard={() => navigate('/dashboard')}
         />
       </div>
 

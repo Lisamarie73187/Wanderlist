@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useGuestTrip } from './useGuestTrip';
 import type { Place } from '../types';
 
 export function useGuestTripPage() {
+  const navigate = useNavigate();
   const { trip, places, setPlaces, setTripName } = useGuestTrip();
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -52,5 +54,6 @@ export function useGuestTripPage() {
     maxDay,
     handleSelectPlace, handleDelete,
     handlePlaceAdded, handlePlaceSaved,
+    navigate,
   };
 }

@@ -44,9 +44,14 @@ export function ItineraryList({
                 💾 Save Trip
               </button>
             )}
-            {isGuest && onLogIn && !isLoggedIn && (
+            {isGuest && !isLoggedIn && onLogIn && (
               <button onClick={onLogIn} style={logInButtonStyle}>
                 Log In
+              </button>
+            )}
+            {isGuest && isLoggedIn && onDashboard && (
+              <button onClick={onDashboard} style={logInButtonStyle}>
+                My Trips →
               </button>
             )}
             {!isGuest && (
