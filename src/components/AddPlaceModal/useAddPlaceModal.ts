@@ -141,7 +141,9 @@ export function useAddPlaceModal(
       review_count: selected.reviewCount ?? null,
       category: selected.category ?? null,
       hours: selected.hours ?? null,
-      photo_url: selected.photoUrl ?? null,
+      // Don't persist the resolved Google photo URL — it expires and 400s. The
+      // app re-resolves it from google_place_id at render time.
+      photo_url: null,
       google_place_id: selected.googlePlaceId ?? null,
       long_description: longDescription || null,
       appointments: appointments || null,

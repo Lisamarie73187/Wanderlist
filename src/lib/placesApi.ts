@@ -88,6 +88,45 @@ function mapPlace(p: Record<string, unknown>): PlaceSearchResult {
   };
 }
 
+// Google Places photo resource names (photos/AaVGc3k…) expire, so we never
+// persist the resolved /media URL — it goes stale and 400s. Instead we keep the
+// stable googlePlaceId and resolve a fresh photo URL on demand here, caching the
+// result per place for the session so a trip's images resolve at most once.
+const photoUrlCache = new Map<string, string | null>();
+
+export async function resolvePhotoUrl(googlePlaceId: string): Promise<string | null> {
+  const cached = photoUrlCache.get(googlePlaceId);
+  if (cached !== undefined) return cached;
+
+  try {
+    const detailRes = await fetch(`${BASE}/places/${googlePlaceId}?fields=photos`, {
+      headers: { 'X-Goog-Api-Key': API_KEY },
+    });
+    if (!detailRes.ok) throw new Error('photo lookup failed');
+
+    const detail = await detailRes.json();
+    const photoName = (detail.photos as Array<{ name: string }> | undefined)?.[0]?.name;
+    if (!photoName) {
+      photoUrlCache.set(googlePlaceId, null);
+      return null;
+    }
+
+    // skipHttpRedirect returns the resolved image URL as JSON instead of a 302.
+    const mediaRes = await fetch(
+      `${BASE}/${photoName}/media?maxWidthPx=800&skipHttpRedirect=true&key=${API_KEY}`,
+    );
+    if (!mediaRes.ok) throw new Error('photo media failed');
+
+    const media = await mediaRes.json();
+    const uri = (media.photoUri as string | undefined) ?? null;
+    photoUrlCache.set(googlePlaceId, uri);
+    return uri;
+  } catch {
+    // Don't cache failures — a transient error shouldn't blank the image forever.
+    return null;
+  }
+}
+
 export async function searchPlaces(query: string): Promise<PlaceSearchResult[]> {
   const r = await fetch(`${BASE}/places:searchText`, {
     method: 'POST',

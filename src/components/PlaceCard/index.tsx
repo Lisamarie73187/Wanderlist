@@ -1,5 +1,6 @@
 import type { PlaceCardProps, StarRatingProps } from './types';
 import { usePlaceCard, RANK_LABELS, type Rank } from './usePlaceCard';
+import { usePlaceImage } from '../../hooks/usePlaceImage';
 import {
   getCardStyle, getBadgeStyle, getBadgeOverlayStyle,
   photoStyle, photoWrapperStyle, paddingStyle,
@@ -31,18 +32,19 @@ function StarRating({ rating, reviewCount }: StarRatingProps) {
 
 export function PlaceCard({ place, isSelected, onSelect, index, accentColor, getRank, setRank, isLoggedIn, isEditMode, onEdit, onDelete }: PlaceCardProps) {
   const { categoryColors, currentRank, handleRank } = usePlaceCard({ place, getRank, setRank });
+  const { src: photoSrc, handleError: onPhotoError } = usePlaceImage(place);
 
   return (
     <div onClick={() => onSelect(place)} style={getCardStyle(isSelected, accentColor)}>
-      {place.photoUrl && (
+      {photoSrc && (
         <div style={photoWrapperStyle}>
-          <img src={place.photoUrl} alt={place.name} style={photoStyle} />
+          <img src={photoSrc} alt={place.name} style={photoStyle} onError={onPhotoError} />
           <div style={getBadgeOverlayStyle(accentColor)}>{index + 1}</div>
         </div>
       )}
 
       <div style={paddingStyle}>
-        {!place.photoUrl && (
+        {!photoSrc && (
           <div style={{ marginBottom: '8px' }}>
             <div style={getBadgeStyle(accentColor)}>{index + 1}</div>
           </div>

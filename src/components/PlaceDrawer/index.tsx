@@ -1,5 +1,6 @@
 import type { PlaceDrawerProps, HoursDisplayProps } from './types';
 import { usePlaceDrawer, useHoursDisplay } from './usePlaceDrawer';
+import { PlaceImage } from '../PlaceImage';
 import {
   backdropStyle, drawerStyle, dragHandleWrapStyle, dragHandleBarStyle,
   buttonRowStyle, editButtonStyle, closeButtonStyle,
@@ -66,9 +67,7 @@ export function PlaceDrawer({ place, onClose, isEditMode, onEdit }: PlaceDrawerP
           <button onClick={onClose} style={closeButtonStyle}>×</button>
         </div>
 
-        {place.photoUrl && (
-          <img src={place.photoUrl} alt={place.name} style={photoStyle} />
-        )}
+        <PlaceImage place={place} style={photoStyle} />
 
         <div style={bodyStyle}>
           <div style={badgeRowStyle}>
