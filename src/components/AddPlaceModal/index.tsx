@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Modal, Text, Field, Input, TextArea, Select, Button } from '../ui';
+import { Clock, X } from 'lucide-react';
+import { Modal, Text, Field, Input, TextArea, Select, Button, Icon, StarRating } from '../ui';
 import type { AddPlaceModalProps } from './types';
 import { useAddPlaceModal } from './useAddPlaceModal';
 import * as styles from './styles';
@@ -100,15 +101,14 @@ export function AddPlaceModal({ tripId, userId, places, maxDay, onClose, onAdded
           )}
           <Text variant="subheading">{selected.name}</Text>
           {selected.rating && (
-            <Text variant="body" style={{ color: 'var(--color-star)', marginTop: '2px' }}>
-              {'★'.repeat(Math.round(selected.rating))} {selected.rating.toFixed(1)}
-              {selected.reviewCount ? ` (${selected.reviewCount.toLocaleString()})` : ''}
-            </Text>
+            <div style={{ marginTop: '2px' }}>
+              <StarRating rating={selected.rating} reviewCount={selected.reviewCount} />
+            </div>
           )}
           <Text variant="body" tone="muted" style={{ marginTop: '4px' }}>{selected.address}</Text>
           {selected.hours && (
-            <Text variant="caption" style={{ color: 'var(--color-success)', marginTop: '4px' }}>
-              🕐 {selected.hours.split(' | ')[0]}
+            <Text variant="caption" style={{ color: 'var(--color-success)', marginTop: '4px', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+              <Icon icon={Clock} size="sm" /> {selected.hours.split(' | ')[0]}
             </Text>
           )}
         </div>
@@ -143,7 +143,7 @@ export function AddPlaceModal({ tripId, userId, places, maxDay, onClose, onAdded
                   onChange={(e) => updateNote(i, e.target.value)}
                   style={{ flex: 1 }}
                 />
-                <button type="button" onClick={() => removeNote(i)} style={styles.removeNoteButtonStyle}>×</button>
+                <button type="button" onClick={() => removeNote(i)} style={styles.removeNoteButtonStyle} aria-label="Remove note"><Icon icon={X} size="sm" /></button>
               </div>
             ))}
             <div style={styles.addNoteRowStyle}>

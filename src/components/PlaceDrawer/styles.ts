@@ -60,6 +60,9 @@ export const buttonRowStyle: React.CSSProperties = {
 };
 
 export const editButtonStyle: React.CSSProperties = {
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: '6px',
   padding: '6px 14px',
   borderRadius: '20px',
   border: 'none',
@@ -141,16 +144,6 @@ export const ratingRowStyle: React.CSSProperties = {
   margin: '6px 0',
 };
 
-export const starStyle: React.CSSProperties = {
-  color: '#f59e0b',
-  fontSize: '16px',
-};
-
-export const reviewCountStyle: React.CSSProperties = {
-  fontSize: '13px',
-  color: '#6b7280',
-};
-
 export const addressStyle: React.CSSProperties = {
   margin: '4px 0 0',
   fontSize: '13px',
@@ -190,7 +183,10 @@ export const directionsLinkStyle: React.CSSProperties = {
   minWidth: '120px',
   padding: '12px',
   borderRadius: '10px',
-  textAlign: 'center',
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  gap: '6px',
   backgroundColor: '#4285f4',
   color: '#fff',
   fontSize: '14px',
@@ -204,7 +200,10 @@ export function getWebsiteLinkStyle(accentColor: string): React.CSSProperties {
     minWidth: '120px',
     padding: '12px',
     borderRadius: '10px',
-    textAlign: 'center',
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: '6px',
     backgroundColor: accentColor,
     color: '#fff',
     fontSize: '14px',
@@ -218,7 +217,10 @@ export const phoneLinkStyle: React.CSSProperties = {
   minWidth: '120px',
   padding: '12px',
   borderRadius: '10px',
-  textAlign: 'center',
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  gap: '6px',
   backgroundColor: '#f0fdf4',
   color: '#166534',
   border: '1px solid #bbf7d0',

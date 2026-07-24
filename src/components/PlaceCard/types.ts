@@ -15,11 +15,6 @@ export interface PlaceCardProps {
   onDelete?: (place: Place) => void;
 }
 
-export interface StarRatingProps {
-  rating: number;
-  reviewCount?: number;
-}
-
 export interface CategoryColors {
   bg: string;
   text: string;

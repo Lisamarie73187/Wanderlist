@@ -1,5 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
+import {
+  Map, Save, ArrowRight, ArrowLeft, Menu, Wallet, Users, Pencil,
+  Calendar, Trash2, Mountain, GripVertical, Car, Moon,
+} from 'lucide-react';
+import { Icon } from '../ui';
 import { PlaceCard } from '../PlaceCard';
 import type { ItineraryListProps } from './types';
 import { useItineraryList } from './useItineraryList';
@@ -47,7 +52,7 @@ export function ItineraryList({
       <div style={headerStyle}>
         <div style={headerTopRowStyle}>
           <div>
-            <h1 style={tripTitleStyle}>🗺️ {trip.name}</h1>
+            <h1 style={tripTitleStyle}><Icon icon={Map} size="lg" /> {trip.name}</h1>
             <p style={tripSubtitleStyle}>
               {days.length} {days.length === 1 ? 'day' : 'days'} · {places.length} {places.length === 1 ? 'stop' : 'stops'}
             </p>
@@ -56,7 +61,7 @@ export function ItineraryList({
             {shareButton}
             {isGuest && onSaveTrip && (
               <button onClick={onSaveTrip} style={headerButtonStyle}>
-                💾 Save Trip
+                <Icon icon={Save} size="sm" /> Save Trip
               </button>
             )}
             {isGuest && !isLoggedIn && onLogIn && (
@@ -66,7 +71,7 @@ export function ItineraryList({
             )}
             {isGuest && isLoggedIn && onDashboard && (
               <button onClick={onDashboard} style={logInButtonStyle}>
-                My Trips →
+                My Trips <Icon icon={ArrowRight} size="sm" />
               </button>
             )}
             {!isGuest && (
@@ -76,39 +81,39 @@ export function ItineraryList({
                   style={hamburgerButtonStyle}
                   aria-label="Menu"
                 >
-                  ☰
+                  <Icon icon={Menu} size="lg" />
                 </button>
                 {menuOpen && (
                   <div style={menuDropdownStyle}>
                     {onOpenBudget && (
                       <button style={menuItemStyle} onClick={() => { onOpenBudget(); setMenuOpen(false); }}>
-                        💰 Budget
+                        <Icon icon={Wallet} size="md" /> Budget
                       </button>
                     )}
                     {isOwner && onManageCollaborators && (
                       <button style={menuItemStyle} onClick={() => { onManageCollaborators(); setMenuOpen(false); }}>
-                        👥 Collaborate
+                        <Icon icon={Users} size="md" /> Collaborate
                       </button>
                     )}
                     {onRenameTrip && (
                       <button style={menuItemStyle} onClick={() => { onRenameTrip(); setMenuOpen(false); }}>
-                        ✏️ Rename Trip
+                        <Icon icon={Pencil} size="md" /> Rename Trip
                       </button>
                     )}
                     {onSetStartDate && (
                       <button style={menuItemStyle} onClick={() => { onSetStartDate(); setMenuOpen(false); }}>
-                        📅 {trip.startDate ? 'Change Dates' : 'Set Start Date'}
+                        <Icon icon={Calendar} size="md" /> {trip.startDate ? 'Change Dates' : 'Set Start Date'}
                       </button>
                     )}
                     {onDeleteTrip && (
                       <button style={menuItemDangerStyle} onClick={() => { onDeleteTrip(); setMenuOpen(false); }}>
-                        🗑 Delete Trip
+                        <Icon icon={Trash2} size="md" /> Delete Trip
                       </button>
                     )}
                     <div style={menuDividerStyle} />
                     {onDashboard && (
                       <button style={menuItemStyle} onClick={() => { onDashboard(); setMenuOpen(false); }}>
-                        ← Trips
+                        <Icon icon={ArrowLeft} size="md" /> Trips
                       </button>
                     )}
                     {onLogout && (
@@ -133,8 +138,8 @@ export function ItineraryList({
       <div style={bodyStyle}>
         {days.length === 0 && (
           <div style={emptyStateStyle}>
-            <p style={{ fontSize: '24px', marginBottom: '8px' }}>🏔️</p>
-            <p style={{ fontWeight: '600', color: '#6b7280' }}>No places yet.</p>
+            <Icon icon={Mountain} size="xl" tone="subtle" />
+            <p style={{ fontWeight: '600', color: '#6b7280', marginTop: '8px' }}>No places yet.</p>
             {isOwner && <p style={{ fontSize: '13px' }}>Click "+ Add a Place" to get started.</p>}
           </div>
         )}
@@ -174,7 +179,7 @@ export function ItineraryList({
                                       style={dragHandleStyle}
                                       onClick={(e) => e.stopPropagation()}
                                     >
-                                      <span style={dragHandleIconStyle}>⠿</span>
+                                      <span style={dragHandleIconStyle}><Icon icon={GripVertical} /></span>
                                     </div>
                                     <PlaceCard
                                       place={place}
@@ -211,7 +216,7 @@ export function ItineraryList({
                               <div style={legConnectorStyle}>
                                 <div style={{ ...legLineStyle, background: color, opacity: 0.3 }} />
                                 <span style={legPillStyle}>
-                                  🚗 {leg.duration} · {leg.distance}
+                                  <Icon icon={Car} size="sm" /> {leg.duration} · {leg.distance}
                                 </span>
                               </div>
                             )}
@@ -227,7 +232,7 @@ export function ItineraryList({
                   <div style={overnightConnectorStyle}>
                     <div style={overnightLineStyle} />
                     <span style={overnightPillStyle}>
-                      🌙 to Day {days[i + 1]} · {nightLeg.duration} · {nightLeg.distance}
+                      <Icon icon={Moon} size="sm" /> to Day {days[i + 1]} · {nightLeg.duration} · {nightLeg.distance}
                     </span>
                   </div>
                 )}

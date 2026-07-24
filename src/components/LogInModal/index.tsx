@@ -1,4 +1,5 @@
-import { Modal, Text, Field, Input, Button } from '../ui';
+import { ArrowRight } from 'lucide-react';
+import { Modal, Text, Field, Input, Button, Icon } from '../ui';
 import type { LogInModalProps } from './types';
 import { useLogInModal } from './useLogInModal';
 import * as styles from './styles';
@@ -54,9 +55,11 @@ export function LogInModal({ onClose }: LogInModalProps) {
           type="submit"
           disabled={!email || !password}
           loading={loading}
-          style={{ width: '100%', padding: '14px', fontSize: '16px', borderRadius: '12px' }}
+          style={{ width: '100%', padding: '14px', fontSize: '16px', borderRadius: '12px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
         >
-          {loading ? '…' : mode === 'login' ? 'Sign In →' : 'Create Account →'}
+          {loading
+            ? '…'
+            : <>{mode === 'login' ? 'Sign In' : 'Create Account'} <Icon icon={ArrowRight} size="md" /></>}
         </Button>
       </form>
 

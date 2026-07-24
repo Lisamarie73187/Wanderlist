@@ -1,6 +1,8 @@
-import type { PlaceCardProps, StarRatingProps } from './types';
+import { Pencil, Trash2, ArrowRight, Phone } from 'lucide-react';
+import type { PlaceCardProps } from './types';
 import { usePlaceCard, RANK_LABELS, type Rank } from './usePlaceCard';
 import { usePlaceImage } from '../../hooks/usePlaceImage';
+import { Icon, StarRating } from '../ui';
 import {
   getCardStyle, getBadgeStyle, getBadgeOverlayStyle,
   photoStyle, photoWrapperStyle, paddingStyle,
@@ -8,27 +10,9 @@ import {
   editButtonStyle, deleteButtonStyle,
   addressStyle, descriptionStyle, getNotesStyle,
   linkRowStyle, getWebsiteLinkStyle, phoneLinkStyle,
-  starRowStyle, starStyle, reviewCountStyle,
+  starRowStyle,
   rankingWrapperStyle, getRankingSelectStyle,
 } from './styles';
-
-function StarRating({ rating, reviewCount }: StarRatingProps) {
-  const full = Math.floor(rating);
-  const half = rating - full >= 0.5;
-  const empty = 5 - full - (half ? 1 : 0);
-  return (
-    <div style={starRowStyle}>
-      <span style={starStyle}>
-        {'★'.repeat(full)}
-        {half ? '½' : ''}
-        {'☆'.repeat(empty)}
-      </span>
-      <span style={reviewCountStyle}>
-        {rating.toFixed(1)}{reviewCount ? ` (${reviewCount.toLocaleString()})` : ''}
-      </span>
-    </div>
-  );
-}
 
 export function PlaceCard({ place, isSelected, onSelect, index, accentColor, getRank, setRank, isLoggedIn, isEditMode, onEdit, onDelete }: PlaceCardProps) {
   const { categoryColors, currentRank, handleRank } = usePlaceCard({ place, getRank, setRank });
@@ -58,13 +42,15 @@ export function PlaceCard({ place, isSelected, onSelect, index, accentColor, get
                 <button
                   onClick={(e) => { e.stopPropagation(); onEdit?.(place); }}
                   title="Edit"
+                  aria-label="Edit"
                   style={editButtonStyle}
-                >✏️</button>
+                ><Icon icon={Pencil} size="sm" /></button>
                 <button
                   onClick={(e) => { e.stopPropagation(); onDelete?.(place); }}
                   title="Remove"
+                  aria-label="Remove"
                   style={deleteButtonStyle}
-                >🗑</button>
+                ><Icon icon={Trash2} size="sm" /></button>
               </>
             )}
             {categoryColors && (
@@ -85,7 +71,9 @@ export function PlaceCard({ place, isSelected, onSelect, index, accentColor, get
         </div>
 
         {place.rating && (
-          <StarRating rating={place.rating} reviewCount={place.reviewCount} />
+          <div style={starRowStyle}>
+            <StarRating rating={place.rating} reviewCount={place.reviewCount} />
+          </div>
         )}
 
         <p style={addressStyle}>{place.address}</p>
@@ -127,7 +115,7 @@ export function PlaceCard({ place, isSelected, onSelect, index, accentColor, get
               onClick={(e) => e.stopPropagation()}
               style={getWebsiteLinkStyle(accentColor)}
             >
-              Website →
+              Website <Icon icon={ArrowRight} size="sm" />
             </a>
           )}
           {place.phone && (
@@ -136,7 +124,7 @@ export function PlaceCard({ place, isSelected, onSelect, index, accentColor, get
               onClick={(e) => e.stopPropagation()}
               style={phoneLinkStyle}
             >
-              📞 Call
+              <Icon icon={Phone} size="sm" /> Call
             </a>
           )}
         </div>

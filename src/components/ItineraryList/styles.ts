@@ -44,6 +44,9 @@ export const tripTitleStyle: React.CSSProperties = {
   fontWeight: '700',
   color: '#fff',
   lineHeight: '1.3',
+  display: 'flex',
+  alignItems: 'center',
+  gap: '6px',
 };
 
 export const tripSubtitleStyle: React.CSSProperties = {
@@ -66,6 +69,9 @@ export const actionsRowStyle: React.CSSProperties = {
 };
 
 export const headerButtonStyle: React.CSSProperties = {
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: '6px',
   padding: '8px 14px',
   borderRadius: '8px',
   border: '1px solid rgba(255,255,255,0.3)',
@@ -77,6 +83,9 @@ export const headerButtonStyle: React.CSSProperties = {
 };
 
 export const logInButtonStyle: React.CSSProperties = {
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: '6px',
   padding: '8px 14px',
   borderRadius: '8px',
   border: 'none',
@@ -88,6 +97,10 @@ export const logInButtonStyle: React.CSSProperties = {
 };
 
 export const addPlaceButtonStyle: React.CSSProperties = {
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  gap: '6px',
   marginTop: '12px',
   width: '100%',
   padding: '10px',
@@ -176,6 +189,9 @@ export const legLineStyle: React.CSSProperties = {
 };
 
 export const legPillStyle: React.CSSProperties = {
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: '5px',
   fontSize: '12px',
   color: '#6b7280',
   background: '#f3f4f6',
@@ -199,6 +215,9 @@ export const overnightLineStyle: React.CSSProperties = {
 };
 
 export const overnightPillStyle: React.CSSProperties = {
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: '5px',
   fontSize: '12px',
   color: '#6b7280',
   background: 'transparent',
@@ -209,6 +228,9 @@ export const overnightPillStyle: React.CSSProperties = {
 };
 
 export const hamburgerButtonStyle: React.CSSProperties = {
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
   padding: '8px 10px',
   borderRadius: '8px',
   border: '1px solid rgba(255,255,255,0.3)',
@@ -237,7 +259,9 @@ export const menuDropdownStyle: React.CSSProperties = {
 };
 
 export const menuItemStyle: React.CSSProperties = {
-  display: 'block',
+  display: 'flex',
+  alignItems: 'center',
+  gap: '10px',
   width: '100%',
   padding: '12px 16px',
   border: 'none',
@@ -257,7 +281,9 @@ export const menuDividerStyle: React.CSSProperties = {
 };
 
 export const menuItemDangerStyle: React.CSSProperties = {
-  display: 'block',
+  display: 'flex',
+  alignItems: 'center',
+  gap: '10px',
   width: '100%',
   padding: '12px 16px',
   border: 'none',

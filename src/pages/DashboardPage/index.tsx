@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Page, Row, Stack, Card, Text, Input, Button } from '../../components/ui';
+import { Map, Plane, Pencil, Trash2 } from 'lucide-react';
+import { Page, Row, Stack, Card, Text, Input, Button, Icon } from '../../components/ui';
 import { useDashboardPage, type TripRow } from './useDashboardPage';
 import type { TripCardProps } from './types';
 
@@ -95,7 +96,7 @@ export function DashboardPage() {
     <Page align="top" background="brand" maxWidth={560}>
       <Row justify="between" align="center" style={{ marginBottom: '32px' }}>
         <Stack gap={0}>
-          <Text variant="title" tone="on-accent">🗺 My Trips</Text>
+          <Text variant="title" tone="on-accent" style={{ display: 'inline-flex', alignItems: 'center', gap: '10px' }}><Icon icon={Map} size="lg" /> My Trips</Text>
           <Text variant="body" style={{ color: 'rgba(255,255,255,0.7)' }}>{user?.email}</Text>
         </Stack>
         <Button
@@ -124,7 +125,7 @@ export function DashboardPage() {
       <Stack gap={3} style={{ marginBottom: '20px' }}>
         {myTrips.length === 0 && !showCreate && (
           <Card padding="xl" radius="md" elevation="none" style={{ background: 'rgba(255,255,255,0.1)', textAlign: 'center' }}>
-            <Text as="div" variant="body" tone="on-accent" style={{ fontSize: '32px', marginBottom: '12px' }}>✈️</Text>
+            <Text as="div" variant="body" tone="on-accent" style={{ marginBottom: '12px' }}><Icon icon={Plane} size="xl" /></Text>
             <Text variant="body" tone="on-accent" weight="semibold">No trips yet</Text>
             <Text variant="body" style={{ color: 'rgba(255,255,255,0.7)' }}>Create your first trip below</Text>
           </Card>
@@ -281,12 +282,12 @@ function TripCard({ trip, onClick, badge, onEdit, onDelete }: TripCardProps) {
           )}
           {onEdit && (
             <button onClick={onEdit} aria-label={`Rename ${trip.name}`} style={iconButtonStyle}>
-              ✏️
+              <Icon icon={Pencil} size="sm" />
             </button>
           )}
           {onDelete && (
             <button onClick={onDelete} aria-label={`Delete ${trip.name}`} style={iconButtonStyle}>
-              🗑
+              <Icon icon={Trash2} size="sm" />
             </button>
           )}
         </Row>
@@ -296,6 +297,9 @@ function TripCard({ trip, onClick, badge, onEdit, onDelete }: TripCardProps) {
 }
 
 const iconButtonStyle: React.CSSProperties = {
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
   padding: '6px 8px',
   borderRadius: '8px',
   border: '1px solid #e5e7eb',

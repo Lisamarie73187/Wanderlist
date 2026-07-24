@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Text, Row, Stack, Card, Field, Input, Select, Button } from '../ui';
+import { ArrowLeft, Wallet, Pencil, Trash2 } from 'lucide-react';
+import { Text, Row, Stack, Card, Field, Input, Select, Button, Icon } from '../ui';
 import type { Expense } from '../../types';
 import type { BudgetPanelProps, ExpenseFormState } from './types';
 import { useBudgetPanel } from './useBudgetPanel';
@@ -85,8 +86,8 @@ export function BudgetPanel({ tripId, places, members, currentUserId, onBack }: 
     <div style={styles.containerStyle}>
       <div style={styles.headerStyle}>
         <Row align="center" gap={3}>
-          <button onClick={onBack} style={styles.backButtonStyle}>← Back</button>
-          <Text variant="heading" tone="on-accent">💰 Budget</Text>
+          <button onClick={onBack} style={styles.backButtonStyle}><Icon icon={ArrowLeft} size="sm" /> Back</button>
+          <Text variant="heading" tone="on-accent" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}><Icon icon={Wallet} size="lg" /> Budget</Text>
         </Row>
         <button onClick={handleOpenAdd} style={styles.addButtonStyle}>+ Add Expense</button>
       </div>
@@ -190,8 +191,8 @@ export function BudgetPanel({ tripId, places, members, currentUserId, onBack }: 
                     </Text>
                     {isOwner && (
                       <>
-                        <button onClick={() => handleOpenEdit(exp)} style={styles.iconButtonStyle} title="Edit">✏️</button>
-                        <button onClick={() => handleDelete(exp.id)} style={styles.iconButtonStyle} title="Delete">🗑️</button>
+                        <button onClick={() => handleOpenEdit(exp)} style={styles.iconButtonStyle} title="Edit" aria-label="Edit"><Icon icon={Pencil} size="sm" /></button>
+                        <button onClick={() => handleDelete(exp.id)} style={styles.iconButtonStyle} title="Delete" aria-label="Delete"><Icon icon={Trash2} size="sm" /></button>
                       </>
                     )}
                   </Row>

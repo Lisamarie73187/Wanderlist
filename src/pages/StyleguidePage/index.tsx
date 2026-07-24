@@ -1,11 +1,15 @@
 import type { ReactNode } from 'react';
-import { Page, Stack, Row, Text, Card, Field, Input, TextArea, Select, Button } from '../../components/ui';
+import { Map, Wallet, Users, Pencil, Trash2, Calendar, Phone, Car } from 'lucide-react';
+import { Page, Stack, Row, Text, Card, Field, Input, TextArea, Select, Button, Icon, StarRating } from '../../components/ui';
 import * as styles from './styles';
 
 const TEXT_VARIANTS = ['title', 'heading', 'subheading', 'body', 'caption', 'label'] as const;
 const TEXT_TONES = ['default', 'muted', 'subtle', 'danger', 'success'] as const;
 const CARD_ELEVATIONS = ['none', 'sm', 'md', 'lg', 'xl'] as const;
 const CARD_RADII = ['none', 'sm', 'md', 'lg'] as const;
+const ICON_SIZES = ['sm', 'md', 'lg', 'xl'] as const;
+const ICON_TONES = ['default', 'muted', 'subtle', 'accent', 'danger', 'success', 'star'] as const;
+const SAMPLE_ICONS = [Map, Wallet, Users, Pencil, Trash2, Calendar, Phone, Car];
 
 export function StyleguidePage() {
   return (
@@ -91,6 +95,44 @@ export function StyleguidePage() {
                 <option value="3">Day 3</option>
               </Select>
             </Field>
+          </Stack>
+        </Section>
+
+        <Section title="Icon">
+          <Text variant="caption" tone="muted">Sample glyphs</Text>
+          <Row gap={4} wrap align="center" style={{ marginTop: '8px', marginBottom: '20px' }}>
+            {SAMPLE_ICONS.map((glyph, i) => (
+              <Icon key={i} icon={glyph} size="lg" />
+            ))}
+          </Row>
+          <Text variant="caption" tone="muted">Sizes (Map)</Text>
+          <Row gap={4} wrap align="center" style={{ marginTop: '8px', marginBottom: '20px' }}>
+            {ICON_SIZES.map((size) => (
+              <Row key={size} gap={2} align="center">
+                <Icon icon={Map} size={size} />
+                <Text variant="caption" tone="muted">{size}</Text>
+              </Row>
+            ))}
+          </Row>
+          <Text variant="caption" tone="muted">Tones (Wallet)</Text>
+          <Row gap={4} wrap align="center" style={{ marginTop: '8px' }}>
+            {ICON_TONES.map((tone) => (
+              <Row key={tone} gap={2} align="center">
+                <Icon icon={Wallet} size="lg" tone={tone} />
+                <Text variant="caption" tone="muted">{tone}</Text>
+              </Row>
+            ))}
+          </Row>
+        </Section>
+
+        <Section title="StarRating">
+          <Stack gap={3}>
+            {[5, 4.5, 3.5, 2, 0].map((rating) => (
+              <Row key={rating} gap={3} align="center">
+                <StarRating rating={rating} reviewCount={128} />
+                <Text variant="caption" tone="subtle">rating={rating}</Text>
+              </Row>
+            ))}
           </Stack>
         </Section>
 

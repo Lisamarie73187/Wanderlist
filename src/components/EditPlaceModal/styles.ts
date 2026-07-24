@@ -8,6 +8,8 @@ export const noteRowStyle: React.CSSProperties = {
 };
 
 export const removeNoteButtonStyle: React.CSSProperties = {
+  display: 'inline-flex',
+  alignItems: 'center',
   border: 'none',
   background: 'none',
   cursor: 'pointer',

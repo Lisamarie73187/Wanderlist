@@ -1,4 +1,6 @@
 import type { ComponentPropsWithoutRef, ReactNode } from 'react';
+import { X } from 'lucide-react';
+import { Icon } from './Icon';
 import './Modal.css';
 
 export type ModalAnchor = 'top' | 'center' | 'bottom';
@@ -45,7 +47,7 @@ export function Modal({
         {!hideHeader && (
           <div className="ui-modal-header">
             {title}
-            <button onClick={onClose} className="ui-modal-close" aria-label="Close">×</button>
+            <button onClick={onClose} className="ui-modal-close" aria-label="Close"><Icon icon={X} size="md" /></button>
           </div>
         )}
         {children}

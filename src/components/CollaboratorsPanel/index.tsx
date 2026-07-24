@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Modal, Text, Row, Stack, Card, Input, Button } from '../ui';
+import { Users } from 'lucide-react';
+import { Modal, Text, Row, Stack, Card, Input, Button, Icon } from '../ui';
 import type { CollaboratorsPanelProps } from './types';
 import { useCollaboratorsPanel } from './useCollaboratorsPanel';
 
@@ -48,7 +49,7 @@ export function CollaboratorsPanel({ tripId, onClose }: CollaboratorsPanelProps)
       onClose={onClose}
       anchor="top"
       maxWidth={480}
-      title={<Text variant="heading" style={{ fontSize: 'var(--font-size-xl)' }}>👥 Collaborators</Text>}
+      title={<Text variant="heading" style={{ fontSize: 'var(--font-size-xl)', display: 'inline-flex', alignItems: 'center', gap: '8px' }}><Icon icon={Users} size="lg" /> Collaborators</Text>}
     >
       <Text variant="body" tone="muted" style={{ marginBottom: '20px' }}>
         Invite people to edit this trip. If they don't have an account yet, we'll email them an

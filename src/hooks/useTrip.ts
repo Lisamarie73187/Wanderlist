@@ -55,6 +55,7 @@ export const placeToRow = (place: Place, tripId: string, userId: string): Record
     hours: place.hours ?? null,
     photo_url: place.photoUrl ?? null,
     google_place_id: place.googlePlaceId ?? null,
+    description: place.description ?? null,
     long_description: place.longDescription ?? null,
     appointments: place.appointments ?? null,
     menu_url: place.menuUrl ?? null,

@@ -19,6 +19,9 @@ export const headerStyle: React.CSSProperties = {
 };
 
 export const backButtonStyle: React.CSSProperties = {
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: '5px',
   padding: '8px 12px',
   borderRadius: '8px',
   border: '1px solid rgba(255,255,255,0.3)',
@@ -49,6 +52,8 @@ export const bodyStyle: React.CSSProperties = {
 };
 
 export const iconButtonStyle: React.CSSProperties = {
+  display: 'inline-flex',
+  alignItems: 'center',
   background: 'none',
   border: 'none',
   cursor: 'pointer',

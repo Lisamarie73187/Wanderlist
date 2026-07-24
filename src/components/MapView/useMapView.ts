@@ -5,6 +5,11 @@ import { DAY_COLORS } from './styles';
 
 mapboxgl.accessToken = import.meta.env.VITE_MAPBOX_TOKEN;
 
+// The popup is set via setHTML (raw markup, not React), so the "Visit Website"
+// arrow can't use the Icon primitive — inline the lucide ArrowRight glyph
+// instead, sized to the surrounding text and colored via currentColor.
+const ARROW_RIGHT_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px;"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
+
 export const useMapView = (places: Place[], selectedId: string | null, onSelect: (place: Place) => void, visible: boolean) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);
@@ -79,7 +84,7 @@ export const useMapView = (places: Place[], selectedId: string | null, onSelect:
           <div style="font-family:system-ui;padding:4px;">
             <strong style="font-size:14px;">${place.name}</strong>
             <p style="margin:4px 0 0;font-size:12px;color:#6b7280;">${place.address}</p>
-            ${place.website ? `<a href="${place.website}" target="_blank" rel="noopener noreferrer" style="font-size:12px;color:#7c3aed;">Visit Website →</a>` : ''}
+            ${place.website ? `<a href="${place.website}" target="_blank" rel="noopener noreferrer" style="font-size:12px;color:#7c3aed;">Visit Website ${ARROW_RIGHT_SVG}</a>` : ''}
           </div>
         `);
 

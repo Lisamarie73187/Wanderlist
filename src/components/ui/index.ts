@@ -30,3 +30,9 @@ export type { ButtonProps, ButtonVariant } from './Button';
 
 export { Modal } from './Modal';
 export type { ModalProps, ModalAnchor } from './Modal';
+
+export { Icon } from './Icon';
+export type { IconProps, IconSize, IconTone } from './Icon';
+
+export { StarRating } from './StarRating';
+export type { StarRatingProps } from './StarRating';

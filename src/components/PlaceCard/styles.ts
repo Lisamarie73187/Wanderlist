@@ -88,6 +88,8 @@ export const actionRowStyle: React.CSSProperties = {
 };
 
 export const editButtonStyle: React.CSSProperties = {
+  display: 'inline-flex',
+  alignItems: 'center',
   border: 'none',
   background: 'none',
   cursor: 'pointer',
@@ -98,6 +100,8 @@ export const editButtonStyle: React.CSSProperties = {
 };
 
 export const deleteButtonStyle: React.CSSProperties = {
+  display: 'inline-flex',
+  alignItems: 'center',
   border: 'none',
   background: 'none',
   cursor: 'pointer',
@@ -143,6 +147,9 @@ export const linkRowStyle: React.CSSProperties = {
 
 export function getWebsiteLinkStyle(accentColor: string): React.CSSProperties {
   return {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: '5px',
     padding: '5px 12px',
     borderRadius: '6px',
     backgroundColor: accentColor,
@@ -154,6 +161,9 @@ export function getWebsiteLinkStyle(accentColor: string): React.CSSProperties {
 }
 
 export const phoneLinkStyle: React.CSSProperties = {
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: '5px',
   padding: '5px 12px',
   borderRadius: '6px',
   backgroundColor: '#f0fdf4',
@@ -169,17 +179,6 @@ export const starRowStyle: React.CSSProperties = {
   alignItems: 'center',
   gap: '4px',
   marginTop: '4px',
-};
-
-export const starStyle: React.CSSProperties = {
-  color: '#f59e0b',
-  fontSize: '14px',
-  letterSpacing: '-1px',
-};
-
-export const reviewCountStyle: React.CSSProperties = {
-  fontSize: '12px',
-  color: '#6b7280',
 };
 
 export const RANK_COLORS: Record<1 | 2 | 3, string> = {

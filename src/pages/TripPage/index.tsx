@@ -8,7 +8,8 @@ import { EditPlaceModal } from '../../components/EditPlaceModal';
 import { CollaboratorsPanel } from '../../components/CollaboratorsPanel';
 import { ShareButton } from '../../components/ShareButton';
 import { TripLayout } from '../../components/TripLayout';
-import { Page, Text } from '../../components/ui';
+import { Map, SearchX, Menu, Wallet } from 'lucide-react';
+import { Page, Text, Icon } from '../../components/ui';
 import { useTripPage } from '../../hooks/useTripPage';
 import { parseTripDate } from '../../lib/tripDates';
 import type { Place } from '../../types';
@@ -113,7 +114,7 @@ export function TripPage() {
     return (
       <Page align="center">
         <div style={{ textAlign: 'center' }}>
-          <Text as="div" variant="body" style={{ fontSize: '40px', marginBottom: '12px' }}>🗺</Text>
+          <Text as="div" variant="body" style={{ marginBottom: '12px' }}><Icon icon={Map} size="xl" tone="subtle" /></Text>
           <Text variant="body" tone="muted">Loading itinerary…</Text>
         </div>
       </Page>
@@ -124,7 +125,7 @@ export function TripPage() {
     return (
       <Page align="center">
         <div style={{ textAlign: 'center' }}>
-          <Text as="div" variant="body" style={{ fontSize: '40px', marginBottom: '12px' }}>🤔</Text>
+          <Text as="div" variant="body" style={{ marginBottom: '12px' }}><Icon icon={SearchX} size="xl" tone="subtle" /></Text>
           <Text variant="subheading" weight="semibold">Trip not found</Text>
           <Text variant="body" tone="muted">Check the URL or ask for a new link.</Text>
         </div>
@@ -196,21 +197,21 @@ export function TripPage() {
       navButtons={[
         {
           key: 'list',
-          label: '☰ List',
+          label: <><Icon icon={Menu} size="sm" /> List</>,
           active: mobileView === 'list' && activeLeftPanel === 'list',
           activeColor: '#7c3aed',
           onClick: () => { setMobileView('list'); setActiveLeftPanel('list'); },
         },
         {
           key: 'map',
-          label: '🗺 Map',
+          label: <><Icon icon={Map} size="sm" /> Map</>,
           active: mobileView === 'map',
           activeColor: '#db2777',
           onClick: () => setMobileView('map'),
         },
         ...(canEdit ? [{
           key: 'budget',
-          label: '💰 Budget',
+          label: <><Icon icon={Wallet} size="sm" /> Budget</>,
           active: activeLeftPanel === 'budget',
           activeColor: '#7c3aed',
           onClick: () => { setMobileView('budget'); setActiveLeftPanel('budget'); },

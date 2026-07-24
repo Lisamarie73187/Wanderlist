@@ -1,13 +1,15 @@
 import { useEffect, useState } from 'react';
+import { Clock, ChevronUp, ChevronDown, Pencil, X, Map, Globe, Phone } from 'lucide-react';
 import type { PlaceDrawerProps, HoursDisplayProps } from './types';
 import { PlaceImage } from '../PlaceImage';
+import { Icon, StarRating } from '../ui';
 import { DAY_COLORS, CATEGORY_COLORS } from './styles';
 import {
   backdropStyle, drawerStyle, dragHandleWrapStyle, dragHandleBarStyle,
   buttonRowStyle, editButtonStyle, closeButtonStyle,
   photoStyle, bodyStyle, badgeRowStyle,
   getCategoryBadgeStyle, getDayBadgeStyle,
-  namStyle, ratingRowStyle, starStyle, reviewCountStyle, addressStyle,
+  namStyle, ratingRowStyle, addressStyle,
   descriptionStyle, getNotesStyle,
   actionRowStyle, directionsLinkStyle, getWebsiteLinkStyle, phoneLinkStyle,
   hoursWrapStyle, hoursButtonStyle, hoursTodayStyle, hoursToggleStyle,
@@ -27,9 +29,9 @@ function HoursDisplay({ hours }: HoursDisplayProps) {
   return (
     <div style={hoursWrapStyle}>
       <button onClick={toggleExpanded} style={hoursButtonStyle}>
-        <span style={{ fontSize: '15px' }}>🕐</span>
+        <Icon icon={Clock} size="md" />
         <span style={hoursTodayStyle}>{todayHours ?? days[0]}</span>
-        <span style={hoursToggleStyle}>{expanded ? '▲' : '▼'}</span>
+        <span style={hoursToggleStyle}><Icon icon={expanded ? ChevronUp : ChevronDown} size="sm" /></span>
       </button>
       {expanded && (
         <div style={hoursExpandedStyle}>
@@ -87,10 +89,10 @@ export function PlaceDrawer({ place, onClose, isEditMode, onEdit }: PlaceDrawerP
               onClick={() => { onEdit?.(place); onClose(); }}
               style={editButtonStyle}
             >
-              ✏️ Edit
+              <Icon icon={Pencil} size="sm" /> Edit
             </button>
           )}
-          <button onClick={onClose} style={closeButtonStyle}>×</button>
+          <button onClick={onClose} style={closeButtonStyle} aria-label="Close"><Icon icon={X} size="md" /></button>
         </div>
 
         <PlaceImage place={place} style={photoStyle} />
@@ -109,14 +111,7 @@ export function PlaceDrawer({ place, onClose, isEditMode, onEdit }: PlaceDrawerP
 
           {place.rating && (
             <div style={ratingRowStyle}>
-              <span style={starStyle}>
-                {'★'.repeat(Math.floor(place.rating))}
-                {place.rating % 1 >= 0.5 ? '½' : ''}
-                {'☆'.repeat(5 - Math.ceil(place.rating))}
-              </span>
-              <span style={reviewCountStyle}>
-                {place.rating.toFixed(1)}{place.reviewCount ? ` (${place.reviewCount.toLocaleString()} reviews)` : ''}
-              </span>
+              <StarRating rating={place.rating} reviewCount={place.reviewCount} size="md" />
             </div>
           )}
 
@@ -145,7 +140,7 @@ export function PlaceDrawer({ place, onClose, isEditMode, onEdit }: PlaceDrawerP
               rel="noopener noreferrer"
               style={directionsLinkStyle}
             >
-              🗺 Directions
+              <Icon icon={Map} size="sm" /> Directions
             </a>
             {(place.website || place.menuUrl) && (
               <a
@@ -154,12 +149,12 @@ export function PlaceDrawer({ place, onClose, isEditMode, onEdit }: PlaceDrawerP
                 rel="noopener noreferrer"
                 style={getWebsiteLinkStyle(accentColor)}
               >
-                🌐 Website
+                <Icon icon={Globe} size="sm" /> Website
               </a>
             )}
             {place.phone && (
               <a href={`tel:${place.phone}`} style={phoneLinkStyle}>
-                📞 Call
+                <Icon icon={Phone} size="sm" /> Call
               </a>
             )}
           </div>

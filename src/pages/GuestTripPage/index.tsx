@@ -8,6 +8,8 @@ import { EditPlaceModal } from '../../components/EditPlaceModal';
 import { SaveTripModal } from '../../components/SaveTripModal';
 import { LogInModal } from '../../components/LogInModal';
 import { TripLayout } from '../../components/TripLayout';
+import { Menu, Map } from 'lucide-react';
+import { Icon } from '../../components/ui';
 import { useGuestTrip } from '../../hooks/useGuestTrip';
 import type { Place } from '../../types';
 
@@ -94,14 +96,14 @@ export function GuestTripPage() {
       navButtons={[
         {
           key: 'list',
-          label: '☰ List',
+          label: <><Icon icon={Menu} size="sm" /> List</>,
           active: mobileView === 'list',
           activeColor: '#7c3aed',
           onClick: () => setMobileView('list'),
         },
         {
           key: 'map',
-          label: '🗺 Map',
+          label: <><Icon icon={Map} size="sm" /> Map</>,
           active: mobileView === 'map',
           activeColor: '#db2777',
           onClick: () => setMobileView('map'),

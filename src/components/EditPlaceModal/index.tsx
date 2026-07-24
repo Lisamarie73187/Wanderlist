@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Modal, Text, Field, Input, TextArea, Select, Button } from '../ui';
+import { X } from 'lucide-react';
+import { Modal, Text, Field, Input, TextArea, Select, Button, Icon } from '../ui';
 import type { EditPlaceModalProps } from './types';
 import { useEditPlaceModal } from './useEditPlaceModal';
 import * as styles from './styles';
@@ -87,7 +88,7 @@ export function EditPlaceModal({ place, maxDay, isGuest, onClose, onSaved }: Edi
               onChange={(e) => updateNote(i, e.target.value)}
               style={{ flex: 1 }}
             />
-            <button type="button" onClick={() => removeNote(i)} style={styles.removeNoteButtonStyle}>×</button>
+            <button type="button" onClick={() => removeNote(i)} style={styles.removeNoteButtonStyle} aria-label="Remove note"><Icon icon={X} size="sm" /></button>
           </div>
         ))}
         <div style={styles.addNoteRowStyle}>

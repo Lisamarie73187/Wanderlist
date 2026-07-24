@@ -1,0 +1,24 @@
+.ui-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+  color: currentColor;
+  flex-shrink: 0;
+}
+
+/* ---- size: drives the glyph's 1em dimensions via font-size tokens ---- */
+.ui-icon[data-size="sm"] { font-size: var(--font-size-sm); }
+.ui-icon[data-size="md"] { font-size: var(--font-size-md); }
+.ui-icon[data-size="lg"] { font-size: var(--font-size-xl); }
+.ui-icon[data-size="xl"] { font-size: var(--font-size-3xl); }
+
+/* ---- tone: overrides color; `inherit` emits no attribute and keeps currentColor ---- */
+.ui-icon[data-tone="default"] { color: var(--color-text); }
+.ui-icon[data-tone="muted"] { color: var(--color-text-muted); }
+.ui-icon[data-tone="subtle"] { color: var(--color-text-subtle); }
+.ui-icon[data-tone="accent"] { color: var(--color-accent); }
+.ui-icon[data-tone="danger"] { color: var(--color-danger); }
+.ui-icon[data-tone="success"] { color: var(--color-success); }
+.ui-icon[data-tone="star"] { color: var(--color-star); }
+.ui-icon[data-tone="on-accent"] { color: var(--color-on-accent); }

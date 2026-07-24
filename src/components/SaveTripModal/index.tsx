@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Modal, Text, Field, Input, Button } from '../ui';
+import { ArrowRight } from 'lucide-react';
+import { Modal, Text, Field, Input, Button, Icon } from '../ui';
 import type { SaveTripModalProps } from './types';
 import { useSaveTripModal } from './useSaveTripModal';
 import * as styles from './styles';
@@ -77,9 +78,11 @@ export function SaveTripModal({ trip, places, onClose }: SaveTripModalProps) {
           type="submit"
           disabled={!email || !password}
           loading={loading || saving}
-          style={{ width: '100%', padding: '14px', fontSize: '16px', borderRadius: '12px' }}
+          style={{ width: '100%', padding: '14px', fontSize: '16px', borderRadius: '12px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
         >
-          {loading || saving ? '…' : mode === 'login' ? 'Sign In & Save →' : 'Create Account & Save →'}
+          {loading || saving
+            ? '…'
+            : <>{mode === 'login' ? 'Sign In & Save' : 'Create Account & Save'} <Icon icon={ArrowRight} size="md" /></>}
         </Button>
       </form>
 

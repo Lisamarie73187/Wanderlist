@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { Check, Link2 } from 'lucide-react';
+import { Icon } from '../ui';
 import { getButtonStyle } from './styles';
 
 export function ShareButton() {
@@ -13,7 +15,9 @@ export function ShareButton() {
 
   return (
     <button onClick={handleCopy} style={getButtonStyle(copied)}>
-      {copied ? '✓ Link copied!' : '🔗 Share'}
+      {copied
+        ? <><Icon icon={Check} size="sm" /> Link copied!</>
+        : <><Icon icon={Link2} size="sm" /> Share</>}
     </button>
   );
 }

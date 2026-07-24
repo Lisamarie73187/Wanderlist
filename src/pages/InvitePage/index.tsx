@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Page, Card, Stack, Text, Field, Input, Button } from '../../components/ui';
+import { Map, SearchX, ArrowRight } from 'lucide-react';
+import { Page, Card, Stack, Text, Field, Input, Button, Icon } from '../../components/ui';
 import { useInvitePage } from '../../hooks/useInvitePage';
 
 export function InvitePage() {
@@ -36,7 +37,7 @@ export function InvitePage() {
     return (
       <Page align="center" background="brand">
         <Card padding="xl" radius="lg" elevation="xl" style={{ textAlign: 'center' }}>
-          <Text as="div" variant="body" style={{ fontSize: '40px', marginBottom: '12px' }}>🗺</Text>
+          <Text as="div" variant="body" style={{ marginBottom: '12px' }}><Icon icon={Map} size="xl" tone="subtle" /></Text>
           <Text variant="subheading" tone="muted" weight="regular">Checking your invitation…</Text>
         </Card>
       </Page>
@@ -47,7 +48,7 @@ export function InvitePage() {
     return (
       <Page align="center" background="brand">
         <Card padding="xl" radius="lg" elevation="xl" style={{ textAlign: 'center' }}>
-          <Text as="div" variant="body" style={{ fontSize: '40px', marginBottom: '12px' }}>🤔</Text>
+          <Text as="div" variant="body" style={{ marginBottom: '12px' }}><Icon icon={SearchX} size="xl" tone="subtle" /></Text>
           <Text variant="subheading" weight="semibold">This invitation link isn't valid</Text>
           <Text variant="body" tone="muted">It may have expired or already been used. Ask for a new invite.</Text>
         </Card>
@@ -59,7 +60,7 @@ export function InvitePage() {
     <Page align="center" background="brand">
       <Card padding="xl" radius="lg" elevation="xl">
         <Stack align="center" gap={2} style={{ marginBottom: '32px', textAlign: 'center' }}>
-          <Text as="div" variant="body" style={{ fontSize: '48px', marginBottom: '4px' }}>🗺</Text>
+          <Text as="div" variant="body" style={{ marginBottom: '4px' }}><Icon icon={Map} size="xl" tone="accent" /></Text>
           <Text variant="title">You're invited</Text>
           <Text variant="body" tone="muted">Set a password for {email} to get started.</Text>
         </Stack>
@@ -93,9 +94,9 @@ export function InvitePage() {
               type="submit"
               disabled={!password || !confirm}
               loading={saving}
-              style={{ width: '100%', padding: '14px', fontSize: '16px', borderRadius: '12px' }}
+              style={{ width: '100%', padding: '14px', fontSize: '16px', borderRadius: '12px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
             >
-              {saving ? '…' : 'Create Account →'}
+              {saving ? '…' : <>Create Account <Icon icon={ArrowRight} size="md" /></>}
             </Button>
           </Stack>
         </form>

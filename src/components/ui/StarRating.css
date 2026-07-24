@@ -1,0 +1,20 @@
+.ui-star-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.ui-star-rating-stars {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Partial star: filled left half stacked on top of an empty base star. */
+.ui-star-rating-half {
+  position: relative;
+  display: inline-flex;
+}
+.ui-star-rating-half-fill {
+  position: absolute;
+  inset: 0;
+}

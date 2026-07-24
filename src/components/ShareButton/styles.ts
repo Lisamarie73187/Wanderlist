@@ -2,6 +2,9 @@ import type React from 'react';
 
 export function getButtonStyle(copied: boolean): React.CSSProperties {
   return {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: 'var(--space-1)',
     padding: 'var(--space-2) var(--space-4)',
     borderRadius: 'var(--radius-md)',
     border: '1px solid var(--color-border-accent)',
