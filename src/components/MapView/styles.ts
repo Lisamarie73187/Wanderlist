@@ -13,6 +13,12 @@ export const DAY_COLORS = [
   '#9333ea', // violet
 ];
 
+export const wrapperStyle: React.CSSProperties = {
+  position: 'relative',
+  width: '100%',
+  height: '100%',
+};
+
 export const containerStyle: React.CSSProperties = {
   width: '100%',
   height: '100%',
@@ -20,3 +26,27 @@ export const containerStyle: React.CSSProperties = {
   top: 0,
   left: 0,
 };
+
+const routeToggleButtonBaseStyle: React.CSSProperties = {
+  position: 'absolute',
+  top: 12,
+  left: 12,
+  zIndex: 1,
+  width: 32,
+  height: 32,
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  borderRadius: 6,
+  border: 'none',
+  background: '#ffffff',
+  color: '#374151',
+  boxShadow: '0 1px 4px rgba(0,0,0,0.3)',
+  cursor: 'pointer',
+};
+
+export function getRouteToggleButtonStyle(active: boolean): React.CSSProperties {
+  return active
+    ? { ...routeToggleButtonBaseStyle, background: '#7c3aed', color: '#ffffff' }
+    : routeToggleButtonBaseStyle;
+}

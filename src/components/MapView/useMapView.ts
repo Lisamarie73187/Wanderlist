@@ -1,6 +1,7 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import mapboxgl from 'mapbox-gl';
 import type { Place } from '../../types';
+import { useRouteLines, type RouteMap } from '../../hooks/useRouteLines';
 import { DAY_COLORS } from './styles';
 
 mapboxgl.accessToken = import.meta.env.VITE_MAPBOX_TOKEN;
@@ -10,11 +11,35 @@ mapboxgl.accessToken = import.meta.env.VITE_MAPBOX_TOKEN;
 // instead, sized to the surrounding text and colored via currentColor.
 const ARROW_RIGHT_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px;"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
 
+const ROUTE_SOURCE_ID = 'day-routes-source';
+const ROUTE_LAYER_ID = 'day-routes-layer';
+
+const colorForDay = (day: number) => DAY_COLORS[(day - 1) % DAY_COLORS.length];
+
+const buildRouteFeatureCollection = (routes: RouteMap): GeoJSON.FeatureCollection<GeoJSON.LineString> => ({
+  type: 'FeatureCollection',
+  features: Object.entries(routes).map(([day, geometry]) => ({
+    type: 'Feature',
+    properties: { day: Number(day) },
+    geometry,
+  })),
+});
+
+const buildLineColorExpression = (routes: RouteMap): mapboxgl.ExpressionSpecification => {
+  const days = Object.keys(routes).map(Number);
+  const matchExpr: unknown[] = ['match', ['get', 'day']];
+  days.forEach((day) => matchExpr.push(day, colorForDay(day)));
+  matchExpr.push('#7c3aed');
+  return matchExpr as mapboxgl.ExpressionSpecification;
+};
+
 export const useMapView = (places: Place[], selectedId: string | null, onSelect: (place: Place) => void, visible: boolean) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);
   const markersRef = useRef<Map<string, mapboxgl.Marker>>(new Map());
   const mapReadyRef = useRef(false);
+  const [showRoutes, setShowRoutes] = useState(false);
+  const routes = useRouteLines(places, showRoutes);
 
   // Initialize map once
   useEffect(() => {
@@ -114,6 +139,50 @@ export const useMapView = (places: Place[], selectedId: string | null, onSelect:
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [places]);
 
+  // Create the route-lines source + layer once, after the map loads.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    const setup = () => {
+      if (map.getSource(ROUTE_SOURCE_ID)) return;
+      map.addSource(ROUTE_SOURCE_ID, {
+        type: 'geojson',
+        data: { type: 'FeatureCollection', features: [] },
+      });
+      map.addLayer({
+        id: ROUTE_LAYER_ID,
+        type: 'line',
+        source: ROUTE_SOURCE_ID,
+        layout: { 'line-join': 'round', 'line-cap': 'round', visibility: 'none' },
+        paint: { 'line-color': '#7c3aed', 'line-width': 4, 'line-opacity': 0.6 },
+      });
+    };
+
+    if (mapReadyRef.current) {
+      setup();
+    } else {
+      map.once('places-ready', setup);
+    }
+  }, []);
+
+  // Update route-line geometry/colors whenever fetched routes change.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapReadyRef.current) return;
+    const source = map.getSource(ROUTE_SOURCE_ID) as mapboxgl.GeoJSONSource | undefined;
+    if (!source) return;
+    source.setData(buildRouteFeatureCollection(routes));
+    map.setPaintProperty(ROUTE_LAYER_ID, 'line-color', buildLineColorExpression(routes));
+  }, [routes]);
+
+  // Toggle route-line visibility — cheap, no data changes.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapReadyRef.current || !map.getLayer(ROUTE_LAYER_ID)) return;
+    map.setLayoutProperty(ROUTE_LAYER_ID, 'visibility', showRoutes ? 'visible' : 'none');
+  }, [showRoutes]);
+
   // Resize when becoming visible (mobile tab switch)
   useEffect(() => {
     if (visible && mapRef.current) {
@@ -144,5 +213,5 @@ export const useMapView = (places: Place[], selectedId: string | null, onSelect:
     marker?.togglePopup();
   }, [selectedId, places]);
 
-  return { containerRef };
+  return { containerRef, showRoutes, toggleRoutes: () => setShowRoutes((s) => !s) };
 };
