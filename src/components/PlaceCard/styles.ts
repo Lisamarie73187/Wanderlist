@@ -193,6 +193,21 @@ export const rankingWrapperStyle: React.CSSProperties = {
   marginTop: '8px',
 };
 
+export const commentChipStyle: React.CSSProperties = {
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: '5px',
+  border: '1px solid #e5e7eb',
+  background: '#f9fafb',
+  borderRadius: '20px',
+  padding: '4px 10px',
+  fontSize: '11px',
+  fontWeight: '600',
+  color: '#6b7280',
+  cursor: 'pointer',
+  marginTop: '8px',
+};
+
 export function getRankingSelectStyle(rank: 1 | 2 | 3 | null): React.CSSProperties {
   const color = rank ? RANK_COLORS[rank] : '#6b7280';
   const bg = rank ? color : '#ffffff';

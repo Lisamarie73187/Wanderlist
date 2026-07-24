@@ -1,8 +1,9 @@
-import type { Trip, Place } from '../../types';
+import type { Trip, Place, Comment } from '../../types';
 
 export interface ItineraryListProps {
   trip: Trip;
   places: Place[];
+  comments?: Comment[];
   selectedId: string | null;
   onSelect: (place: Place) => void;
   isOwner: boolean;

@@ -61,3 +61,13 @@ export interface Settlement {
   toEmail: string;
   amount: number;
 }
+
+export interface Comment {
+  id: string;
+  tripId: string;
+  placeId: string;
+  authorId: string;
+  authorEmail: string;
+  body: string;
+  createdAt: string;
+}

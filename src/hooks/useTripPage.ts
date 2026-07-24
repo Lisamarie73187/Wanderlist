@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTrip } from './useTrip';
 import { useAuth } from './useAuth';
+import { useComments } from './useComments';
 import { supabase } from '../lib/supabase';
 import { deleteTrip, renameTrip, setTripStartDate } from '../lib/tripMutations';
 import type { Trip } from '../types';
@@ -69,6 +70,8 @@ export const useTripPage = () => {
       });
   }, [trip, user]);
 
+  const { comments, addComment, updateComment, deleteComment } = useComments(trip?.id ?? '', members);
+
   const canEdit = isOwner || isCollaborator;
   const maxDay = places.length > 0 ? Math.max(...places.map((p) => p.day)) : 3;
   const readyToShow = !authLoading && !loading && (isOwner || collaboratorChecked);
@@ -110,6 +113,7 @@ export const useTripPage = () => {
     loading, error, authLoading,
     isOwner, canEdit, maxDay, readyToShow,
     members,
+    comments, addComment, updateComment, deleteComment,
     deletePlace, saveTripName, saveStartDate, removeTrip, logout,
     navigate,
   };

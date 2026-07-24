@@ -24,7 +24,7 @@ import {
 } from './styles';
 
 export function ItineraryList({
-  trip, places, selectedId, onSelect,
+  trip, places, comments, selectedId, onSelect,
   isOwner, onAddPlace, onEditPlace, onDeletePlace,
   onLogout, onDashboard, onManageCollaborators, onRenameTrip, onSetStartDate, onDeleteTrip, shareButton, onReorder,
   onOpenBudget, onSaveTrip, onLogIn, isGuest = false,
@@ -32,6 +32,7 @@ export function ItineraryList({
   const { days, byDay, dayLabel, legs, overnightLeg, handleDragEnd } = useItineraryList(places, onReorder, isGuest, trip.startDate);
   const placeIds = places.map((p) => p.id);
   const { getRank, setRank, isLoggedIn } = useRankings(placeIds);
+  const commentCountFor = (placeId: string) => comments?.filter((c) => c.placeId === placeId).length ?? 0;
 
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -193,6 +194,7 @@ export function ItineraryList({
                                       isEditMode={isOwner}
                                       onEdit={onEditPlace}
                                       onDelete={onDeletePlace}
+                                      commentCount={commentCountFor(place.id)}
                                     />
                                   </div>
                                 )}
@@ -210,6 +212,7 @@ export function ItineraryList({
                                 isEditMode={false}
                                 onEdit={onEditPlace}
                                 onDelete={onDeletePlace}
+                                commentCount={commentCountFor(place.id)}
                               />
                             )}
                             {leg && (

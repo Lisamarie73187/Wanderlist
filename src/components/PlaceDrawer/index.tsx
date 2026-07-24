@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Clock, ChevronUp, ChevronDown, Pencil, X, Map, Globe, Phone } from 'lucide-react';
 import type { PlaceDrawerProps, HoursDisplayProps } from './types';
 import { PlaceImage } from '../PlaceImage';
+import { CommentThread } from '../CommentThread';
 import { Icon, StarRating } from '../ui';
 import { DAY_COLORS, CATEGORY_COLORS } from './styles';
 import {
@@ -51,7 +52,10 @@ function HoursDisplay({ hours }: HoursDisplayProps) {
   );
 }
 
-export function PlaceDrawer({ place, onClose, isEditMode, onEdit }: PlaceDrawerProps) {
+export function PlaceDrawer({
+  place, onClose, isEditMode, onEdit,
+  comments, currentUserId, onAddComment, onUpdateComment, onDeleteComment,
+}: PlaceDrawerProps) {
   // Close on Escape
   useEffect(() => {
     const handler = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
@@ -131,6 +135,16 @@ export function PlaceDrawer({ place, onClose, isEditMode, onEdit }: PlaceDrawerP
                 <li key={i} style={{ marginBottom: i < place.notes!.length - 1 ? '4px' : 0 }}>{n}</li>
               ))}
             </ul>
+          )}
+
+          {comments && onAddComment && onUpdateComment && onDeleteComment && (
+            <CommentThread
+              comments={comments}
+              currentUserId={currentUserId}
+              onAdd={onAddComment}
+              onUpdate={onUpdateComment}
+              onDelete={onDeleteComment}
+            />
           )}
 
           <div style={actionRowStyle}>

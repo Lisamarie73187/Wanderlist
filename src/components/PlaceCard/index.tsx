@@ -1,4 +1,4 @@
-import { Pencil, Trash2, ArrowRight, Phone } from 'lucide-react';
+import { Pencil, Trash2, ArrowRight, Phone, MessageCircle } from 'lucide-react';
 import type { PlaceCardProps } from './types';
 import { usePlaceCard, RANK_LABELS, type Rank } from './usePlaceCard';
 import { usePlaceImage } from '../../hooks/usePlaceImage';
@@ -12,9 +12,10 @@ import {
   linkRowStyle, getWebsiteLinkStyle, phoneLinkStyle,
   starRowStyle,
   rankingWrapperStyle, getRankingSelectStyle,
+  commentChipStyle,
 } from './styles';
 
-export function PlaceCard({ place, isSelected, onSelect, index, accentColor, getRank, setRank, isLoggedIn, isEditMode, onEdit, onDelete }: PlaceCardProps) {
+export function PlaceCard({ place, isSelected, onSelect, index, accentColor, getRank, setRank, isLoggedIn, isEditMode, onEdit, onDelete, commentCount }: PlaceCardProps) {
   const { categoryColors, currentRank, handleRank } = usePlaceCard({ place, getRank, setRank });
   const { src: photoSrc, handleError: onPhotoError } = usePlaceImage(place);
 
@@ -88,6 +89,15 @@ export function PlaceCard({ place, isSelected, onSelect, index, accentColor, get
               <li key={i} style={{ marginBottom: i < place.notes!.length - 1 ? '2px' : 0 }}>{n}</li>
             ))}
           </ul>
+        )}
+
+        {!!commentCount && (
+          <button
+            onClick={(e) => { e.stopPropagation(); onSelect(place); }}
+            style={commentChipStyle}
+          >
+            <Icon icon={MessageCircle} size="sm" /> {commentCount}
+          </button>
         )}
 
         {isLoggedIn && <div style={rankingWrapperStyle} onClick={(e) => e.stopPropagation()}>

@@ -13,6 +13,7 @@ export interface PlaceCardProps {
   isEditMode?: boolean;
   onEdit?: (place: Place) => void;
   onDelete?: (place: Place) => void;
+  commentCount?: number;
 }
 
 export interface CategoryColors {

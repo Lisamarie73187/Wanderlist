@@ -20,6 +20,7 @@ export function TripPage() {
     error,
     isOwner, canEdit, maxDay, readyToShow,
     members,
+    comments, addComment, updateComment, deleteComment,
     deletePlace, saveTripName, saveStartDate, removeTrip, logout,
     navigate,
   } = useTripPage();
@@ -157,6 +158,7 @@ export function TripPage() {
           <ItineraryList
             trip={trip}
             places={places}
+            comments={comments}
             selectedId={selectedId}
             onSelect={handleSelectPlace}
             isOwner={canEdit}
@@ -192,6 +194,11 @@ export function TripPage() {
           onClose={() => setDrawerPlace(null)}
           isEditMode={canEdit}
           onEdit={(p) => setEditPlace(p)}
+          comments={drawerPlace ? comments.filter((c) => c.placeId === drawerPlace.id) : []}
+          currentUserId={user?.id}
+          onAddComment={(body) => drawerPlace && user && addComment(drawerPlace.id, user.id, body)}
+          onUpdateComment={updateComment}
+          onDeleteComment={deleteComment}
         />
       }
       navButtons={[
