@@ -93,11 +93,38 @@ const mapPlace = (p: Record<string, unknown>): PlaceSearchResult => {
 // stable googlePlaceId and resolve a fresh photo URL on demand here, caching the
 // result per place for the session so a trip's images resolve at most once.
 const photoUrlCache = new Map<string, string | null>();
+// De-dupe concurrent resolves of the same place so a list of N cards can't fire
+// N identical request chains at once.
+const inFlight = new Map<string, Promise<string | null>>();
 
-export const resolvePhotoUrl = async (googlePlaceId: string): Promise<string | null> => {
-  const cached = photoUrlCache.get(googlePlaceId);
-  if (cached !== undefined) return cached;
+// Cap simultaneous resolves. A large trip (30+ places) mounting all its cards at
+// once would otherwise fire 60+ requests instantly and get throttled by Google
+// (429), which surfaces as silently-missing images. Excess resolves queue here.
+const MAX_CONCURRENT = 6;
+let active = 0;
+const queue: Array<() => void> = [];
 
+const acquire = (): Promise<void> =>
+  new Promise((resolve) => {
+    if (active < MAX_CONCURRENT) {
+      active += 1;
+      resolve();
+    } else {
+      queue.push(resolve);
+    }
+  });
+
+const release = (): void => {
+  active -= 1;
+  const next = queue.shift();
+  if (next) {
+    active += 1;
+    next();
+  }
+};
+
+const fetchPhotoUrl = async (googlePlaceId: string): Promise<string | null> => {
+  await acquire();
   try {
     const detailRes = await fetch(`${BASE}/places/${googlePlaceId}?fields=photos`, {
       headers: { 'X-Goog-Api-Key': API_KEY },
@@ -122,9 +149,26 @@ export const resolvePhotoUrl = async (googlePlaceId: string): Promise<string | n
     photoUrlCache.set(googlePlaceId, uri);
     return uri;
   } catch {
-    // Don't cache failures — a transient error shouldn't blank the image forever.
+    // Don't cache failures — a transient error (e.g. throttling) shouldn't blank
+    // the image forever; a later mount or onError retry can resolve it.
     return null;
+  } finally {
+    release();
   }
+};
+
+export const resolvePhotoUrl = async (googlePlaceId: string): Promise<string | null> => {
+  const cached = photoUrlCache.get(googlePlaceId);
+  if (cached !== undefined) return cached;
+
+  const pending = inFlight.get(googlePlaceId);
+  if (pending) return pending;
+
+  const promise = fetchPhotoUrl(googlePlaceId).finally(() => {
+    inFlight.delete(googlePlaceId);
+  });
+  inFlight.set(googlePlaceId, promise);
+  return promise;
 };
 
 export const searchPlaces = async (query: string): Promise<PlaceSearchResult[]> => {
