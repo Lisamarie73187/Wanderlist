@@ -1,0 +1,35 @@
+.ui-page {
+  min-height: 100vh;
+  font-family: var(--font-family-base);
+}
+
+.ui-page[data-background="plain"] { background: var(--color-page-bg); }
+.ui-page[data-background="brand"] { background: var(--gradient-brand); }
+
+/* Content alignment: "top" for a scrolling dashboard-style page,
+   "center" for a centered auth-card style page.
+   #root is height:100vh + overflow:hidden app-wide (the map-based trip
+   pages manage their own internal scroll regions), so a top-aligned Page
+   must create its own scroll container rather than rely on body scroll. */
+.ui-page[data-align="top"] {
+  height: 100vh;
+  overflow-y: auto;
+  padding: var(--space-10) var(--space-5);
+  box-sizing: border-box;
+}
+.ui-page[data-align="center"] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-5);
+}
+
+.ui-page-container {
+  max-width: var(--page-max-width);
+  margin: 0 auto;
+  width: 100%;
+}
+
+.ui-page-header {
+  margin-bottom: var(--space-8);
+}

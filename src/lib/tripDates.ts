@@ -8,7 +8,7 @@
  */
 
 /** Parses a YYYY-MM-DD date string as local midnight. */
-export function parseTripDate(value: string): Date | null {
+export const parseTripDate = (value: string): Date | null => {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
   if (!match) return null;
 
@@ -16,18 +16,18 @@ export function parseTripDate(value: string): Date | null {
   const date = new Date(Number(year), Number(month) - 1, Number(day));
 
   return Number.isNaN(date.getTime()) ? null : date;
-}
+};
 
 /** Formats a Date as YYYY-MM-DD in local time, for storage and date inputs. */
-export function toDateInputValue(date: Date): string {
+export const toDateInputValue = (date: Date): string => {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, '0');
   const day = String(date.getDate()).padStart(2, '0');
   return `${year}-${month}-${day}`;
-}
+};
 
 /** The calendar date for a given itinerary day (day 1 === start date). */
-export function dateForDay(startDate: string | undefined, day: number): Date | null {
+export const dateForDay = (startDate: string | undefined, day: number): Date | null => {
   if (!startDate) return null;
 
   const start = parseTripDate(startDate);
@@ -36,10 +36,10 @@ export function dateForDay(startDate: string | undefined, day: number): Date | n
   const result = new Date(start);
   result.setDate(result.getDate() + (day - 1));
   return result;
-}
+};
 
 /** Short weekday + date label, e.g. "Fri, Aug 15". */
-export function formatDayLabel(startDate: string | undefined, day: number): string | null {
+export const formatDayLabel = (startDate: string | undefined, day: number): string | null => {
   const date = dateForDay(startDate, day);
   if (!date) return null;
 
@@ -48,4 +48,4 @@ export function formatDayLabel(startDate: string | undefined, day: number): stri
     month: 'short',
     day: 'numeric',
   });
-}
+};

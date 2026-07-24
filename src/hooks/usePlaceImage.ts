@@ -7,7 +7,7 @@ import type { Place } from '../types';
  * API expire, so when there's no stored URL — or the stored one fails to load —
  * we re-resolve a fresh URL from the stable googlePlaceId.
  */
-export function usePlaceImage(place: Place) {
+export const usePlaceImage = (place: Place) => {
   const [src, setSrc] = useState<string | null>(place.photoUrl ?? null);
   const [triedResolve, setTriedResolve] = useState(false);
 
@@ -29,14 +29,14 @@ export function usePlaceImage(place: Place) {
   }, [src, triedResolve, place.googlePlaceId]);
 
   // The stored URL 400/404'd — fall back to a fresh resolve once.
-  function handleError() {
+  const handleError = () => {
     if (triedResolve || !place.googlePlaceId) {
       setSrc(null);
       return;
     }
     setTriedResolve(true);
     resolvePhotoUrl(place.googlePlaceId).then((url) => setSrc(url));
-  }
+  };
 
   return { src, handleError };
-}
+};

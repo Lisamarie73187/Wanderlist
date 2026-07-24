@@ -15,7 +15,7 @@ interface RankingRow {
   rank: number;
 }
 
-export function useRankings(placeIds: string[]) {
+export const useRankings = (placeIds: string[]) => {
   const { user } = useAuth();
   const [rankings, setRankings] = useState<Record<string, Rank>>({});
 
@@ -80,4 +80,4 @@ export function useRankings(placeIds: string[]) {
   }, [user, rankings]);
 
   return { getRank, setRank, isLoggedIn: !!user };
-}
+};

@@ -1,6 +1,7 @@
+import { useEffect, useState } from 'react';
 import type { PlaceDrawerProps, HoursDisplayProps } from './types';
-import { usePlaceDrawer, useHoursDisplay } from './usePlaceDrawer';
 import { PlaceImage } from '../PlaceImage';
+import { DAY_COLORS, CATEGORY_COLORS } from './styles';
 import {
   backdropStyle, drawerStyle, dragHandleWrapStyle, dragHandleBarStyle,
   buttonRowStyle, editButtonStyle, closeButtonStyle,
@@ -13,8 +14,15 @@ import {
   hoursExpandedStyle, getHoursRowStyle,
 } from './styles';
 
+const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
 function HoursDisplay({ hours }: HoursDisplayProps) {
-  const { days, todayName, todayHours, expanded, toggleExpanded } = useHoursDisplay(hours);
+  const [expanded, setExpanded] = useState(false);
+  const days = hours.split(' | ');
+  const todayName = DAY_NAMES[new Date().getDay()];
+  const todayLine = days.find((d) => d.startsWith(todayName));
+  const todayHours = todayLine ? todayLine.replace(`${todayName}: `, '') : null;
+  const toggleExpanded = () => setExpanded((x) => !x);
 
   return (
     <div style={hoursWrapStyle}>
@@ -42,7 +50,25 @@ function HoursDisplay({ hours }: HoursDisplayProps) {
 }
 
 export function PlaceDrawer({ place, onClose, isEditMode, onEdit }: PlaceDrawerProps) {
-  const { accentColor, cat } = usePlaceDrawer(place, onClose);
+  // Close on Escape
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, [onClose]);
+
+  // Lock body scroll when open
+  useEffect(() => {
+    if (place) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => { document.body.style.overflow = ''; };
+  }, [place]);
+
+  const accentColor = place ? DAY_COLORS[(place.day - 1) % DAY_COLORS.length] : DAY_COLORS[0];
+  const cat = place?.category ? (CATEGORY_COLORS[place.category] ?? { bg: '#f8fafc', text: '#475569' }) : null;
 
   if (!place) return null;
 

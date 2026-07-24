@@ -4,24 +4,18 @@ import { rowToPlace } from '../../hooks/useTrip';
 import { searchPlaces, getPlaceDetail, type PlaceSearchResult } from '../../lib/placesApi';
 import type { Place } from '../../types';
 
-export function useAddPlaceModal(
-  tripId: string | null,
-  userId: string | null,
-  places: Place[],
-  onClose: () => void,
-  onAdded: (place: Place) => void,
-) {
+export interface NewPlaceDetails {
+  day: number;
+  longDescription: string;
+  appointments: Place['appointments'] | '';
+  notes: string[];
+}
+
+export const useAddPlaceModal = (tripId: string | null, userId: string | null) => {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<PlaceSearchResult[]>([]);
   const [selected, setSelected] = useState<PlaceSearchResult | null>(null);
-  const [day, setDay] = useState(1);
-  const [longDescription, setLongDescription] = useState('');
-  const [appointments, setAppointments] = useState<Place['appointments'] | ''>('');
-  const [notes, setNotes] = useState<string[]>([]);
-  const [newNote, setNewNote] = useState('');
   const [searching, setSearching] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const handleQueryChange = useCallback((val: string) => {
@@ -42,7 +36,7 @@ export function useAddPlaceModal(
     }, 350);
   }, []);
 
-  async function handleSelect(result: PlaceSearchResult) {
+  const handleSelect = async (result: PlaceSearchResult) => {
     setResults([]);
     setQuery(result.name);
     setSearching(true);
@@ -54,45 +48,22 @@ export function useAddPlaceModal(
     } finally {
       setSearching(false);
     }
-  }
+  };
 
-  function addNote() {
-    if (newNote.trim()) {
-      setNotes([...notes, newNote.trim()]);
-      setNewNote('');
-    }
-  }
-
-  function removeNote(index: number) {
-    setNotes(notes.filter((_, j) => j !== index));
-  }
-
-  function updateNote(index: number, val: string) {
-    setNotes(notes.map((n, j) => j === index ? val : n));
-  }
-
-  function handleNewNoteKeyDown(e: React.KeyboardEvent) {
-    if (e.key === 'Enter' && newNote.trim()) {
-      addNote();
-      e.preventDefault();
-    }
-  }
-
-  function nextOrderIndex(): number {
+  const addPlace = async (
+    selected: PlaceSearchResult,
+    places: Place[],
+    details: NewPlaceDetails,
+  ): Promise<Place | { error: string }> => {
+    const { day, longDescription, appointments, notes } = details;
     const dayPlaces = places.filter((p) => p.day === day);
-    return dayPlaces.length > 0 ? Math.max(...dayPlaces.map((p) => p.orderIndex)) + 1 : 0;
-  }
-
-  async function handleAdd() {
-    if (!selected) return;
-    setLoading(true);
-    setError('');
+    const nextOrderIndex = dayPlaces.length > 0 ? Math.max(...dayPlaces.map((p) => p.orderIndex)) + 1 : 0;
 
     if (!tripId || !userId) {
-      const place: Place = {
+      return {
         id: crypto.randomUUID(),
         tripId: tripId ?? '',
-        orderIndex: nextOrderIndex(),
+        orderIndex: nextOrderIndex,
         day,
         name: selected.name,
         address: selected.address,
@@ -109,10 +80,6 @@ export function useAddPlaceModal(
         appointments: appointments || undefined,
         notes: notes.length > 0 ? notes : undefined,
       };
-      onAdded(place);
-      onClose();
-      setLoading(false);
-      return;
     }
 
     const { data: last } = await supabase
@@ -150,23 +117,14 @@ export function useAddPlaceModal(
       notes: notes.length > 0 ? JSON.stringify(notes) : null,
     }).select('*').single();
 
-    if (insertErr || !newRow) {
-      setError('Failed to add place');
-    } else {
-      onAdded(rowToPlace(newRow as Record<string, unknown>));
-      onClose();
-    }
-    setLoading(false);
-  }
+    if (insertErr || !newRow) return { error: 'Failed to add place' };
+    return rowToPlace(newRow as Record<string, unknown>);
+  };
 
   return {
-    query, results, selected, day, setDay,
-    longDescription, setLongDescription,
-    appointments, setAppointments,
-    notes, newNote, setNewNote,
-    searching, loading, error,
+    query, results, selected,
+    searching,
     handleQueryChange, handleSelect,
-    addNote, removeNote, updateNote, handleNewNoteKeyDown,
-    handleAdd,
+    addPlace,
   };
-}
+};

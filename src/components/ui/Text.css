@@ -1,0 +1,52 @@
+.ui-text {
+  margin: 0;
+  font-family: var(--font-family-base);
+  color: var(--color-text);
+}
+
+/* ---- variant: size + default weight/line-height per role ---- */
+.ui-text[data-variant="title"] {
+  font-size: var(--font-size-2xl);
+  font-weight: var(--weight-extrabold);
+  line-height: var(--leading-snug);
+}
+.ui-text[data-variant="heading"] {
+  font-size: var(--font-size-lg);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-snug);
+}
+.ui-text[data-variant="subheading"] {
+  font-size: var(--font-size-md);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-snug);
+}
+.ui-text[data-variant="body"] {
+  font-size: var(--font-size-base);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-normal);
+}
+.ui-text[data-variant="caption"] {
+  font-size: var(--font-size-sm);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-normal);
+}
+.ui-text[data-variant="label"] {
+  font-size: var(--font-size-base);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-normal);
+  display: block;
+}
+
+/* ---- tone: overrides color, independent of variant ---- */
+.ui-text[data-tone="muted"] { color: var(--color-text-muted); }
+.ui-text[data-tone="subtle"] { color: var(--color-text-subtle); }
+.ui-text[data-tone="danger"] { color: var(--color-danger); }
+.ui-text[data-tone="success"] { color: var(--color-success); }
+.ui-text[data-tone="on-accent"] { color: var(--color-on-accent); }
+
+/* ---- weight override — takes precedence over variant default ---- */
+.ui-text[data-weight="regular"] { font-weight: var(--weight-regular); }
+.ui-text[data-weight="medium"] { font-weight: var(--weight-medium); }
+.ui-text[data-weight="semibold"] { font-weight: var(--weight-semibold); }
+.ui-text[data-weight="bold"] { font-weight: var(--weight-bold); }
+.ui-text[data-weight="extrabold"] { font-weight: var(--weight-extrabold); }

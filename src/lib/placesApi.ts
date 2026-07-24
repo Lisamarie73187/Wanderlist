@@ -47,16 +47,16 @@ const CATEGORY_MAP: Record<string, string> = {
   art_gallery: 'Attraction',
 };
 
-function mapCategory(primaryType?: string): string {
+const mapCategory = (primaryType?: string): string => {
   if (!primaryType) return 'Place';
   const lower = primaryType.toLowerCase().replace(/ /g, '_');
   for (const [key, val] of Object.entries(CATEGORY_MAP)) {
     if (lower.includes(key)) return val;
   }
   return 'Place';
-}
+};
 
-function mapPlace(p: Record<string, unknown>): PlaceSearchResult {
+const mapPlace = (p: Record<string, unknown>): PlaceSearchResult => {
   const photos = p.photos as Array<{ name: string }> | undefined;
   const photoName = photos?.[0]?.name;
   const photoUrl = photoName
@@ -86,7 +86,7 @@ function mapPlace(p: Record<string, unknown>): PlaceSearchResult {
     photoUrl,
     description: editorial?.text,
   };
-}
+};
 
 // Google Places photo resource names (photos/AaVGc3k…) expire, so we never
 // persist the resolved /media URL — it goes stale and 400s. Instead we keep the
@@ -94,7 +94,7 @@ function mapPlace(p: Record<string, unknown>): PlaceSearchResult {
 // result per place for the session so a trip's images resolve at most once.
 const photoUrlCache = new Map<string, string | null>();
 
-export async function resolvePhotoUrl(googlePlaceId: string): Promise<string | null> {
+export const resolvePhotoUrl = async (googlePlaceId: string): Promise<string | null> => {
   const cached = photoUrlCache.get(googlePlaceId);
   if (cached !== undefined) return cached;
 
@@ -125,9 +125,9 @@ export async function resolvePhotoUrl(googlePlaceId: string): Promise<string | n
     // Don't cache failures — a transient error shouldn't blank the image forever.
     return null;
   }
-}
+};
 
-export async function searchPlaces(query: string): Promise<PlaceSearchResult[]> {
+export const searchPlaces = async (query: string): Promise<PlaceSearchResult[]> => {
   const r = await fetch(`${BASE}/places:searchText`, {
     method: 'POST',
     headers: {
@@ -140,9 +140,9 @@ export async function searchPlaces(query: string): Promise<PlaceSearchResult[]> 
   if (!r.ok) throw new Error('Search failed');
   const data = await r.json();
   return ((data.places ?? []) as Record<string, unknown>[]).map(mapPlace);
-}
+};
 
-export async function getPlaceDetail(placeId: string): Promise<PlaceSearchResult> {
+export const getPlaceDetail = async (placeId: string): Promise<PlaceSearchResult> => {
   const r = await fetch(`${BASE}/places/${placeId}`, {
     headers: {
       'X-Goog-Api-Key': API_KEY,
@@ -152,4 +152,4 @@ export async function getPlaceDetail(placeId: string): Promise<PlaceSearchResult
   if (!r.ok) throw new Error('Detail fetch failed');
   const data = await r.json();
   return mapPlace(data);
-}
+};

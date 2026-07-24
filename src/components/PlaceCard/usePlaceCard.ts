@@ -12,7 +12,7 @@ interface UsePlaceCardProps {
   setRank: (placeId: string, rank: Rank | null) => void;
 }
 
-export function usePlaceCard({ place, getRank, setRank }: UsePlaceCardProps) {
+export const usePlaceCard = ({ place, getRank, setRank }: UsePlaceCardProps) => {
   const categoryColors = place.category
     ? (CATEGORY_COLORS[place.category] ?? { bg: '#f8fafc', text: '#475569' })
     : null;
@@ -28,4 +28,4 @@ export function usePlaceCard({ place, getRank, setRank }: UsePlaceCardProps) {
   }, [place.id, setRank]);
 
   return { categoryColors, starFull, starHalf, starEmpty, currentRank, handleRank };
-}
+};

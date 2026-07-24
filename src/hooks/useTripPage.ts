@@ -4,37 +4,22 @@ import { useTrip } from './useTrip';
 import { useAuth } from './useAuth';
 import { supabase } from '../lib/supabase';
 import { deleteTrip, renameTrip, setTripStartDate } from '../lib/tripMutations';
-import { parseTripDate } from '../lib/tripDates';
-import type { Place } from '../types';
+import type { Trip } from '../types';
 
 interface Member {
   user_id: string;
   email: string;
 }
 
-export function useTripPage() {
+export const useTripPage = () => {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
   const { user, loading: authLoading } = useAuth();
   const { trip, setTrip, places, setPlaces, loading, error } = useTrip(slug!);
 
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [drawerPlace, setDrawerPlace] = useState<Place | null>(null);
-  const [mobileView, setMobileView] = useState<'list' | 'map' | 'budget'>('list');
-  const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
-  const [showAddPlace, setShowAddPlace] = useState(false);
-  const [editPlace, setEditPlace] = useState<Place | null>(null);
-  const [showCollaborators, setShowCollaborators] = useState(false);
   const [isCollaborator, setIsCollaborator] = useState(false);
   const [collaboratorChecked, setCollaboratorChecked] = useState(false);
-  const [activeLeftPanel, setActiveLeftPanel] = useState<'list' | 'budget'>('list');
   const [members, setMembers] = useState<Member[]>([]);
-
-  useEffect(() => {
-    const handler = () => setIsMobile(window.innerWidth <= 768);
-    window.addEventListener('resize', handler);
-    return () => window.removeEventListener('resize', handler);
-  }, []);
 
   const isOwner = !!(user && trip && trip.userId === user.id);
 
@@ -88,107 +73,44 @@ export function useTripPage() {
   const maxDay = places.length > 0 ? Math.max(...places.map((p) => p.day)) : 3;
   const readyToShow = !authLoading && !loading && (isOwner || collaboratorChecked);
 
-  function handleSelectPlace(place: Place) {
-    setSelectedId(place.id === selectedId ? null : place.id);
-    setDrawerPlace(place);
-  }
+  const deletePlace = async (placeId: string) => {
+    setPlaces((prev) => prev.filter((p) => p.id !== placeId));
+    await supabase.from('places').delete().eq('id', placeId);
+  };
 
-  async function handleDelete(place: Place) {
-    if (!window.confirm(`Remove "${place.name}" from this itinerary?`)) return;
-    setPlaces((prev) => prev.filter((p) => p.id !== place.id));
-    await supabase.from('places').delete().eq('id', place.id);
-  }
+  const saveTripName = async (currentTrip: Trip, name: string): Promise<{ slug: string } | { error: string }> => {
+    const { slug: newSlug, error: renameErr } = await renameTrip(currentTrip.id, name);
+    if (renameErr || !newSlug) return { error: renameErr ?? 'Failed to rename trip' };
 
-  async function handleRenameTrip() {
-    if (!trip) return;
+    setTrip((prev) => (prev ? { ...prev, name, slug: newSlug } : prev));
+    return { slug: newSlug };
+  };
 
-    const name = window.prompt('Rename trip', trip.name);
-    if (name === null) return;
-
-    const trimmed = name.trim();
-    if (!trimmed || trimmed === trip.name) return;
-
-    const { slug: newSlug, error: renameErr } = await renameTrip(trip.id, trimmed);
-    if (renameErr || !newSlug) {
-      window.alert(renameErr ?? 'Failed to rename trip');
-      return;
-    }
-
-    setTrip((prev) => (prev ? { ...prev, name: trimmed, slug: newSlug } : prev));
-    navigate(`/trip/${newSlug}`, { replace: true });
-  }
-
-  async function handleSetStartDate() {
-    if (!trip) return;
-
-    const entered = window.prompt(
-      'Trip start date (YYYY-MM-DD). Day 1 falls on this date. Leave blank to remove dates.',
-      trip.startDate ?? '',
-    );
-    if (entered === null) return;
-
-    const trimmed = entered.trim();
-
-    if (trimmed && !parseTripDate(trimmed)) {
-      window.alert('Please enter a valid date as YYYY-MM-DD, e.g. 2026-08-15');
-      return;
-    }
-
-    const nextDate = trimmed || null;
-    const saveErr = await setTripStartDate(trip.id, nextDate);
-    if (saveErr) {
-      window.alert(saveErr);
-      return;
-    }
+  const saveStartDate = async (tripId: string, nextDate: string | null): Promise<{ error: string } | null> => {
+    const saveErr = await setTripStartDate(tripId, nextDate);
+    if (saveErr) return { error: saveErr };
 
     setTrip((prev) => (prev ? { ...prev, startDate: nextDate ?? undefined } : prev));
-  }
+    return null;
+  };
 
-  async function handleDeleteTrip() {
-    if (!trip) return;
+  const removeTrip = async (tripId: string): Promise<{ error: string } | null> => {
+    const deleteErr = await deleteTrip(tripId);
+    if (deleteErr) return { error: deleteErr };
+    return null;
+  };
 
-    const confirmed = window.confirm(
-      `Delete "${trip.name}"? This permanently removes the trip and all of its places.`
-    );
-    if (!confirmed) return;
-
-    const deleteErr = await deleteTrip(trip.id);
-    if (deleteErr) {
-      window.alert(deleteErr);
-      return;
-    }
-
-    navigate('/dashboard');
-  }
-
-  async function handleLogout() {
+  const logout = async () => {
     await supabase.auth.signOut();
     navigate('/dashboard');
-  }
-
-  function handlePlaceAdded(place: Place) {
-    setPlaces((prev) => [...prev, place]);
-  }
-
-  function handlePlaceSaved(updated: Place) {
-    setPlaces((prev) => prev.map((p) => p.id === updated.id ? updated : p));
-  }
+  };
 
   return {
     user, trip, places, setPlaces,
     loading, error, authLoading,
-    selectedId, drawerPlace, setDrawerPlace,
-    mobileView, setMobileView,
-    isMobile,
-    showAddPlace, setShowAddPlace,
-    editPlace, setEditPlace,
-    showCollaborators, setShowCollaborators,
     isOwner, canEdit, maxDay, readyToShow,
-    activeLeftPanel, setActiveLeftPanel,
     members,
-    handleSelectPlace, handleDelete, handleLogout,
-    handleRenameTrip, handleDeleteTrip, handleSetStartDate,
-    handlePlaceAdded, handlePlaceSaved,
+    deletePlace, saveTripName, saveStartDate, removeTrip, logout,
     navigate,
   };
-}
+};

@@ -6,7 +6,7 @@ import { generateSlug } from './slug';
  * ON DELETE CASCADE on their trip_id FKs; places has no such constraint, so it
  * is cleared explicitly first to avoid orphaned rows.
  */
-export async function deleteTrip(tripId: string): Promise<string | null> {
+export const deleteTrip = async (tripId: string): Promise<string | null> => {
   const { error: placesErr } = await supabase.from('places').delete().eq('trip_id', tripId);
   if (placesErr) return 'Failed to delete trip places';
 
@@ -14,26 +14,26 @@ export async function deleteTrip(tripId: string): Promise<string | null> {
   if (tripErr) return 'Failed to delete trip';
 
   return null;
-}
+};
 
 /** Sets (or clears, with null) the trip start date. Returns an error message or null. */
-export async function setTripStartDate(
+export const setTripStartDate = async (
   tripId: string,
   startDate: string | null,
-): Promise<string | null> {
+): Promise<string | null> => {
   const { error } = await supabase
     .from('trips')
     .update({ start_date: startDate })
     .eq('id', tripId);
 
   return error ? 'Failed to save start date' : null;
-}
+};
 
 /** Renames a trip, regenerating its slug. Returns the new slug, or an error. */
-export async function renameTrip(
+export const renameTrip = async (
   tripId: string,
   name: string,
-): Promise<{ slug: string; error: null } | { slug: null; error: string }> {
+): Promise<{ slug: string; error: null } | { slug: null; error: string }> => {
   const trimmed = name.trim();
   if (!trimmed) return { slug: null, error: 'Trip name cannot be empty' };
 
@@ -47,4 +47,4 @@ export async function renameTrip(
   if (error) return { slug: null, error: 'Failed to rename trip' };
 
   return { slug, error: null };
-}
+};

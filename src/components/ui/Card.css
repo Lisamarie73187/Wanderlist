@@ -1,0 +1,25 @@
+.ui-card {
+  box-sizing: border-box;
+}
+
+.ui-card[data-tone="surface"] { background: var(--color-surface); }
+.ui-card[data-tone="sunken"] { background: var(--color-surface-sunken); }
+.ui-card[data-tone="accent-wash"] { background: var(--color-accent-wash); }
+.ui-card[data-tone="success-wash"] { background: var(--color-success-wash); }
+
+.ui-card[data-radius="none"] { border-radius: 0; }
+.ui-card[data-radius="sm"] { border-radius: var(--radius-md); }
+.ui-card[data-radius="md"] { border-radius: var(--radius-lg); }
+.ui-card[data-radius="lg"] { border-radius: var(--radius-xl); }
+
+.ui-card[data-padding="none"] { padding: 0; }
+.ui-card[data-padding="sm"] { padding: var(--space-3); }
+.ui-card[data-padding="md"] { padding: var(--space-5); }
+.ui-card[data-padding="lg"] { padding: var(--space-6) var(--space-5); }
+.ui-card[data-padding="xl"] { padding: var(--space-10) var(--space-8); }
+
+.ui-card[data-elevation="none"] { box-shadow: none; }
+.ui-card[data-elevation="sm"] { box-shadow: var(--shadow-sm); }
+.ui-card[data-elevation="md"] { box-shadow: var(--shadow-md); }
+.ui-card[data-elevation="lg"] { box-shadow: var(--shadow-lg); }
+.ui-card[data-elevation="xl"] { box-shadow: var(--shadow-xl); }

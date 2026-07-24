@@ -11,20 +11,20 @@ export type LegMap = Record<string, Leg>;
 
 const TOKEN = import.meta.env.VITE_MAPBOX_TOKEN;
 
-function formatDistance(meters: number): string {
+const formatDistance = (meters: number): string => {
   const miles = meters / 1609.34;
   return miles < 0.1 ? `${Math.round(meters)} m` : `${miles.toFixed(1)} mi`;
-}
+};
 
-function formatDuration(seconds: number): string {
+const formatDuration = (seconds: number): string => {
   const mins = Math.round(seconds / 60);
   if (mins < 60) return `${mins} min`;
   const h = Math.floor(mins / 60);
   const m = mins % 60;
   return m === 0 ? `${h} hr` : `${h} hr ${m} min`;
-}
+};
 
-export function useDistances(places: Place[]): LegMap {
+export const useDistances = (places: Place[]): LegMap => {
   const [legs, setLegs] = useState<LegMap>({});
 
   useEffect(() => {
@@ -32,7 +32,7 @@ export function useDistances(places: Place[]): LegMap {
 
     const days = Array.from(new Set(places.map((p) => p.day))).sort((a, b) => a - b);
 
-    async function fetchLegs(seq: Place[]) {
+    const fetchLegs = async (seq: Place[]) => {
       if (seq.length < 2) return;
 
       const coords = seq.map((p) => p.coordinates.join(',')).join(';');
@@ -57,7 +57,7 @@ export function useDistances(places: Place[]): LegMap {
       } catch {
         // silently ignore — distances are best-effort
       }
-    }
+    };
 
     const byDay = days.map((day) =>
       places.filter((p) => p.day === day).sort((a, b) => a.orderIndex - b.orderIndex),
@@ -80,4 +80,4 @@ export function useDistances(places: Place[]): LegMap {
   }, [places]);
 
   return legs;
-}
+};

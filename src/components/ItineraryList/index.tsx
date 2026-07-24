@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
 import { PlaceCard } from '../PlaceCard';
 import type { ItineraryListProps } from './types';
@@ -23,9 +24,23 @@ export function ItineraryList({
   onLogout, onDashboard, onManageCollaborators, onRenameTrip, onSetStartDate, onDeleteTrip, shareButton, onReorder,
   onOpenBudget, onSaveTrip, onLogIn, isGuest = false,
 }: ItineraryListProps) {
-  const { days, byDay, dayLabel, legs, overnightLeg, handleDragEnd, menuOpen, setMenuOpen, menuRef } = useItineraryList(places, onReorder, isGuest, trip.startDate);
+  const { days, byDay, dayLabel, legs, overnightLeg, handleDragEnd } = useItineraryList(places, onReorder, isGuest, trip.startDate);
   const placeIds = places.map((p) => p.id);
   const { getRank, setRank, isLoggedIn } = useRankings(placeIds);
+
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const handleClickOutside = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [menuOpen]);
 
   return (
     <div style={containerStyle}>

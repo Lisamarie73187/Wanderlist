@@ -1,21 +1,66 @@
-import type { BudgetPanelProps } from './types';
+import { useState } from 'react';
+import { Text, Row, Stack, Card, Field, Input, Select, Button } from '../ui';
+import type { Expense } from '../../types';
+import type { BudgetPanelProps, ExpenseFormState } from './types';
 import { useBudgetPanel } from './useBudgetPanel';
-import {
-  containerStyle, headerStyle, headerTopRowStyle, backButtonStyle, headerTitleStyle,
-  addButtonStyle, bodyStyle, sectionHeaderStyle,
-  expenseRowStyle, expenseInfoStyle, expenseDescStyle, expenseMetaStyle,
-  expenseAmountStyle, iconButtonStyle, emptyStyle,
-  settlementsSectionStyle, settlementsTitleStyle, settlementRowStyle, noSettlementsStyle,
-  formStyle, formTitleStyle, fieldStyle, labelStyle, inputStyle,
-  checkboxRowStyle, formActionsStyle, submitButtonStyle, cancelButtonStyle,
-} from './styles';
+import * as styles from './styles';
+
+const EMPTY_FORM: ExpenseFormState = {
+  description: '',
+  amount: '',
+  placeId: '',
+  splitWith: [],
+};
 
 export function BudgetPanel({ tripId, places, members, currentUserId, onBack }: BudgetPanelProps) {
-  const {
-    expenses, settlements, showForm, editingExpense,
-    form, setForm, handleOpenAdd, handleOpenEdit, handleCloseForm,
-    handleSubmit, handleDelete, toggleSplitMember,
-  } = useBudgetPanel({ tripId, members, currentUserId });
+  const { expenses, settlements, saveExpense, deleteExpense } = useBudgetPanel({ tripId, members });
+
+  const [showForm, setShowForm] = useState(false);
+  const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
+  const [form, setForm] = useState<ExpenseFormState>(EMPTY_FORM);
+
+  const handleOpenAdd = () => {
+    setEditingExpense(null);
+    setForm({ ...EMPTY_FORM, splitWith: members.map((m) => m.user_id) });
+    setShowForm(true);
+  };
+
+  const handleOpenEdit = (expense: Expense) => {
+    setEditingExpense(expense);
+    setForm({
+      description: expense.description,
+      amount: String(expense.amount),
+      placeId: expense.placeId ?? '',
+      splitWith: expense.splitWith,
+    });
+    setShowForm(true);
+  };
+
+  const handleCloseForm = () => {
+    setShowForm(false);
+    setEditingExpense(null);
+    setForm(EMPTY_FORM);
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (saveExpense(form, currentUserId, editingExpense)) {
+      handleCloseForm();
+    }
+  };
+
+  const handleDelete = (id: string) => {
+    deleteExpense(id);
+  };
+
+  const toggleSplitMember = (userId: string) => {
+    setForm((prev) => ({
+      ...prev,
+      splitWith: prev.splitWith.includes(userId)
+        ? prev.splitWith.filter((id) => id !== userId)
+        : [...prev.splitWith, userId],
+    }));
+  };
 
   const placeMap = new Map(places.map((p) => [p.id, p.name]));
 
@@ -37,35 +82,33 @@ export function BudgetPanel({ tripId, places, members, currentUserId, onBack }: 
   sections.sort((a, b) => a.label === 'Other' ? 1 : b.label === 'Other' ? -1 : a.label.localeCompare(b.label));
 
   return (
-    <div style={containerStyle}>
-      <div style={headerStyle}>
-        <div style={headerTopRowStyle}>
-          <button onClick={onBack} style={backButtonStyle}>← Back</button>
-          <h1 style={headerTitleStyle}>💰 Budget</h1>
-        </div>
-        <button onClick={handleOpenAdd} style={addButtonStyle}>+ Add Expense</button>
+    <div style={styles.containerStyle}>
+      <div style={styles.headerStyle}>
+        <Row align="center" gap={3}>
+          <button onClick={onBack} style={styles.backButtonStyle}>← Back</button>
+          <Text variant="heading" tone="on-accent">💰 Budget</Text>
+        </Row>
+        <button onClick={handleOpenAdd} style={styles.addButtonStyle}>+ Add Expense</button>
       </div>
 
-      <div style={bodyStyle}>
+      <div style={styles.bodyStyle}>
         {showForm && (
-          <div style={formStyle}>
-            <div style={formTitleStyle}>{editingExpense ? 'Edit Expense' : 'New Expense'}</div>
+          <Card tone="surface" radius="md" padding="none" elevation="none" style={{ border: '1px solid #e9d5ff', padding: '16px', marginBottom: '16px' }}>
+            <Text variant="body" weight="bold" style={{ marginBottom: '12px' }}>
+              {editingExpense ? 'Edit Expense' : 'New Expense'}
+            </Text>
             <form onSubmit={handleSubmit}>
-              <div style={fieldStyle}>
-                <label style={labelStyle}>Description</label>
-                <input
-                  style={inputStyle}
+              <Field label="Description" style={{ marginBottom: '10px' }}>
+                <Input
                   type="text"
                   placeholder="e.g. Dinner at Nobu"
                   value={form.description}
                   onChange={(e) => setForm((prev) => ({ ...prev, description: e.target.value }))}
                   required
                 />
-              </div>
-              <div style={fieldStyle}>
-                <label style={labelStyle}>Amount (USD)</label>
-                <input
-                  style={inputStyle}
+              </Field>
+              <Field label="Amount (USD)" style={{ marginBottom: '10px' }}>
+                <Input
                   type="number"
                   placeholder="0.00"
                   min="0.01"
@@ -74,11 +117,9 @@ export function BudgetPanel({ tripId, places, members, currentUserId, onBack }: 
                   onChange={(e) => setForm((prev) => ({ ...prev, amount: e.target.value }))}
                   required
                 />
-              </div>
-              <div style={fieldStyle}>
-                <label style={labelStyle}>Place (optional)</label>
-                <select
-                  style={inputStyle}
+              </Field>
+              <Field label="Place (optional)" style={{ marginBottom: '10px' }}>
+                <Select
                   value={form.placeId}
                   onChange={(e) => setForm((prev) => ({ ...prev, placeId: e.target.value }))}
                 >
@@ -86,12 +127,12 @@ export function BudgetPanel({ tripId, places, members, currentUserId, onBack }: 
                   {places.map((p) => (
                     <option key={p.id} value={p.id}>{p.name}</option>
                   ))}
-                </select>
-              </div>
-              <div style={fieldStyle}>
-                <label style={labelStyle}>Split with</label>
+                </Select>
+              </Field>
+              <div style={{ marginBottom: '10px' }}>
+                <Text as="span" variant="label" tone="muted">Split with</Text>
                 {members.map((m) => (
-                  <label key={m.user_id} style={checkboxRowStyle}>
+                  <label key={m.user_id} style={styles.checkboxRowStyle}>
                     <input
                       type="checkbox"
                       checked={form.splitWith.includes(m.user_id)}
@@ -101,57 +142,76 @@ export function BudgetPanel({ tripId, places, members, currentUserId, onBack }: 
                   </label>
                 ))}
               </div>
-              <div style={formActionsStyle}>
-                <button type="submit" style={submitButtonStyle}>
+              <Row gap={2} style={{ marginTop: '14px' }}>
+                <Button type="submit" style={{ flex: 1, padding: '9px', borderRadius: '8px', fontSize: '14px' }}>
                   {editingExpense ? 'Save' : 'Add'}
-                </button>
-                <button type="button" onClick={handleCloseForm} style={cancelButtonStyle}>
+                </Button>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={handleCloseForm}
+                  style={{ padding: '9px 16px', borderRadius: '8px', fontSize: '14px', border: '1px solid #d1d5db' }}
+                >
                   Cancel
-                </button>
-              </div>
+                </Button>
+              </Row>
             </form>
-          </div>
+          </Card>
         )}
 
         {expenses.length === 0 && !showForm && (
-          <div style={emptyStyle}>No expenses yet. Tap "+ Add Expense" to get started.</div>
+          <Text variant="body" tone="subtle" style={{ textAlign: 'center', padding: '24px 0' }}>
+            No expenses yet. Tap "+ Add Expense" to get started.
+          </Text>
         )}
 
         {sections.map(({ key, label, items }) => (
           <div key={key}>
-            <div style={sectionHeaderStyle}>{label}</div>
+            <Text
+              variant="body"
+              weight="bold"
+              style={{ color: 'var(--color-accent)', textTransform: 'uppercase', letterSpacing: '0.5px', margin: '20px 0 8px' }}
+            >
+              {label}
+            </Text>
             {items.map((exp) => {
               const isOwner = exp.paidBy === currentUserId;
               return (
-                <div key={exp.id} style={expenseRowStyle}>
-                  <div style={expenseInfoStyle}>
-                    <div style={expenseDescStyle}>{exp.description}</div>
-                    <div style={expenseMetaStyle}>
-                      Paid by {exp.paidByEmail} · split {exp.splitWith.length} ways
-                    </div>
-                  </div>
-                  <div style={expenseAmountStyle}>${exp.amount.toFixed(2)}</div>
-                  {isOwner && (
-                    <>
-                      <button onClick={() => handleOpenEdit(exp)} style={iconButtonStyle} title="Edit">✏️</button>
-                      <button onClick={() => handleDelete(exp.id)} style={iconButtonStyle} title="Delete">🗑️</button>
-                    </>
-                  )}
-                </div>
+                <Card key={exp.id} tone="surface" radius="lg" padding="sm" elevation="none" style={{ border: '1px solid #e9d5ff', marginBottom: '6px' }}>
+                  <Row align="start" gap={2}>
+                    <Stack gap={0} style={{ flex: 1, minWidth: 0 }}>
+                      <Text variant="body" weight="semibold" style={{ marginBottom: '2px' }}>{exp.description}</Text>
+                      <Text variant="caption" tone="muted">
+                        Paid by {exp.paidByEmail} · split {exp.splitWith.length} ways
+                      </Text>
+                    </Stack>
+                    <Text variant="body" weight="bold" style={{ color: 'var(--color-accent)', flexShrink: 0 }}>
+                      ${exp.amount.toFixed(2)}
+                    </Text>
+                    {isOwner && (
+                      <>
+                        <button onClick={() => handleOpenEdit(exp)} style={styles.iconButtonStyle} title="Edit">✏️</button>
+                        <button onClick={() => handleDelete(exp.id)} style={styles.iconButtonStyle} title="Delete">🗑️</button>
+                      </>
+                    )}
+                  </Row>
+                </Card>
               );
             })}
           </div>
         ))}
 
-        <div style={settlementsSectionStyle}>
-          <div style={settlementsTitleStyle}>Settlements</div>
+        <div style={{ marginTop: '28px', paddingTop: '20px', borderTop: '1px solid #e9d5ff' }}>
+          <Text variant="body" weight="bold" style={{ marginBottom: '10px' }}>Settlements</Text>
           {settlements.length === 0 ? (
-            <div style={noSettlementsStyle}>Everyone is even.</div>
+            <Text variant="body" tone="subtle" style={{ fontStyle: 'italic' }}>Everyone is even.</Text>
           ) : (
             settlements.map((s, i) => (
-              <div key={i} style={settlementRowStyle}>
-                {s.fromEmail} owes {s.toEmail} <strong>${s.amount.toFixed(2)}</strong>
-              </div>
+              <Card key={i} tone="success-wash" radius="md" padding="sm" elevation="none" style={{ border: '1px solid #bbf7d0', marginBottom: '6px' }}>
+                <Text as="span" variant="body" tone="muted">
+                  {s.fromEmail} owes {s.toEmail} <strong>${s.amount.toFixed(2)}</strong>
+                </Text>
+              </Card>
             ))
           )}
         </div>

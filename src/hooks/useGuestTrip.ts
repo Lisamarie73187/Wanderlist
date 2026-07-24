@@ -8,7 +8,7 @@ interface UseGuestTripResult {
   setTripName: (name: string) => void;
 }
 
-export function useGuestTrip(): UseGuestTripResult {
+export const useGuestTrip = (): UseGuestTripResult => {
   const [tripId] = useState(() => crypto.randomUUID());
   const [tripName, setTripName] = useState('My Trip');
   const [places, setPlaces] = useState<Place[]>([]);
@@ -22,4 +22,4 @@ export function useGuestTrip(): UseGuestTripResult {
   };
 
   return { trip, places, setPlaces, setTripName };
-}
+};

@@ -20,7 +20,7 @@ vi.mock('../lib/supabase', () => ({
 }));
 
 // Helper: build a fluent Supabase chain that resolves immediately with given data/error
-function makeChain(data: unknown[], error: unknown = null) {
+const makeChain = (data: unknown[], error: unknown = null) => {
   const then = vi.fn((cb: (r: { data: unknown; error: unknown }) => void) => {
     cb({ data, error });
     return chain;
@@ -34,7 +34,7 @@ function makeChain(data: unknown[], error: unknown = null) {
     then,
   };
   return chain;
-}
+};
 
 // We test the hook's state logic by calling it through renderHook from React Testing Library.
 // Since DOM is unavailable (node env), we use a lightweight alternative: call the hook
@@ -79,13 +79,13 @@ describe('useRankings — optimistic state machine', () => {
     // Simulate state transitions directly (mirrors the setRankings logic)
     let rankings: Record<string, number> = {};
 
-    function setRank(placeId: string, rank: number | null) {
+    const setRank = (placeId: string, rank: number | null) => {
       // optimistic update
       const next = { ...rankings };
       if (rank === null) { delete next[placeId]; } else { next[placeId] = rank; }
       rankings = next;
       // fire-and-check DB (deferred — not resolved yet)
-    }
+    };
 
     setRank('place-1', 1);
     expect(rankings['place-1']).toBe(1);
@@ -98,7 +98,7 @@ describe('useRankings — optimistic state machine', () => {
     let rankings: Record<string, number> = { 'place-1': 2 };
     const snapshots: Record<string, number>[] = [];
 
-    function setRank(placeId: string, rank: number | null, failDb = false) {
+    const setRank = (placeId: string, rank: number | null, failDb = false) => {
       const prev = { ...rankings };
       const next = { ...rankings };
       if (rank === null) { delete next[placeId]; } else { next[placeId] = rank; }
@@ -110,7 +110,7 @@ describe('useRankings — optimistic state machine', () => {
         rankings = prev; // rollback
         snapshots.push({ ...rankings });
       }
-    }
+    };
 
     setRank('place-1', 3);
     expect(rankings['place-1']).toBe(3);
@@ -127,13 +127,13 @@ describe('useRankings — optimistic state machine', () => {
   it('rolls back optimistic delete when delete fails', () => {
     let rankings: Record<string, number> = { 'place-1': 1 };
 
-    function setRank(placeId: string, rank: number | null, failDb = false) {
+    const setRank = (placeId: string, rank: number | null, failDb = false) => {
       const prev = { ...rankings };
       const next = { ...rankings };
       if (rank === null) { delete next[placeId]; } else { next[placeId] = rank; }
       rankings = next;
       if (failDb) { rankings = prev; }
-    }
+    };
 
     setRank('place-1', null);
     expect(rankings['place-1']).toBeUndefined();
@@ -162,14 +162,14 @@ describe('useRankings — stale fetch cancellation', () => {
     expect(state.rankings['place-2']).toBe(2);
 
     // Re-simulate with proper closure to verify the cancelled flag is captured correctly
-    function simulateFetchWithClosure() {
+    const simulateFetchWithClosure = () => {
       let localCancelled = false;
       const cleanup = () => { localCancelled = true; };
       const resolve = () => {
         if (!localCancelled) { state.rankings = { 'place-1': 1 }; }
       };
       return { cleanup, resolve };
-    }
+    };
 
     const tripA = simulateFetchWithClosure();
     state.rankings = { 'place-2': 2 }; // trip B loaded
@@ -193,12 +193,12 @@ describe('useRankings — auth gating', () => {
     const user = null;
     let rankings: Record<string, number> = {};
 
-    function setRank(placeId: string, rank: number | null) {
+    const setRank = (placeId: string, rank: number | null) => {
       if (!user) return; // guard matches hook
       const next = { ...rankings };
       if (rank === null) { delete next[placeId]; } else { next[placeId] = rank; }
       rankings = next;
-    }
+    };
 
     setRank('place-1', 1);
     expect(rankings['place-1']).toBeUndefined();

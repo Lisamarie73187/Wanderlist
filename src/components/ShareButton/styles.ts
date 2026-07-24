@@ -2,13 +2,13 @@ import type React from 'react';
 
 export function getButtonStyle(copied: boolean): React.CSSProperties {
   return {
-    padding: '8px 16px',
-    borderRadius: '8px',
-    border: '1px solid #e9d5ff',
-    background: copied ? '#f0fdf4' : '#fdf4ff',
-    color: copied ? '#166534' : '#7c3aed',
-    fontSize: '13px',
-    fontWeight: '600',
+    padding: 'var(--space-2) var(--space-4)',
+    borderRadius: 'var(--radius-md)',
+    border: '1px solid var(--color-border-accent)',
+    background: copied ? 'var(--color-success-wash)' : 'var(--color-accent-wash)',
+    color: copied ? 'var(--color-success)' : 'var(--color-accent)',
+    fontSize: 'var(--font-size-base)',
+    fontWeight: 'var(--weight-semibold)',
     cursor: 'pointer',
     transition: 'all 0.15s',
   };

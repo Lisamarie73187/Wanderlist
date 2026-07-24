@@ -1,73 +1,94 @@
+import { useState } from 'react';
+import { Modal, Text, Field, Input, Button } from '../ui';
 import type { SaveTripModalProps } from './types';
 import { useSaveTripModal } from './useSaveTripModal';
-import {
-  backdropStyle, panelStyle, headerStyle, headingStyle, subheadingStyle, closeButtonStyle,
-  labelStyle, inputStyle, fieldWrapStyle, errorStyle, getSubmitButtonStyle,
-  toggleRowStyle, toggleButtonStyle,
-} from './styles';
+import * as styles from './styles';
 
 export function SaveTripModal({ trip, places, onClose }: SaveTripModalProps) {
   const {
     mode, email, setEmail, password, setPassword,
-    error, loading, handleSubmit, toggleMode,
-  } = useSaveTripModal(trip, places, onClose);
+    error, setError, loading, submit, toggleMode,
+    navigate, saveTrip,
+  } = useSaveTripModal(trip, places);
+
+  const [saving, setSaving] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const user = await submit();
+    if (!user) return;
+
+    setSaving(true);
+    setError('');
+
+    const result = await saveTrip(user);
+    if ('error' in result) {
+      setError(result.error);
+      setSaving(false);
+      return;
+    }
+
+    onClose();
+    navigate(`/trip/${result.slug}`);
+  };
 
   return (
-    <div onClick={onClose} style={backdropStyle}>
-      <div onClick={(e) => e.stopPropagation()} style={panelStyle}>
-        <div style={headerStyle}>
-          <h2 style={headingStyle}>{mode === 'login' ? 'Sign In to Save' : 'Create an Account'}</h2>
-          <button onClick={onClose} style={closeButtonStyle}>×</button>
-        </div>
-        <p style={subheadingStyle}>
-          {mode === 'login'
-            ? 'Sign in to save this itinerary to your account.'
-            : `Create an account to save "${trip.name}" and access it anytime.`}
-        </p>
+    <Modal
+      onClose={onClose}
+      anchor="center"
+      maxWidth={440}
+      style={{ padding: '32px 28px' }}
+      title={
+        <Text variant="heading" style={{ fontSize: 'var(--font-size-xl)', fontWeight: 'var(--weight-extrabold)' }}>
+          {mode === 'login' ? 'Sign In to Save' : 'Create an Account'}
+        </Text>
+      }
+    >
+      <Text variant="body" tone="muted" style={{ marginTop: '4px', marginBottom: '24px' }}>
+        {mode === 'login'
+          ? 'Sign in to save this itinerary to your account.'
+          : `Create an account to save "${trip.name}" and access it anytime.`}
+      </Text>
 
-        <form onSubmit={handleSubmit}>
-          <label style={fieldWrapStyle}>
-            <span style={labelStyle}>Email</span>
-            <input
-              type="email"
-              placeholder="you@example.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              style={inputStyle}
-            />
-          </label>
+      <form onSubmit={handleSubmit}>
+        <Field label="Email" style={{ marginBottom: '16px' }}>
+          <Input
+            type="email"
+            placeholder="you@example.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+        </Field>
 
-          <label style={fieldWrapStyle}>
-            <span style={labelStyle}>Password</span>
-            <input
-              type="password"
-              placeholder="••••••••"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              style={inputStyle}
-            />
-          </label>
+        <Field label="Password" style={{ marginBottom: '16px' }}>
+          <Input
+            type="password"
+            placeholder="••••••••"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
+        </Field>
 
-          {error && <p style={errorStyle}>{error}</p>}
+        {error && <Text variant="body" tone="danger" style={{ marginBottom: '16px' }}>{error}</Text>}
 
-          <button
-            type="submit"
-            disabled={loading || !email || !password}
-            style={getSubmitButtonStyle(loading)}
-          >
-            {loading ? '…' : mode === 'login' ? 'Sign In & Save →' : 'Create Account & Save →'}
-          </button>
-        </form>
+        <Button
+          type="submit"
+          disabled={!email || !password}
+          loading={loading || saving}
+          style={{ width: '100%', padding: '14px', fontSize: '16px', borderRadius: '12px' }}
+        >
+          {loading || saving ? '…' : mode === 'login' ? 'Sign In & Save →' : 'Create Account & Save →'}
+        </Button>
+      </form>
 
-        <p style={toggleRowStyle}>
-          {mode === 'login' ? "Don't have an account? " : 'Already have an account? '}
-          <button onClick={toggleMode} style={toggleButtonStyle}>
-            {mode === 'login' ? 'Sign up' : 'Sign in'}
-          </button>
-        </p>
-      </div>
-    </div>
+      <Text variant="body" tone="muted" style={styles.toggleRowStyle}>
+        {mode === 'login' ? "Don't have an account? " : 'Already have an account? '}
+        <button onClick={toggleMode} style={styles.toggleButtonStyle}>
+          {mode === 'login' ? 'Sign up' : 'Sign in'}
+        </button>
+      </Text>
+    </Modal>
   );
 }

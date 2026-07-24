@@ -5,7 +5,7 @@ import { DAY_COLORS } from './styles';
 
 mapboxgl.accessToken = import.meta.env.VITE_MAPBOX_TOKEN;
 
-export function useMapView(places: Place[], selectedId: string | null, onSelect: (place: Place) => void, visible: boolean) {
+export const useMapView = (places: Place[], selectedId: string | null, onSelect: (place: Place) => void, visible: boolean) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);
   const markersRef = useRef<Map<string, mapboxgl.Marker>>(new Map());
@@ -140,4 +140,4 @@ export function useMapView(places: Place[], selectedId: string | null, onSelect:
   }, [selectedId, places]);
 
   return { containerRef };
-}
+};

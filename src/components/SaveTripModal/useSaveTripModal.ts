@@ -1,27 +1,16 @@
-import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 import { placeToRow } from '../../hooks/useTrip';
 import { useAuthForm } from '../../hooks/useAuthForm';
 import { generateSlug } from '../../lib/slug';
 import type { Trip, Place } from '../../types';
+import type { User } from '@supabase/supabase-js';
 
-export function useSaveTripModal(trip: Trip, places: Place[], onClose: () => void) {
+export const useSaveTripModal = (trip: Trip, places: Place[]) => {
   const navigate = useNavigate();
-  const {
-    mode, email, setEmail, password, setPassword,
-    error, setError, loading, submit, toggleMode,
-  } = useAuthForm();
-  const [saving, setSaving] = useState(false);
+  const authForm = useAuthForm();
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    const user = await submit();
-    if (!user) return;
-
-    setSaving(true);
-    setError('');
-
+  const saveTrip = async (user: User): Promise<{ slug: string } | { error: string }> => {
     const slug = generateSlug(trip.name);
 
     const { data: tripRow, error: tripErr } = await supabase
@@ -30,28 +19,16 @@ export function useSaveTripModal(trip: Trip, places: Place[], onClose: () => voi
       .select('id, slug')
       .single();
 
-    if (tripErr || !tripRow) {
-      setError('Failed to save trip');
-      setSaving(false);
-      return;
-    }
+    if (tripErr || !tripRow) return { error: 'Failed to save trip' };
 
     if (places.length > 0) {
       const rows = places.map((p) => placeToRow(p, tripRow.id, user.id));
       const { error: placesErr } = await supabase.from('places').insert(rows);
-      if (placesErr) {
-        setError('Trip saved, but places failed to save');
-        setSaving(false);
-        return;
-      }
+      if (placesErr) return { error: 'Trip saved, but places failed to save' };
     }
 
-    onClose();
-    navigate(`/trip/${tripRow.slug}`);
-  }
-
-  return {
-    mode, email, setEmail, password, setPassword,
-    error, loading: loading || saving, handleSubmit, toggleMode,
+    return { slug: tripRow.slug };
   };
-}
+
+  return { ...authForm, navigate, saveTrip };
+};

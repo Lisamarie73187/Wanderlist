@@ -1,10 +1,7 @@
+import { Modal, Text, Field, Input, Button } from '../ui';
 import type { LogInModalProps } from './types';
 import { useLogInModal } from './useLogInModal';
-import {
-  backdropStyle, panelStyle, headerStyle, headingStyle, subheadingStyle, closeButtonStyle,
-  labelStyle, inputStyle, fieldWrapStyle, errorStyle, getSubmitButtonStyle,
-  toggleRowStyle, toggleButtonStyle,
-} from './styles';
+import * as styles from './styles';
 
 export function LogInModal({ onClose }: LogInModalProps) {
   const {
@@ -13,61 +10,62 @@ export function LogInModal({ onClose }: LogInModalProps) {
   } = useLogInModal(onClose);
 
   return (
-    <div onClick={onClose} style={backdropStyle}>
-      <div onClick={(e) => e.stopPropagation()} style={panelStyle}>
-        <div style={headerStyle}>
-          <h2 style={headingStyle}>{mode === 'login' ? 'Welcome Back' : 'Create an Account'}</h2>
-          <button onClick={onClose} style={closeButtonStyle}>×</button>
-        </div>
-        <p style={subheadingStyle}>
-          {mode === 'login'
-            ? 'Sign in to get to your saved trips.'
-            : 'Create an account to start saving trips.'}
-        </p>
+    <Modal
+      onClose={onClose}
+      anchor="center"
+      maxWidth={440}
+      style={{ padding: '32px 28px' }}
+      title={
+        <Text variant="heading" style={{ fontSize: 'var(--font-size-xl)', fontWeight: 'var(--weight-extrabold)' }}>
+          {mode === 'login' ? 'Welcome Back' : 'Create an Account'}
+        </Text>
+      }
+    >
+      <Text variant="body" tone="muted" style={{ marginTop: '4px', marginBottom: '24px' }}>
+        {mode === 'login'
+          ? 'Sign in to get to your saved trips.'
+          : 'Create an account to start saving trips.'}
+      </Text>
 
-        <form onSubmit={handleSubmit}>
-          <label style={fieldWrapStyle}>
-            <span style={labelStyle}>Email</span>
-            <input
-              type="email"
-              placeholder="you@example.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              style={inputStyle}
-            />
-          </label>
+      <form onSubmit={handleSubmit}>
+        <Field label="Email" style={{ marginBottom: '16px' }}>
+          <Input
+            type="email"
+            placeholder="you@example.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+        </Field>
 
-          <label style={fieldWrapStyle}>
-            <span style={labelStyle}>Password</span>
-            <input
-              type="password"
-              placeholder="••••••••"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              style={inputStyle}
-            />
-          </label>
+        <Field label="Password" style={{ marginBottom: '16px' }}>
+          <Input
+            type="password"
+            placeholder="••••••••"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
+        </Field>
 
-          {error && <p style={errorStyle}>{error}</p>}
+        {error && <Text variant="body" tone="danger" style={{ marginBottom: '16px' }}>{error}</Text>}
 
-          <button
-            type="submit"
-            disabled={loading || !email || !password}
-            style={getSubmitButtonStyle(loading)}
-          >
-            {loading ? '…' : mode === 'login' ? 'Sign In →' : 'Create Account →'}
-          </button>
-        </form>
+        <Button
+          type="submit"
+          disabled={!email || !password}
+          loading={loading}
+          style={{ width: '100%', padding: '14px', fontSize: '16px', borderRadius: '12px' }}
+        >
+          {loading ? '…' : mode === 'login' ? 'Sign In →' : 'Create Account →'}
+        </Button>
+      </form>
 
-        <p style={toggleRowStyle}>
-          {mode === 'login' ? "Don't have an account? " : 'Already have an account? '}
-          <button onClick={toggleMode} style={toggleButtonStyle}>
-            {mode === 'login' ? 'Sign up' : 'Sign in'}
-          </button>
-        </p>
-      </div>
-    </div>
+      <Text variant="body" tone="muted" style={styles.toggleRowStyle}>
+        {mode === 'login' ? "Don't have an account? " : 'Already have an account? '}
+        <button onClick={toggleMode} style={styles.toggleButtonStyle}>
+          {mode === 'login' ? 'Sign up' : 'Sign in'}
+        </button>
+      </Text>
+    </Modal>
   );
 }

@@ -1,0 +1,68 @@
+.trip-layout {
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+  font-family: var(--font-family-base);
+}
+
+.trip-layout-left {
+  width: 460px;
+  min-width: 400px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.trip-layout-left[data-mobile="true"] {
+  width: 100%;
+  min-width: unset;
+}
+
+.trip-layout-left[data-visible="false"] {
+  display: none;
+}
+
+.trip-layout-map {
+  flex: 1;
+  position: relative;
+  height: 100vh;
+}
+
+.trip-layout-map[data-mobile="true"] {
+  width: 100%;
+}
+
+.trip-layout-map[data-visible="false"] {
+  display: none;
+}
+
+.trip-layout-nav {
+  position: fixed;
+  bottom: var(--space-5);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 200;
+  background: var(--gradient-brand);
+  border-radius: var(--radius-pill);
+  padding: var(--space-1);
+  box-shadow: var(--shadow-brand);
+  display: flex;
+}
+
+.trip-layout-nav-button {
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-pill);
+  border: none;
+  font-size: var(--font-size-base);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+  background: transparent;
+  color: var(--color-on-accent);
+  transition: all 0.2s ease;
+}
+
+.trip-layout-nav-button[data-active="true"] {
+  background: var(--color-surface);
+  color: var(--nav-active-color, var(--color-accent));
+}

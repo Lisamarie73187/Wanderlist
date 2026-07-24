@@ -12,7 +12,7 @@ interface UseTripResult {
   refetch: () => void;
 }
 
-export function rowToPlace(row: Record<string, unknown>): Place {
+export const rowToPlace = (row: Record<string, unknown>): Place => {
   return {
     id: row.id as string,
     tripId: row.trip_id as string,
@@ -35,9 +35,9 @@ export function rowToPlace(row: Record<string, unknown>): Place {
     notes: row.notes ? (() => { try { const p = JSON.parse(row.notes as string); return Array.isArray(p) ? p : [row.notes as string]; } catch { return [row.notes as string]; } })() : undefined,
     googlePlaceId: row.google_place_id as string | undefined,
   };
-}
+};
 
-export function placeToRow(place: Place, tripId: string, userId: string): Record<string, unknown> {
+export const placeToRow = (place: Place, tripId: string, userId: string): Record<string, unknown> => {
   return {
     trip_id: tripId,
     user_id: userId,
@@ -60,9 +60,9 @@ export function placeToRow(place: Place, tripId: string, userId: string): Record
     menu_url: place.menuUrl ?? null,
     notes: place.notes && place.notes.length > 0 ? JSON.stringify(place.notes) : null,
   };
-}
+};
 
-export function useTrip(slug: string): UseTripResult {
+export const useTrip = (slug: string): UseTripResult => {
   const [trip, setTrip] = useState<Trip | null>(null);
   const [places, setPlaces] = useState<Place[]>([]);
   const [loading, setLoading] = useState(true);
@@ -115,4 +115,4 @@ export function useTrip(slug: string): UseTripResult {
   }, [fetch]);
 
   return { trip, setTrip, places, setPlaces, loading, error, refetch: fetch };
-}
+};

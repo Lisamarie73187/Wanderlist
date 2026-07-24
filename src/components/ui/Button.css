@@ -1,0 +1,26 @@
+.ui-button {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  font-size: var(--font-size-base);
+  font-weight: var(--weight-bold);
+  cursor: pointer;
+  font-family: var(--font-family-base);
+}
+
+.ui-button[data-variant="primary"] {
+  border: none;
+  background: var(--gradient-brand);
+  color: var(--color-on-accent);
+}
+
+.ui-button[data-variant="secondary"] {
+  border: 2px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-weight: var(--weight-semibold);
+}
+
+.ui-button[data-disabled="true"] {
+  opacity: 0.7;
+  cursor: not-allowed;
+}

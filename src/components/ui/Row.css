@@ -1,0 +1,26 @@
+.ui-row {
+  display: flex;
+  flex-direction: row;
+}
+
+.ui-row[data-gap="0"] { gap: 0; }
+.ui-row[data-gap="1"] { gap: var(--space-1); }
+.ui-row[data-gap="2"] { gap: var(--space-2); }
+.ui-row[data-gap="3"] { gap: var(--space-3); }
+.ui-row[data-gap="4"] { gap: var(--space-4); }
+.ui-row[data-gap="5"] { gap: var(--space-5); }
+.ui-row[data-gap="6"] { gap: var(--space-6); }
+.ui-row[data-gap="8"] { gap: var(--space-8); }
+
+.ui-row[data-align="start"] { align-items: flex-start; }
+.ui-row[data-align="center"] { align-items: center; }
+.ui-row[data-align="end"] { align-items: flex-end; }
+.ui-row[data-align="stretch"] { align-items: stretch; }
+
+.ui-row[data-justify="start"] { justify-content: flex-start; }
+.ui-row[data-justify="center"] { justify-content: center; }
+.ui-row[data-justify="end"] { justify-content: flex-end; }
+.ui-row[data-justify="between"] { justify-content: space-between; }
+
+.ui-row[data-wrap="wrap"] { flex-wrap: wrap; }
+.ui-row[data-wrap="nowrap"] { flex-wrap: nowrap; }

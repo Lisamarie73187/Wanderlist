@@ -18,7 +18,7 @@ interface ExpenseRow {
   created_at: string;
 }
 
-function rowToExpense(row: ExpenseRow, members: Member[]): Expense {
+const rowToExpense = (row: ExpenseRow, members: Member[]): Expense => {
   const member = members.find((m) => m.user_id === row.paid_by);
   return {
     id: row.id,
@@ -31,9 +31,9 @@ function rowToExpense(row: ExpenseRow, members: Member[]): Expense {
     splitWith: row.split_with,
     createdAt: row.created_at,
   };
-}
+};
 
-function computeSettlements(expenses: Expense[], members: Member[]): Settlement[] {
+const computeSettlements = (expenses: Expense[], members: Member[]): Settlement[] => {
   const balances = new Map<string, number>();
   for (const m of members) balances.set(m.user_id, 0);
 
@@ -84,9 +84,9 @@ function computeSettlements(expenses: Expense[], members: Member[]): Settlement[
   }
 
   return settlements;
-}
+};
 
-export function useExpenses(tripId: string, members: Member[]) {
+export const useExpenses = (tripId: string, members: Member[]) => {
   const [expenses, setExpenses] = useState<Expense[]>([]);
 
   useEffect(() => {
@@ -103,7 +103,7 @@ export function useExpenses(tripId: string, members: Member[]) {
 
   const settlements = useMemo(() => computeSettlements(expenses, members), [expenses, members]);
 
-  function addExpense(data: Omit<Expense, 'id' | 'createdAt' | 'paidByEmail'>) {
+  const addExpense = (data: Omit<Expense, 'id' | 'createdAt' | 'paidByEmail'>) => {
     const optimistic: Expense = {
       ...data,
       id: crypto.randomUUID(),
@@ -124,9 +124,9 @@ export function useExpenses(tripId: string, members: Member[]) {
         setExpenses((prev) => prev.map((e) => e.id === optimistic.id ? rowToExpense(row as ExpenseRow, members) : e));
       }
     });
-  }
+  };
 
-  function updateExpense(id: string, data: Partial<Omit<Expense, 'id' | 'createdAt'>>) {
+  const updateExpense = (id: string, data: Partial<Omit<Expense, 'id' | 'createdAt'>>) => {
     setExpenses((prev) => prev.map((e) => e.id === id ? {
       ...e,
       ...data,
@@ -142,12 +142,12 @@ export function useExpenses(tripId: string, members: Member[]) {
     if (data.splitWith !== undefined) dbData.split_with = data.splitWith;
 
     supabase.from('trip_expenses').update(dbData).eq('id', id);
-  }
+  };
 
-  function deleteExpense(id: string) {
+  const deleteExpense = (id: string) => {
     setExpenses((prev) => prev.filter((e) => e.id !== id));
     supabase.from('trip_expenses').delete().eq('id', id);
-  }
+  };
 
   return { expenses, addExpense, updateExpense, deleteExpense, settlements };
-}
+};

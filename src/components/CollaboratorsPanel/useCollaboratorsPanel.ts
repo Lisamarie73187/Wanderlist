@@ -2,13 +2,13 @@ import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '../../lib/supabase';
 import type { CollaboratorRow } from './types';
 
-export function useCollaboratorsPanel(tripId: string) {
+const getToken = async () => {
+  const { data: { session } } = await supabase.auth.getSession();
+  return session?.access_token;
+};
+
+export const useCollaboratorsPanel = (tripId: string) => {
   const [collaborators, setCollaborators] = useState<CollaboratorRow[]>([]);
-  const [email, setEmail] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [removing, setRemoving] = useState<string | null>(null);
-  const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
 
   const loadCollaborators = useCallback(async () => {
     const { data } = await supabase
@@ -20,43 +20,25 @@ export function useCollaboratorsPanel(tripId: string) {
 
   useEffect(() => { loadCollaborators(); }, [loadCollaborators]);
 
-  async function getToken() {
-    const { data: { session } } = await supabase.auth.getSession();
-    return session?.access_token;
-  }
-
-  async function handleInvite(e: React.FormEvent) {
-    e.preventDefault();
-    setLoading(true);
-    setError('');
-    setSuccess('');
-
+  const invite = async (email: string): Promise<{ message: string } | { error: string }> => {
     const token = await getToken();
     const res = await fetch('/api/collaborators/invite', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-      body: JSON.stringify({ tripId, email: email.trim() }),
+      body: JSON.stringify({ tripId, email }),
     });
     const data = await res.json();
-    if (!res.ok) {
-      setError(data.error ?? 'Failed to invite collaborator');
-    } else {
-      const invitee = email.trim();
-      setSuccess(
-        data.invited
-          ? `Invitation sent to ${invitee}. They'll get an email to set up their account.`
-          : `${invitee} can now edit this trip`
-      );
-      setEmail('');
-      loadCollaborators();
-    }
-    setLoading(false);
-  }
+    if (!res.ok) return { error: data.error ?? 'Failed to invite collaborator' };
 
-  async function handleRemove(collaboratorUserId: string) {
-    setRemoving(collaboratorUserId);
-    setError('');
+    await loadCollaborators();
+    return {
+      message: data.invited
+        ? `Invitation sent to ${email}. They'll get an email to set up their account.`
+        : `${email} can now edit this trip`,
+    };
+  };
 
+  const remove = async (collaboratorUserId: string): Promise<{ error: string } | null> => {
     const token = await getToken();
     const res = await fetch('/api/collaborators/remove', {
       method: 'POST',
@@ -65,28 +47,11 @@ export function useCollaboratorsPanel(tripId: string) {
     });
     if (!res.ok) {
       const data = await res.json();
-      setError(data.error ?? 'Failed to remove collaborator');
-    } else {
-      loadCollaborators();
+      return { error: data.error ?? 'Failed to remove collaborator' };
     }
-    setRemoving(null);
-  }
-
-  function handleEmailChange(val: string) {
-    setEmail(val);
-    setError('');
-    setSuccess('');
-  }
-
-  return {
-    collaborators,
-    email,
-    loading,
-    removing,
-    error,
-    success,
-    handleInvite,
-    handleRemove,
-    handleEmailChange,
+    await loadCollaborators();
+    return null;
   };
-}
+
+  return { collaborators, invite, remove };
+};
