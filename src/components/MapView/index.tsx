@@ -18,7 +18,8 @@ export function MapView({ places, selectedId, onSelect, visible = true }: MapVie
         aria-label={showRoutes ? 'Hide driving routes' : 'Show driving routes'}
         style={styles.getRouteToggleButtonStyle(showRoutes)}
       >
-        <Icon icon={Route} size="md" />
+        <Icon icon={Route} size="lg" />
+        Routes
       </button>
     </div>
   );

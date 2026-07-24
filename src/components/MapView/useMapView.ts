@@ -13,20 +13,29 @@ const ARROW_RIGHT_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="12" heig
 
 const ROUTE_SOURCE_ID = 'day-routes-source';
 const ROUTE_LAYER_ID = 'day-routes-layer';
+const OVERNIGHT_PREFIX = 'overnight-';
 
 const colorForDay = (day: number) => DAY_COLORS[(day - 1) % DAY_COLORS.length];
 
+const parseRouteKey = (key: string): { day: number; isOvernight: boolean } =>
+  key.startsWith(OVERNIGHT_PREFIX)
+    ? { day: Number(key.slice(OVERNIGHT_PREFIX.length)), isOvernight: true }
+    : { day: Number(key), isOvernight: false };
+
 const buildRouteFeatureCollection = (routes: RouteMap): GeoJSON.FeatureCollection<GeoJSON.LineString> => ({
   type: 'FeatureCollection',
-  features: Object.entries(routes).map(([day, geometry]) => ({
-    type: 'Feature',
-    properties: { day: Number(day) },
-    geometry,
-  })),
+  features: Object.entries(routes).map(([key, geometry]) => {
+    const { day, isOvernight } = parseRouteKey(key);
+    return {
+      type: 'Feature',
+      properties: { day, isOvernight },
+      geometry,
+    };
+  }),
 });
 
 const buildLineColorExpression = (routes: RouteMap): mapboxgl.ExpressionSpecification => {
-  const days = Object.keys(routes).map(Number);
+  const days = Array.from(new Set(Object.keys(routes).map((key) => parseRouteKey(key).day)));
   const matchExpr: unknown[] = ['match', ['get', 'day']];
   days.forEach((day) => matchExpr.push(day, colorForDay(day)));
   matchExpr.push('#7c3aed');
@@ -155,7 +164,12 @@ export const useMapView = (places: Place[], selectedId: string | null, onSelect:
         type: 'line',
         source: ROUTE_SOURCE_ID,
         layout: { 'line-join': 'round', 'line-cap': 'round', visibility: 'none' },
-        paint: { 'line-color': '#7c3aed', 'line-width': 4, 'line-opacity': 0.6 },
+        paint: {
+          'line-color': '#7c3aed',
+          'line-width': 4,
+          'line-opacity': 0.6,
+          'line-dasharray': ['case', ['get', 'isOvernight'], ['literal', [2, 1.5]], ['literal', [1, 0]]],
+        },
       });
     };
 
