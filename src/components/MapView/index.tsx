@@ -1,12 +1,24 @@
 import 'mapbox-gl/dist/mapbox-gl.css';
+import { useState } from 'react';
 import { Route, Sparkles } from 'lucide-react';
 import { Icon } from '../ui';
+import { AiSuggestionsPanel } from '../AiSuggestionsPanel';
+import type { Suggestion } from '../../hooks/useSuggestions';
 import type { MapViewProps } from './types';
 import { useMapView } from './useMapView';
 import * as styles from './styles';
 
-export function MapView({ places, selectedId, onSelect, visible = true, onSuggestPlaces }: MapViewProps) {
-  const { containerRef, showRoutes, toggleRoutes } = useMapView(places, selectedId, onSelect, visible);
+export function MapView({
+  places, selectedId, onSelect, visible = true,
+  tripId, userId, suggestDay = null, onOpenSuggestions, onCloseSuggestions, onSuggestionAdded,
+}: MapViewProps) {
+  const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
+  const { containerRef, showRoutes, toggleRoutes } = useMapView(places, selectedId, onSelect, visible, suggestions);
+
+  const handleClose = () => {
+    setSuggestions([]);
+    onCloseSuggestions?.();
+  };
 
   return (
     <div style={styles.wrapperStyle}>
@@ -21,16 +33,26 @@ export function MapView({ places, selectedId, onSelect, visible = true, onSugges
         <Icon icon={Route} size="lg" />
         Routes
       </button>
-      {onSuggestPlaces && (
+      {onOpenSuggestions && (
         <button
           type="button"
-          onClick={onSuggestPlaces}
+          onClick={onOpenSuggestions}
           aria-label="AI Suggestions"
           style={styles.suggestButtonStyle}
         >
           <Icon icon={Sparkles} size="lg" />
           AI Suggestions
         </button>
+      )}
+      {suggestDay !== null && tripId && userId && onSuggestionAdded && (
+        <AiSuggestionsPanel
+          tripId={tripId}
+          userId={userId}
+          day={suggestDay === 'trip' ? undefined : suggestDay}
+          onClose={handleClose}
+          onAdded={onSuggestionAdded}
+          onSuggestionsChange={setSuggestions}
+        />
       )}
     </div>
   );

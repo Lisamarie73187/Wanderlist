@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import mapboxgl from 'mapbox-gl';
 import type { Place } from '../../types';
 import { useRouteLines, type RouteMap } from '../../hooks/useRouteLines';
+import type { Suggestion } from '../../hooks/useSuggestions';
 import { DAY_COLORS } from './styles';
 
 mapboxgl.accessToken = import.meta.env.VITE_MAPBOX_TOKEN;
@@ -42,10 +43,17 @@ const buildLineColorExpression = (routes: RouteMap): mapboxgl.ExpressionSpecific
   return matchExpr as mapboxgl.ExpressionSpecification;
 };
 
-export const useMapView = (places: Place[], selectedId: string | null, onSelect: (place: Place) => void, visible: boolean) => {
+export const useMapView = (
+  places: Place[],
+  selectedId: string | null,
+  onSelect: (place: Place) => void,
+  visible: boolean,
+  suggestions: Suggestion[] = [],
+) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);
   const markersRef = useRef<Map<string, mapboxgl.Marker>>(new Map());
+  const suggestionMarkersRef = useRef<Map<string, mapboxgl.Marker>>(new Map());
   const mapReadyRef = useRef(false);
   const [showRoutes, setShowRoutes] = useState(false);
   const routes = useRouteLines(places, showRoutes);
@@ -148,6 +156,51 @@ export const useMapView = (places: Place[], selectedId: string | null, onSelect:
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [places]);
 
+  // Suggestion pins: a separate marker set so clearing/adding suggestions
+  // never touches the real itinerary markers above.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    const addSuggestionMarkers = () => {
+      if (!mapReadyRef.current) return;
+
+      suggestionMarkersRef.current.forEach((m) => m.remove());
+      suggestionMarkersRef.current.clear();
+
+      suggestions.forEach((suggestion) => {
+        const el = document.createElement('div');
+        el.style.cssText = `
+          width:22px;height:22px;border-radius:50%;cursor:pointer;
+          background:#fff;border:2.5px solid #db2777;
+          box-shadow:0 2px 8px rgba(0,0,0,0.25);
+          display:flex;align-items:center;justify-content:center;
+        `;
+        el.innerHTML = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#db2777" stroke-width="3"><path d="M12 5v14M5 12h14"/></svg>';
+
+        const popup = new mapboxgl.Popup({ offset: 16, closeButton: false }).setHTML(`
+          <div style="font-family:system-ui;padding:4px;">
+            <strong style="font-size:14px;">${suggestion.name}</strong>
+            <p style="margin:4px 0 0;font-size:12px;color:#6b7280;">${suggestion.address}</p>
+          </div>
+        `);
+
+        const marker = new mapboxgl.Marker({ element: el, anchor: 'center' })
+          .setLngLat(suggestion.coordinates)
+          .setPopup(popup)
+          .addTo(map);
+
+        suggestionMarkersRef.current.set(suggestion.googlePlaceId, marker);
+      });
+    };
+
+    if (mapReadyRef.current) {
+      addSuggestionMarkers();
+    } else {
+      map.once('places-ready', addSuggestionMarkers);
+    }
+  }, [suggestions]);
+
   // Create the route-lines source + layer once, after the map loads.
   useEffect(() => {
     const map = mapRef.current;
@@ -204,16 +257,9 @@ export const useMapView = (places: Place[], selectedId: string | null, onSelect:
     }
   }, [visible]);
 
-  // Fly to selected and update marker highlight
+  // Update marker highlight when selection changes — no camera movement,
+  // selecting/deselecting a place only opens/closes its card.
   useEffect(() => {
-    const map = mapRef.current;
-    if (!map || !selectedId) return;
-
-    const place = places.find((p) => p.id === selectedId);
-    if (!place) return;
-
-    map.flyTo({ center: place.coordinates, zoom: 15, duration: 800 });
-
     markersRef.current.forEach((marker, id) => {
       const bubble = marker.getElement().firstElementChild as HTMLElement | null;
       if (!bubble) return;
@@ -223,8 +269,14 @@ export const useMapView = (places: Place[], selectedId: string | null, onSelect:
       bubble.style.transform = id === selectedId ? 'rotate(-45deg) scale(1.2)' : 'rotate(-45deg) scale(1)';
     });
 
-    const marker = markersRef.current.get(selectedId);
-    marker?.togglePopup();
+    if (selectedId) {
+      const marker = markersRef.current.get(selectedId);
+      if (marker && !marker.getPopup()?.isOpen()) marker.togglePopup();
+    } else {
+      markersRef.current.forEach((marker) => {
+        if (marker.getPopup()?.isOpen()) marker.togglePopup();
+      });
+    }
   }, [selectedId, places]);
 
   return { containerRef, showRoutes, toggleRoutes: () => setShowRoutes((s) => !s) };

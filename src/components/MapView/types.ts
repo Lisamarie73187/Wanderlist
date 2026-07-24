@@ -5,5 +5,10 @@ export interface MapViewProps {
   selectedId: string | null;
   onSelect: (place: Place) => void;
   visible?: boolean;
-  onSuggestPlaces?: () => void;
+  tripId?: string;
+  userId?: string;
+  suggestDay?: number | 'trip' | null;
+  onOpenSuggestions?: () => void;
+  onCloseSuggestions?: () => void;
+  onSuggestionAdded?: (place: Place) => void;
 }

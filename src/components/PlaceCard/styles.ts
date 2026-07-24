@@ -6,6 +6,7 @@ export const CATEGORY_COLORS: Record<string, { bg: string; text: string }> = {
   Park:       { bg: '#f0fdf4', text: '#166534' },
   Restaurant: { bg: '#fff7ed', text: '#c2410c' },
   Lodging:    { bg: '#f0f9ff', text: '#0369a1' },
+  Camping:    { bg: '#f7fee7', text: '#3f6212' },
   Place:      { bg: '#f8fafc', text: '#475569' },
 };
 

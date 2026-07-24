@@ -1,21 +1,26 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { rowToPlace } from '../../hooks/useTrip';
 import { getPlaceDetail } from '../../lib/placesApi';
 import { useSuggestions, type Suggestion } from '../../hooks/useSuggestions';
 import type { Place } from '../../types';
 
-export const SUGGESTION_CATEGORIES = ['Restaurant', 'Lodging', 'Park', 'Attraction', 'Winery'] as const;
+export const SUGGESTION_CATEGORIES = ['Restaurant', 'Lodging', 'Camping', 'Park', 'Attraction'] as const;
 
 export const useAiSuggestionsPanel = (tripId: string, day: number | undefined) => {
-  const { suggestions, loading, error, fetchSuggestions, dismiss } = useSuggestions();
+  const { suggestions, loading, error, fetchSuggestions, dismiss, reset } = useSuggestions();
   const [category, setCategory] = useState<string | null>(null);
   const [addingId, setAddingId] = useState<string | null>(null);
 
-  useEffect(() => {
-    fetchSuggestions(tripId, { day, category: category ?? undefined });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tripId, day, category]);
+  const selectCategory = (next: string) => {
+    setCategory(next);
+    fetchSuggestions(tripId, { day, category: next });
+  };
+
+  const closePicker = () => {
+    setCategory(null);
+    reset();
+  };
 
   const addSuggestion = async (
     suggestion: Suggestion,
@@ -64,5 +69,5 @@ export const useAiSuggestionsPanel = (tripId: string, day: number | undefined) =
     }
   };
 
-  return { suggestions, loading, error, category, setCategory, addingId, addSuggestion };
+  return { suggestions, loading, error, category, selectCategory, closePicker, addingId, addSuggestion };
 };

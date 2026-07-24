@@ -1,14 +1,83 @@
 import type { CSSProperties } from 'react';
 
-export const titleStyle: CSSProperties = {
-  fontSize: 'var(--font-size-xl)',
-  display: 'inline-flex',
-  alignItems: 'center',
-  gap: '8px',
+export const panelStyle: CSSProperties = {
+  position: 'absolute',
+  top: '62px',
+  right: '12px',
+  width: '320px',
+  maxHeight: 'calc(100% - 76px)',
+  background: 'var(--color-surface)',
+  borderRadius: 'var(--radius-lg)',
+  boxShadow: 'var(--shadow-lg)',
+  border: '1px solid var(--color-border)',
+  display: 'flex',
+  flexDirection: 'column',
+  overflow: 'hidden',
+  zIndex: 5,
 };
 
-export const subtitleStyle: CSSProperties = {
-  marginBottom: 'var(--space-4)',
+export const headerStyle: CSSProperties = {
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  padding: 'var(--space-3) var(--space-4)',
+  borderBottom: '1px solid var(--color-border)',
+};
+
+export const titleStyle: CSSProperties = {
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: '6px',
+};
+
+export const bodyStyle: CSSProperties = {
+  padding: 'var(--space-3) var(--space-4)',
+  overflowY: 'auto',
+};
+
+export const doneButtonStyle: CSSProperties = {
+  border: 'none',
+  background: 'var(--color-badge)',
+  color: 'var(--color-accent)',
+  fontSize: 'var(--font-size-xs)',
+  fontWeight: 'var(--weight-semibold)',
+  padding: '5px 12px',
+  borderRadius: '999px',
+  cursor: 'pointer',
+};
+
+export const closeButtonStyle: CSSProperties = {
+  border: 'none',
+  background: 'none',
+  color: 'var(--color-text-subtle)',
+  cursor: 'pointer',
+  padding: '2px',
+  display: 'flex',
+};
+
+export const catHintStyle: CSSProperties = {
+  marginBottom: 'var(--space-3)',
+};
+
+export const catGridStyle: CSSProperties = {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '6px',
+};
+
+export const catButtonStyle: CSSProperties = {
+  display: 'flex',
+  alignItems: 'center',
+  gap: '10px',
+  padding: '10px 12px',
+  borderRadius: 'var(--radius-md)',
+  border: '1px solid var(--color-border)',
+  background: 'var(--color-surface)',
+  color: 'var(--color-text)',
+  fontSize: 'var(--font-size-base)',
+  fontWeight: 'var(--weight-medium)',
+  cursor: 'pointer',
+  textAlign: 'left',
 };
 
 export const cardStyle: CSSProperties = {
@@ -32,7 +101,7 @@ export const getAddButtonStyle = (adding: boolean): CSSProperties => ({
 
 export const categoryRowStyle: CSSProperties = {
   flexWrap: 'wrap',
-  marginBottom: 'var(--space-4)',
+  marginBottom: 'var(--space-3)',
 };
 
 export const getCategoryPillStyle = (active: boolean): CSSProperties => ({
@@ -40,8 +109,8 @@ export const getCategoryPillStyle = (active: boolean): CSSProperties => ({
   background: active ? 'var(--color-accent)' : 'transparent',
   color: active ? 'var(--color-on-accent)' : 'var(--color-text)',
   borderRadius: '999px',
-  padding: '6px 14px',
-  fontSize: 'var(--font-size-sm)',
+  padding: '4px 11px',
+  fontSize: 'var(--font-size-xs)',
   fontWeight: 'var(--weight-medium)',
   cursor: 'pointer',
 });
@@ -54,4 +123,8 @@ export const reasonTextStyle: CSSProperties = {
 export const emptyStateStyle: CSSProperties = {
   textAlign: 'center',
   padding: '32px 0',
+};
+
+export const resultCountStyle: CSSProperties = {
+  marginBottom: 'var(--space-2)',
 };

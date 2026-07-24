@@ -6,7 +6,8 @@ import { supabaseAdmin } from '../_lib/supabaseAdmin.js';
 const GOOGLE_API_KEY = process.env.GOOGLE_PLACES_API_KEY!;
 const PLACES_BASE = 'https://places.googleapis.com/v1';
 
-const CATEGORIES = ['Restaurant', 'Lodging', 'Park', 'Attraction', 'Winery', 'Place'] as const;
+const CATEGORIES = ['Restaurant', 'Lodging', 'Camping', 'Park', 'Attraction', 'Place'] as const;
+const MAX_SUGGESTIONS = 10;
 
 const suggestionSchema = z.object({
   suggestions: z.array(
@@ -34,15 +35,14 @@ interface Candidate {
 }
 
 const CATEGORY_MAP: Record<string, string> = {
-  winery: 'Winery',
-  vineyard: 'Winery',
-  wine_bar: 'Winery',
   restaurant: 'Restaurant',
   cafe: 'Restaurant',
   food: 'Restaurant',
   lodging: 'Lodging',
   hotel: 'Lodging',
   motel: 'Lodging',
+  campground: 'Camping',
+  rv_park: 'Camping',
   park: 'Park',
   natural_feature: 'Park',
   tourist_attraction: 'Attraction',
@@ -96,9 +96,9 @@ const typesForCategory = (category: string): string[] => {
   switch (category) {
     case 'Restaurant': return ['restaurant', 'cafe'];
     case 'Lodging': return ['lodging', 'hotel'];
+    case 'Camping': return ['campground', 'rv_park'];
     case 'Park': return ['park', 'hiking_area'];
     case 'Attraction': return ['tourist_attraction', 'museum', 'art_gallery'];
-    case 'Winery': return ['winery'];
     default: return [];
   }
 };
@@ -183,7 +183,7 @@ ${existingPlaces.map((p) => `- ${p.name} (${p.category ?? 'Place'}, Day ${p.day}
 Here are nearby candidate places found via Google Places${category ? ` filtered to category "${category}"` : ''}:
 ${candidates.map((c) => `- ${c.name} | ${c.category} | ${c.address} | googlePlaceId: ${c.googlePlaceId} | coordinates: [${c.coordinates[0]}, ${c.coordinates[1]}]${c.rating ? ` | rating: ${c.rating}` : ''}`).join('\n')}
 
-Pick the best 5-8 candidates that would genuinely complement this itinerary. Avoid duplicates of existing places. For each, return its exact googlePlaceId from the list above and a one-sentence reason it fits. Only return googlePlaceIds that appear in the candidate list.`,
+Pick the best ${MAX_SUGGESTIONS} candidates that would genuinely complement this itinerary. Avoid duplicates of existing places. For each, return its exact googlePlaceId from the list above and a one-sentence reason it fits. Only return googlePlaceIds that appear in the candidate list.`,
     });
 
     const candidatesById = new Map(candidates.map((c) => [c.googlePlaceId, c]));
@@ -193,7 +193,8 @@ Pick the best 5-8 candidates that would genuinely complement this itinerary. Avo
         if (!candidate) return null;
         return { ...candidate, reason: s.reason, day };
       })
-      .filter((s): s is NonNullable<typeof s> => s !== null);
+      .filter((s): s is NonNullable<typeof s> => s !== null)
+      .slice(0, MAX_SUGGESTIONS);
 
     return res.json({ suggestions });
   } catch (err) {

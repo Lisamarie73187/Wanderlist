@@ -88,7 +88,7 @@ export function GuestTripPage() {
       placeDrawer={
         <PlaceDrawer
           place={drawerPlace}
-          onClose={() => setDrawerPlace(null)}
+          onClose={() => { setDrawerPlace(null); setSelectedId(null); }}
           isEditMode
           onEdit={(p) => setEditPlace(p)}
         />

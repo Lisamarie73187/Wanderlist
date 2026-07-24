@@ -1,79 +1,121 @@
-import { Sparkles, Plus } from 'lucide-react';
-import { Modal, Text, Row, Stack, Card, Icon } from '../ui';
+import { useEffect } from 'react';
+import { Sparkles, Plus, X, Utensils, BedDouble, Tent, Trees, Landmark } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+import { Text, Row, Stack, Card, Icon } from '../ui';
 import type { AiSuggestionsPanelProps } from './types';
 import { useAiSuggestionsPanel, SUGGESTION_CATEGORIES } from './useAiSuggestionsPanel';
 import * as styles from './styles';
 
-export function AiSuggestionsPanel({ tripId, userId, day, onClose, onAdded }: AiSuggestionsPanelProps) {
-  const { suggestions, loading, error, category, setCategory, addingId, addSuggestion } =
+const CATEGORY_ICONS: Record<(typeof SUGGESTION_CATEGORIES)[number], LucideIcon> = {
+  Restaurant: Utensils,
+  Lodging: BedDouble,
+  Camping: Tent,
+  Park: Trees,
+  Attraction: Landmark,
+};
+
+export function AiSuggestionsPanel({ tripId, userId, day, onClose, onAdded, onSuggestionsChange }: AiSuggestionsPanelProps) {
+  const { suggestions, loading, error, category, selectCategory, closePicker, addingId, addSuggestion } =
     useAiSuggestionsPanel(tripId, day);
+
+  useEffect(() => {
+    onSuggestionsChange(suggestions);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [suggestions]);
 
   const handleAdd = async (suggestion: (typeof suggestions)[number]) => {
     const result = await addSuggestion(suggestion, userId);
     if (!('error' in result)) onAdded(result);
   };
 
+  const handleDone = () => {
+    closePicker();
+    onClose();
+  };
+
   return (
-    <Modal
-      onClose={onClose}
-      anchor="top"
-      maxWidth={560}
-      title={
-        <Text variant="heading" style={styles.titleStyle}>
-          <Icon icon={Sparkles} size="lg" /> {day !== undefined ? `Suggestions for Day ${day}` : 'AI Suggestions'}
+    <div style={styles.panelStyle}>
+      <div style={styles.headerStyle}>
+        <Text as="span" variant="body" weight="semibold" style={styles.titleStyle}>
+          <Icon icon={Sparkles} size="md" tone="accent" /> {category === null ? 'AI Suggestions' : 'Suggestions'}
         </Text>
-      }
-    >
-      <Text variant="body" tone="muted" style={styles.subtitleStyle}>
-        Places near your itinerary, picked to complement what you've already planned.
-      </Text>
-
-      <Row gap={2} style={styles.categoryRowStyle}>
-        <button style={styles.getCategoryPillStyle(category === null)} onClick={() => setCategory(null)}>
-          All
-        </button>
-        {SUGGESTION_CATEGORIES.map((c) => (
-          <button key={c} style={styles.getCategoryPillStyle(category === c)} onClick={() => setCategory(c)}>
-            {c}
+        {category === null ? (
+          <button style={styles.closeButtonStyle} onClick={onClose} aria-label="Close">
+            <Icon icon={X} size="md" />
           </button>
-        ))}
-      </Row>
+        ) : (
+          <button style={styles.doneButtonStyle} onClick={handleDone}>Done</button>
+        )}
+      </div>
 
-      {loading && (
-        <Text variant="body" tone="muted" style={styles.emptyStateStyle}>Thinking of good spots…</Text>
-      )}
-
-      {!loading && error && (
-        <Text variant="body" tone="danger" style={styles.emptyStateStyle}>{error}</Text>
-      )}
-
-      {!loading && !error && suggestions.length === 0 && (
-        <Text variant="body" tone="subtle" style={styles.emptyStateStyle}>No suggestions found nearby.</Text>
-      )}
-
-      {!loading && !error && suggestions.length > 0 && (
-        <Stack gap={2}>
-          {suggestions.map((s) => (
-            <Card key={s.googlePlaceId} tone="sunken" radius="lg" padding="sm" elevation="none" style={styles.cardStyle}>
-              <Row justify="between" align="start">
-                <Stack gap={0} style={styles.cardBodyStyle}>
-                  <Text as="span" variant="body" weight="semibold">{s.name}</Text>
-                  <Text as="span" variant="caption" tone="muted">{s.category} · {s.address}</Text>
-                  <Text as="p" variant="caption" tone="muted" style={styles.reasonTextStyle}>{s.reason}</Text>
-                </Stack>
-                <button
-                  onClick={() => handleAdd(s)}
-                  disabled={addingId === s.googlePlaceId}
-                  aria-label={`Add ${s.name}`}
-                  style={styles.getAddButtonStyle(addingId === s.googlePlaceId)}
-                >
-                  <Icon icon={Plus} size="sm" />
+      <div style={styles.bodyStyle}>
+        {category === null ? (
+          <>
+            <Text variant="caption" tone="muted" style={styles.catHintStyle}>
+              What kind of place are you looking for?
+            </Text>
+            <div style={styles.catGridStyle}>
+              {SUGGESTION_CATEGORIES.map((c) => (
+                <button key={c} style={styles.catButtonStyle} onClick={() => selectCategory(c)}>
+                  <Icon icon={CATEGORY_ICONS[c]} size="md" tone="accent" />
+                  {c}
                 </button>
-              </Row>
-            </Card>
-          ))}
-        </Stack>
-      )}
-    </Modal>
+              ))}
+            </div>
+          </>
+        ) : (
+          <>
+            <Row gap={1} style={styles.categoryRowStyle}>
+              {SUGGESTION_CATEGORIES.map((c) => (
+                <button key={c} style={styles.getCategoryPillStyle(category === c)} onClick={() => selectCategory(c)}>
+                  {c}
+                </button>
+              ))}
+            </Row>
+
+            {loading && (
+              <Text variant="body" tone="muted" style={styles.emptyStateStyle}>Thinking of good spots…</Text>
+            )}
+
+            {!loading && error && (
+              <Text variant="body" tone="danger" style={styles.emptyStateStyle}>{error}</Text>
+            )}
+
+            {!loading && !error && suggestions.length === 0 && (
+              <Text variant="body" tone="subtle" style={styles.emptyStateStyle}>No suggestions found nearby.</Text>
+            )}
+
+            {!loading && !error && suggestions.length > 0 && (
+              <>
+                <Text as="p" variant="caption" tone="subtle" style={styles.resultCountStyle}>
+                  {suggestions.length} suggestion{suggestions.length === 1 ? '' : 's'} nearby
+                </Text>
+                <Stack gap={2}>
+                  {suggestions.map((s) => (
+                    <Card key={s.googlePlaceId} tone="sunken" radius="lg" padding="sm" elevation="none" style={styles.cardStyle}>
+                      <Row justify="between" align="start">
+                        <Stack gap={0} style={styles.cardBodyStyle}>
+                          <Text as="span" variant="body" weight="semibold">{s.name}</Text>
+                          <Text as="span" variant="caption" tone="muted">{s.category} · {s.address}</Text>
+                          <Text as="p" variant="caption" tone="muted" style={styles.reasonTextStyle}>{s.reason}</Text>
+                        </Stack>
+                        <button
+                          onClick={() => handleAdd(s)}
+                          disabled={addingId === s.googlePlaceId}
+                          aria-label={`Add ${s.name}`}
+                          style={styles.getAddButtonStyle(addingId === s.googlePlaceId)}
+                        >
+                          <Icon icon={Plus} size="sm" />
+                        </button>
+                      </Row>
+                    </Card>
+                  ))}
+                </Stack>
+              </>
+            )}
+          </>
+        )}
+      </div>
+    </div>
   );
 }

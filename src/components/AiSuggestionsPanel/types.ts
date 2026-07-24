@@ -1,4 +1,5 @@
 import type { Place } from '../../types';
+import type { Suggestion } from '../../hooks/useSuggestions';
 
 export interface AiSuggestionsPanelProps {
   tripId: string;
@@ -6,4 +7,5 @@ export interface AiSuggestionsPanelProps {
   day?: number;
   onClose: () => void;
   onAdded: (place: Place) => void;
+  onSuggestionsChange: (suggestions: Suggestion[]) => void;
 }
