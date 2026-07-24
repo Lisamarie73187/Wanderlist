@@ -76,6 +76,7 @@ export const useAddPlaceModal = (tripId: string | null, userId: string | null) =
         hours: selected.hours,
         photoUrl: selected.photoUrl,
         googlePlaceId: selected.googlePlaceId,
+        description: selected.description,
         longDescription: longDescription || undefined,
         appointments: appointments || undefined,
         notes: notes.length > 0 ? notes : undefined,
@@ -112,6 +113,7 @@ export const useAddPlaceModal = (tripId: string | null, userId: string | null) =
       // app re-resolves it from google_place_id at render time.
       photo_url: null,
       google_place_id: selected.googlePlaceId ?? null,
+      description: selected.description ?? null,
       long_description: longDescription || null,
       appointments: appointments || null,
       notes: notes.length > 0 ? JSON.stringify(notes) : null,

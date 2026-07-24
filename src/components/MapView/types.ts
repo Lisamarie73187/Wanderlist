@@ -5,4 +5,5 @@ export interface MapViewProps {
   selectedId: string | null;
   onSelect: (place: Place) => void;
   visible?: boolean;
+  onSuggestPlaces?: () => void;
 }

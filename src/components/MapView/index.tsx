@@ -1,11 +1,11 @@
 import 'mapbox-gl/dist/mapbox-gl.css';
-import { Route } from 'lucide-react';
+import { Route, Sparkles } from 'lucide-react';
 import { Icon } from '../ui';
 import type { MapViewProps } from './types';
 import { useMapView } from './useMapView';
 import * as styles from './styles';
 
-export function MapView({ places, selectedId, onSelect, visible = true }: MapViewProps) {
+export function MapView({ places, selectedId, onSelect, visible = true, onSuggestPlaces }: MapViewProps) {
   const { containerRef, showRoutes, toggleRoutes } = useMapView(places, selectedId, onSelect, visible);
 
   return (
@@ -21,6 +21,17 @@ export function MapView({ places, selectedId, onSelect, visible = true }: MapVie
         <Icon icon={Route} size="lg" />
         Routes
       </button>
+      {onSuggestPlaces && (
+        <button
+          type="button"
+          onClick={onSuggestPlaces}
+          aria-label="AI Suggestions"
+          style={styles.suggestButtonStyle}
+        >
+          <Icon icon={Sparkles} size="lg" />
+          AI Suggestions
+        </button>
+      )}
     </div>
   );
 }

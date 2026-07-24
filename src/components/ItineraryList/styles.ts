@@ -161,6 +161,23 @@ export function getDividerStyle(color: string): React.CSSProperties {
   };
 }
 
+export function getSuggestButtonStyle(color: string): React.CSSProperties {
+  return {
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: '34px',
+    height: '34px',
+    borderRadius: '999px',
+    border: 'none',
+    background: color,
+    color: '#fff',
+    cursor: 'pointer',
+    flexShrink: 0,
+    boxShadow: '0 1px 4px rgba(0,0,0,0.2)',
+  };
+}
+
 export const dragHandleStyle: React.CSSProperties = {
   cursor: 'grab',
   display: 'flex',

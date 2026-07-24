@@ -22,4 +22,5 @@ export interface ItineraryListProps {
   onSaveTrip?: () => void;
   onLogIn?: () => void;
   isGuest?: boolean;
+  onSuggestPlaces?: (day?: number) => void;
 }

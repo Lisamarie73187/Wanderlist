@@ -6,6 +6,7 @@ import { PlaceDrawer } from '../../components/PlaceDrawer';
 import { AddPlaceModal } from '../../components/AddPlaceModal';
 import { EditPlaceModal } from '../../components/EditPlaceModal';
 import { CollaboratorsPanel } from '../../components/CollaboratorsPanel';
+import { AiSuggestionsPanel } from '../../components/AiSuggestionsPanel';
 import { ShareButton } from '../../components/ShareButton';
 import { TripLayout } from '../../components/TripLayout';
 import { Map, SearchX, Menu, Wallet } from 'lucide-react';
@@ -32,6 +33,7 @@ export function TripPage() {
   const [showAddPlace, setShowAddPlace] = useState(false);
   const [editPlace, setEditPlace] = useState<Place | null>(null);
   const [showCollaborators, setShowCollaborators] = useState(false);
+  const [suggestDay, setSuggestDay] = useState<number | 'trip' | null>(null);
   const [activeLeftPanel, setActiveLeftPanel] = useState<'list' | 'budget'>('list');
 
   useEffect(() => {
@@ -177,6 +179,7 @@ export function TripPage() {
               setActiveLeftPanel('budget');
               if (isMobile) setMobileView('list');
             } : undefined}
+            onSuggestPlaces={canEdit ? (day) => setSuggestDay(day ?? 'trip') : undefined}
           />
         )
       }
@@ -184,6 +187,7 @@ export function TripPage() {
         <MapView
           places={places}
           selectedId={selectedId}
+          onSuggestPlaces={canEdit ? () => setSuggestDay('trip') : undefined}
           onSelect={handleSelectPlace}
           visible={!isMobile || mobileView === 'map'}
         />
@@ -247,6 +251,15 @@ export function TripPage() {
         <CollaboratorsPanel
           tripId={trip.id}
           onClose={() => setShowCollaborators(false)}
+        />
+      )}
+      {suggestDay !== null && user && (
+        <AiSuggestionsPanel
+          tripId={trip.id}
+          userId={user.id}
+          day={suggestDay === 'trip' ? undefined : suggestDay}
+          onClose={() => setSuggestDay(null)}
+          onAdded={handlePlaceAdded}
         />
       )}
     </TripLayout>

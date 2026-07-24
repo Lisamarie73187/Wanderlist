@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
 import {
   Map, Save, ArrowRight, ArrowLeft, Menu, Wallet, Users, Pencil,
-  Calendar, Trash2, Mountain, GripVertical, Car, Moon,
+  Calendar, Trash2, Mountain, GripVertical, Car, Moon, Sparkles,
 } from 'lucide-react';
 import { Icon } from '../ui';
 import { PlaceCard } from '../PlaceCard';
@@ -15,7 +15,7 @@ import {
   tripTitleStyle, tripSubtitleStyle,
   actionsRowStyle, addPlaceButtonStyle, headerButtonStyle, logInButtonStyle,
   bodyStyle, emptyStateStyle,
-  getDayHeaderStyle, getDayDateStyle, dayRowStyle, getDividerStyle,
+  getDayHeaderStyle, getDayDateStyle, dayRowStyle, getDividerStyle, getSuggestButtonStyle,
   dragHandleStyle, dragHandleIconStyle,
   legConnectorStyle, legLineStyle, legPillStyle,
   overnightConnectorStyle, overnightLineStyle, overnightPillStyle,
@@ -27,7 +27,7 @@ export function ItineraryList({
   trip, places, comments, selectedId, onSelect,
   isOwner, onAddPlace, onEditPlace, onDeletePlace,
   onLogout, onDashboard, onManageCollaborators, onRenameTrip, onSetStartDate, onDeleteTrip, shareButton, onReorder,
-  onOpenBudget, onSaveTrip, onLogIn, isGuest = false,
+  onOpenBudget, onSaveTrip, onLogIn, isGuest = false, onSuggestPlaces,
 }: ItineraryListProps) {
   const { days, byDay, dayLabel, legs, overnightLeg, handleDragEnd } = useItineraryList(places, onReorder, isGuest, trip.startDate);
   const placeIds = places.map((p) => p.id);
@@ -157,6 +157,16 @@ export function ItineraryList({
                     <div style={getDayDateStyle(color)}>{dayLabel(day)}</div>
                   )}
                   <div style={getDividerStyle(color)} />
+                  {isOwner && onSuggestPlaces && (
+                    <button
+                      onClick={() => onSuggestPlaces(day)}
+                      style={getSuggestButtonStyle(color)}
+                      aria-label={`Suggest places for Day ${day}`}
+                      title={`Suggest places for Day ${day}`}
+                    >
+                      <Icon icon={Sparkles} size="md" />
+                    </button>
+                  )}
                 </div>
 
                 <Droppable droppableId={String(day)} isDropDisabled={!isOwner}>

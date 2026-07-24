@@ -52,3 +52,24 @@ export function getRouteToggleButtonStyle(active: boolean): React.CSSProperties 
     ? { ...routeToggleButtonBaseStyle, background: '#7c3aed', color: '#ffffff' }
     : routeToggleButtonBaseStyle;
 }
+
+export const suggestButtonStyle: React.CSSProperties = {
+  position: 'absolute',
+  top: 12,
+  left: '50%',
+  transform: 'translateX(-50%)',
+  zIndex: 1,
+  height: 44,
+  padding: '0 16px',
+  display: 'flex',
+  alignItems: 'center',
+  gap: 8,
+  borderRadius: 8,
+  border: 'none',
+  background: '#7c3aed',
+  color: '#ffffff',
+  fontSize: 14,
+  fontWeight: 600,
+  boxShadow: '0 2px 8px rgba(0,0,0,0.35)',
+  cursor: 'pointer',
+};
