@@ -3,7 +3,6 @@ import { supabase } from '../lib/supabase';
 
 export interface Suggestion {
   id: string;
-  source: 'google' | 'ridb';
   category: string;
   name: string;
   address: string;
@@ -14,7 +13,7 @@ export interface Suggestion {
 }
 
 interface FetchOptions {
-  category?: string;
+  query: string;
   day?: number;
 }
 
@@ -29,7 +28,7 @@ export const useSuggestions = () => {
   const [error, setError] = useState<string | null>(null);
   const latestRequestId = useRef(0);
 
-  const fetchSuggestions = async (tripId: string, options: FetchOptions = {}) => {
+  const fetchSuggestions = async (tripId: string, options: FetchOptions) => {
     const requestId = ++latestRequestId.current;
     setLoading(true);
     setError(null);

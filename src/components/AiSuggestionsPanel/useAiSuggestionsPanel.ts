@@ -5,20 +5,22 @@ import { getPlaceDetail } from '../../lib/placesApi';
 import { useSuggestions, type Suggestion } from '../../hooks/useSuggestions';
 import type { Place } from '../../types';
 
-export const SUGGESTION_CATEGORIES = ['Restaurant', 'Lodging', 'Camping', 'Park', 'Attraction'] as const;
-
 export const useAiSuggestionsPanel = (tripId: string, day: number | undefined) => {
   const { suggestions, loading, error, fetchSuggestions, dismiss, reset } = useSuggestions();
-  const [category, setCategory] = useState<string | null>(null);
+  const [query, setQuery] = useState('');
+  const [submittedQuery, setSubmittedQuery] = useState<string | null>(null);
   const [addingId, setAddingId] = useState<string | null>(null);
 
-  const selectCategory = (next: string) => {
-    setCategory(next);
-    fetchSuggestions(tripId, { day, category: next });
+  const submitQuery = () => {
+    const trimmed = query.trim();
+    if (!trimmed) return;
+    setSubmittedQuery(trimmed);
+    fetchSuggestions(tripId, { day, query: trimmed });
   };
 
   const closePicker = () => {
-    setCategory(null);
+    setQuery('');
+    setSubmittedQuery(null);
     reset();
   };
 
@@ -29,11 +31,7 @@ export const useAiSuggestionsPanel = (tripId: string, day: number | undefined) =
     setAddingId(suggestion.id);
     try {
       const targetDay = suggestion.day ?? day ?? 1;
-      // Only Google-sourced suggestions have a Google Place ID to enrich from;
-      // RIDB suggestions use their own fields as-is, nothing to look up.
-      const detail = suggestion.source === 'google'
-        ? await getPlaceDetail(suggestion.id).catch(() => null)
-        : null;
+      const detail = await getPlaceDetail(suggestion.id).catch(() => null);
 
       const { data: last } = await supabase
         .from('places')
@@ -61,7 +59,7 @@ export const useAiSuggestionsPanel = (tripId: string, day: number | undefined) =
         category: detail?.category ?? suggestion.category,
         hours: detail?.hours ?? null,
         photo_url: null,
-        google_place_id: suggestion.source === 'google' ? suggestion.id : null,
+        google_place_id: suggestion.id,
         description: detail?.description ?? null,
       }).select('*').single();
 
@@ -73,5 +71,9 @@ export const useAiSuggestionsPanel = (tripId: string, day: number | undefined) =
     }
   };
 
-  return { suggestions, loading, error, category, selectCategory, closePicker, addingId, addSuggestion };
+  return {
+    suggestions, loading, error,
+    query, setQuery, submittedQuery, submitQuery, closePicker,
+    addingId, addSuggestion,
+  };
 };

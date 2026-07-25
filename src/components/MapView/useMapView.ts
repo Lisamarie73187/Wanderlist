@@ -187,7 +187,6 @@ export const useMapView = (
         const popup = new mapboxgl.Popup({ offset: 16, closeButton: false }).setHTML(`
           <div style="font-family:system-ui;padding:4px;">
             <strong style="font-size:14px;">${suggestion.name}</strong>
-            <p style="margin:4px 0 0;font-size:12px;color:#6b7280;">${suggestion.address}</p>
           </div>
         `);
 
@@ -225,14 +224,11 @@ export const useMapView = (
       if (svg) svg.setAttribute('stroke', isSelected ? '#fff' : '#db2777');
     });
 
-    if (selectedSuggestionId) {
-      const marker = suggestionMarkersRef.current.get(selectedSuggestionId);
-      if (marker && !marker.getPopup()?.isOpen()) marker.togglePopup();
-    } else {
-      suggestionMarkersRef.current.forEach((marker) => {
-        if (marker.getPopup()?.isOpen()) marker.togglePopup();
-      });
-    }
+    suggestionMarkersRef.current.forEach((marker, id) => {
+      const isOpen = marker.getPopup()?.isOpen();
+      if (id === selectedSuggestionId && !isOpen) marker.togglePopup();
+      if (id !== selectedSuggestionId && isOpen) marker.togglePopup();
+    });
   }, [selectedSuggestionId]);
 
   // Create the route-lines source + layer once, after the map loads.
@@ -303,14 +299,11 @@ export const useMapView = (
       bubble.style.transform = id === selectedId ? 'rotate(-45deg) scale(1.2)' : 'rotate(-45deg) scale(1)';
     });
 
-    if (selectedId) {
-      const marker = markersRef.current.get(selectedId);
-      if (marker && !marker.getPopup()?.isOpen()) marker.togglePopup();
-    } else {
-      markersRef.current.forEach((marker) => {
-        if (marker.getPopup()?.isOpen()) marker.togglePopup();
-      });
-    }
+    markersRef.current.forEach((marker, id) => {
+      const isOpen = marker.getPopup()?.isOpen();
+      if (id === selectedId && !isOpen) marker.togglePopup();
+      if (id !== selectedId && isOpen) marker.togglePopup();
+    });
   }, [selectedId, places]);
 
   return { containerRef, showRoutes, toggleRoutes: () => setShowRoutes((s) => !s) };

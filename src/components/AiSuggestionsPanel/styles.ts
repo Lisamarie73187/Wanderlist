@@ -55,29 +55,31 @@ export const closeButtonStyle: CSSProperties = {
   display: 'flex',
 };
 
-export const catHintStyle: CSSProperties = {
+export const searchHintStyle: CSSProperties = {
   marginBottom: 'var(--space-3)',
 };
 
-export const catGridStyle: CSSProperties = {
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '6px',
+export const searchRowStyle: CSSProperties = {
+  marginBottom: 'var(--space-3)',
 };
 
-export const catButtonStyle: CSSProperties = {
-  display: 'flex',
-  alignItems: 'center',
-  gap: '10px',
-  padding: '10px 12px',
+export const searchInputStyle: CSSProperties = {
+  flex: 1,
+};
+
+export const searchButtonStyle: CSSProperties = {
+  border: 'none',
+  background: 'var(--color-accent)',
+  color: 'var(--color-on-accent)',
   borderRadius: 'var(--radius-md)',
-  border: '1px solid var(--color-border)',
-  background: 'var(--color-surface)',
-  color: 'var(--color-text)',
-  fontSize: 'var(--font-size-base)',
-  fontWeight: 'var(--weight-medium)',
+  padding: '0 14px',
   cursor: 'pointer',
-  textAlign: 'left',
+  flexShrink: 0,
+};
+
+export const activeQueryStyle: CSSProperties = {
+  marginBottom: 'var(--space-3)',
+  fontStyle: 'italic',
 };
 
 export const getCardStyle = (selected: boolean): CSSProperties => ({
@@ -107,22 +109,6 @@ export const getAddButtonStyle = (adding: boolean): CSSProperties => ({
   cursor: 'pointer',
   opacity: adding ? 0.6 : 1,
   flexShrink: 0,
-});
-
-export const categoryRowStyle: CSSProperties = {
-  flexWrap: 'wrap',
-  marginBottom: 'var(--space-3)',
-};
-
-export const getCategoryPillStyle = (active: boolean): CSSProperties => ({
-  border: active ? '1px solid var(--color-accent)' : '1px solid var(--color-border)',
-  background: active ? 'var(--color-accent)' : 'transparent',
-  color: active ? 'var(--color-on-accent)' : 'var(--color-text)',
-  borderRadius: '999px',
-  padding: '4px 11px',
-  fontSize: 'var(--font-size-xs)',
-  fontWeight: 'var(--weight-medium)',
-  cursor: 'pointer',
 });
 
 export const reasonTextStyle: CSSProperties = {
