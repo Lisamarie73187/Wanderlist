@@ -52,7 +52,7 @@ export function getBadgeOverlayStyle(accentColor: string): React.CSSProperties {
 
 export const photoStyle: React.CSSProperties = {
   width: '100%',
-  height: '160px',
+  height: '110px',
   objectFit: 'cover',
   display: 'block',
 };
@@ -62,7 +62,7 @@ export const photoWrapperStyle: React.CSSProperties = {
 };
 
 export const paddingStyle: React.CSSProperties = {
-  padding: '14px',
+  padding: '10px 14px',
 };
 
 export const titleRowStyle: React.CSSProperties = {
@@ -113,16 +113,16 @@ export const deleteButtonStyle: React.CSSProperties = {
 };
 
 export const addressStyle: React.CSSProperties = {
-  margin: '6px 0 0',
+  margin: '4px 0 0',
   fontSize: '12px',
   color: '#6b7280',
 };
 
 export const descriptionStyle: React.CSSProperties = {
-  margin: '8px 0 0',
+  margin: '6px 0 0',
   fontSize: '13px',
   color: '#374151',
-  lineHeight: '1.5',
+  lineHeight: '1.4',
 };
 
 export function getNotesStyle(accentColor: string): React.CSSProperties {

@@ -5,9 +5,31 @@ import { supabaseAdmin } from '../_lib/supabaseAdmin.js';
 
 const GOOGLE_API_KEY = process.env.GOOGLE_PLACES_API_KEY!;
 const PLACES_BASE = 'https://places.googleapis.com/v1';
+const MAPBOX_TOKEN = (process.env.MAPBOX_TOKEN ?? process.env.VITE_MAPBOX_TOKEN)!;
 
 const CATEGORIES = ['Restaurant', 'Lodging', 'Camping', 'Park', 'Attraction', 'Place'] as const;
 const MAX_SUGGESTIONS = 10;
+const CORRIDOR_SAMPLE_COUNT = 3;
+const CORRIDOR_RADIUS_METERS = 2500;
+
+// Radius + corridor search can fan out to dozens of Google Places calls for a
+// large multi-day trip. Firing them all at once risks the same 429 throttling
+// this codebase already hit once for photo resolves (see MAX_CONCURRENT in
+// src/lib/placesApi.ts) — cap concurrency here too.
+const MAX_CONCURRENT_PLACES_CALLS = 6;
+
+const mapWithConcurrency = async <T, R>(items: T[], limit: number, fn: (item: T) => Promise<R>): Promise<R[]> => {
+  const results: R[] = new Array(items.length);
+  let next = 0;
+  const workers = Array.from({ length: Math.min(limit, items.length) }, async () => {
+    while (next < items.length) {
+      const i = next++;
+      results[i] = await fn(items[i]);
+    }
+  });
+  await Promise.all(workers);
+  return results;
+};
 
 const suggestionSchema = z.object({
   suggestions: z.array(
@@ -22,6 +44,7 @@ interface ExistingPlace {
   name: string;
   category: string | null;
   day: number;
+  orderIndex: number;
   coordinates: [number, number];
 }
 
@@ -32,6 +55,7 @@ interface Candidate {
   coordinates: [number, number];
   category: string;
   rating?: number;
+  viaRoute?: boolean;
 }
 
 const CATEGORY_MAP: Record<string, string> = {
@@ -59,7 +83,13 @@ const mapCategory = (primaryType?: string): string => {
   return 'Place';
 };
 
-const searchNearby = async (lng: number, lat: number, category?: string): Promise<Candidate[]> => {
+const searchNearby = async (
+  lng: number,
+  lat: number,
+  category?: string,
+  radius = 8000,
+  viaRoute = false,
+): Promise<Candidate[]> => {
   const r = await fetch(`${PLACES_BASE}/places:searchNearby`, {
     method: 'POST',
     headers: {
@@ -69,7 +99,7 @@ const searchNearby = async (lng: number, lat: number, category?: string): Promis
     },
     body: JSON.stringify({
       locationRestriction: {
-        circle: { center: { latitude: lat, longitude: lng }, radius: 8000 },
+        circle: { center: { latitude: lat, longitude: lng }, radius },
       },
       maxResultCount: 10,
       ...(category && category !== 'Place' ? { includedTypes: typesForCategory(category) } : {}),
@@ -88,8 +118,33 @@ const searchNearby = async (lng: number, lat: number, category?: string): Promis
       coordinates: [loc.longitude, loc.latitude] as [number, number],
       category: mapCategory(primaryType?.text),
       rating: p.rating as number | undefined,
+      viaRoute,
     };
   });
+};
+
+const fetchRouteGeometry = async (
+  from: [number, number],
+  to: [number, number],
+): Promise<[number, number][] | null> => {
+  const coords = `${from.join(',')};${to.join(',')}`;
+  const url = `https://api.mapbox.com/directions/v5/mapbox/driving/${coords}?overview=full&geometries=geojson&access_token=${MAPBOX_TOKEN}`;
+
+  try {
+    const r = await fetch(url);
+    if (!r.ok) return null;
+    const data = await r.json();
+    const coordinates = data?.routes?.[0]?.geometry?.coordinates as [number, number][] | undefined;
+    return coordinates ?? null;
+  } catch {
+    return null;
+  }
+};
+
+const sampleAlongRoute = (coordinates: [number, number][], count: number): [number, number][] => {
+  if (coordinates.length <= count) return coordinates;
+  const step = coordinates.length / (count + 1);
+  return Array.from({ length: count }, (_, i) => coordinates[Math.round(step * (i + 1))]);
 };
 
 const typesForCategory = (category: string): string[] => {
@@ -141,7 +196,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   let placesQuery = supabaseAdmin
     .from('places')
-    .select('name, category, day, lng, lat')
+    .select('name, category, day, order_index, lng, lat')
     .eq('trip_id', tripId);
   if (day !== undefined) placesQuery = placesQuery.eq('day', day);
 
@@ -152,6 +207,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     name: p.name,
     category: p.category,
     day: p.day,
+    orderIndex: p.order_index,
     coordinates: [p.lng, p.lat],
   }));
 
@@ -160,9 +216,31 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   try {
-    const candidateLists = await Promise.all(
-      existingPlaces.map((p) => searchNearby(p.coordinates[0], p.coordinates[1], category)),
+    const days = Array.from(new Set(existingPlaces.map((p) => p.day)));
+    const legs = days.flatMap((d) => {
+      const dayPlaces = existingPlaces.filter((p) => p.day === d).sort((a, b) => a.orderIndex - b.orderIndex);
+      return dayPlaces.slice(1).map((to, i) => [dayPlaces[i], to] as const);
+    });
+
+    // Same concurrency limiter is shared across route-geometry fetches and every
+    // Places call below it triggers, so the total number of in-flight requests
+    // (radius + corridor) is capped, not just each phase independently.
+    const routeGeometries = await mapWithConcurrency(legs, MAX_CONCURRENT_PLACES_CALLS, ([from, to]) =>
+      fetchRouteGeometry(from.coordinates, to.coordinates),
     );
+
+    const searchJobs: Array<() => Promise<Candidate[]>> = [
+      ...existingPlaces.map((p) => () => searchNearby(p.coordinates[0], p.coordinates[1], category)),
+      ...routeGeometries.flatMap((geometry) => {
+        if (!geometry) return [];
+        return sampleAlongRoute(geometry, CORRIDOR_SAMPLE_COUNT).map(
+          ([lng, lat]) => () => searchNearby(lng, lat, category, CORRIDOR_RADIUS_METERS, true),
+        );
+      }),
+    ];
+
+    const candidateLists = await mapWithConcurrency(searchJobs, MAX_CONCURRENT_PLACES_CALLS, (job) => job());
+
     const seen = new Set<string>();
     const candidates = candidateLists.flat().filter((c) => {
       if (seen.has(c.googlePlaceId)) return false;
@@ -180,10 +258,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       prompt: `You are helping plan a trip. Here are the places already on the itinerary:
 ${existingPlaces.map((p) => `- ${p.name} (${p.category ?? 'Place'}, Day ${p.day})`).join('\n')}
 
-Here are nearby candidate places found via Google Places${category ? ` filtered to category "${category}"` : ''}:
-${candidates.map((c) => `- ${c.name} | ${c.category} | ${c.address} | googlePlaceId: ${c.googlePlaceId} | coordinates: [${c.coordinates[0]}, ${c.coordinates[1]}]${c.rating ? ` | rating: ${c.rating}` : ''}`).join('\n')}
+Here are nearby candidate places found via Google Places${category ? ` filtered to category "${category}"` : ''}. Candidates marked "on route" sit along the driving path between two consecutive stops on the same day, so adding them costs little to no detour — prefer those when they're a good fit:
+${candidates.map((c) => `- ${c.name} | ${c.category} | ${c.address} | googlePlaceId: ${c.googlePlaceId} | coordinates: [${c.coordinates[0]}, ${c.coordinates[1]}]${c.rating ? ` | rating: ${c.rating}` : ''}${c.viaRoute ? ' | on route' : ''}`).join('\n')}
 
-Pick the best ${MAX_SUGGESTIONS} candidates that would genuinely complement this itinerary. Avoid duplicates of existing places. For each, return its exact googlePlaceId from the list above and a one-sentence reason it fits. Only return googlePlaceIds that appear in the candidate list.`,
+Pick the best ${MAX_SUGGESTIONS} candidates that would genuinely complement this itinerary. Avoid duplicates of existing places. For each, return its exact googlePlaceId from the list above and a one-sentence reason it fits — mention if it's conveniently on the way when that's the case. Only return googlePlaceIds that appear in the candidate list.`,
     });
 
     const candidatesById = new Map(candidates.map((c) => [c.googlePlaceId, c]));

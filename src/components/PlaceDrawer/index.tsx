@@ -8,7 +8,7 @@ import { DAY_COLORS, CATEGORY_COLORS } from './styles';
 import {
   backdropStyle, drawerStyle, dragHandleWrapStyle, dragHandleBarStyle,
   buttonRowStyle, editButtonStyle, closeButtonStyle,
-  photoStyle, bodyStyle, badgeRowStyle,
+  photoWrapStyle, photoStyle, bodyStyle, badgeRowStyle,
   getCategoryBadgeStyle, getDayBadgeStyle,
   namStyle, ratingRowStyle, addressStyle,
   descriptionStyle, getNotesStyle,
@@ -99,7 +99,9 @@ export function PlaceDrawer({
           <button onClick={onClose} style={closeButtonStyle} aria-label="Close"><Icon icon={X} size="md" /></button>
         </div>
 
-        <PlaceImage place={place} style={photoStyle} />
+        <div style={photoWrapStyle}>
+          <PlaceImage place={place} style={photoStyle} />
+        </div>
 
         <div style={bodyStyle}>
           <div style={badgeRowStyle}>
