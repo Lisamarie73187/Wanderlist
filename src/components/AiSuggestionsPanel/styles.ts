@@ -80,12 +80,22 @@ export const catButtonStyle: CSSProperties = {
   textAlign: 'left',
 };
 
-export const cardStyle: CSSProperties = {
-  border: '1px solid var(--color-border)',
-};
+export const getCardStyle = (selected: boolean): CSSProperties => ({
+  border: `1px solid ${selected ? 'var(--color-accent)' : 'var(--color-border)'}`,
+  cursor: 'pointer',
+});
 
 export const cardBodyStyle: CSSProperties = {
   flex: 1,
+};
+
+export const websiteLinkStyle: CSSProperties = {
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: '4px',
+  marginTop: '4px',
+  color: 'var(--color-accent)',
+  textDecoration: 'none',
 };
 
 export const getAddButtonStyle = (adding: boolean): CSSProperties => ({

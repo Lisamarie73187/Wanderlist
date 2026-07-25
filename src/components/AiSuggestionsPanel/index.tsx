@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Sparkles, Plus, X, Utensils, BedDouble, Tent, Trees, Landmark } from 'lucide-react';
+import { Sparkles, Plus, X, Utensils, BedDouble, Tent, Trees, Landmark, Globe } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { Text, Row, Stack, Card, Icon } from '../ui';
 import type { AiSuggestionsPanelProps } from './types';
@@ -14,7 +14,9 @@ const CATEGORY_ICONS: Record<(typeof SUGGESTION_CATEGORIES)[number], LucideIcon>
   Attraction: Landmark,
 };
 
-export function AiSuggestionsPanel({ tripId, userId, day, onClose, onAdded, onSuggestionsChange }: AiSuggestionsPanelProps) {
+export function AiSuggestionsPanel({
+  tripId, userId, day, selectedSuggestionId, onSelectSuggestion, onClose, onAdded, onSuggestionsChange,
+}: AiSuggestionsPanelProps) {
   const { suggestions, loading, error, category, selectCategory, closePicker, addingId, addSuggestion } =
     useAiSuggestionsPanel(tripId, day);
 
@@ -92,18 +94,37 @@ export function AiSuggestionsPanel({ tripId, userId, day, onClose, onAdded, onSu
                 </Text>
                 <Stack gap={2}>
                   {suggestions.map((s) => (
-                    <Card key={s.googlePlaceId} tone="sunken" radius="lg" padding="sm" elevation="none" style={styles.cardStyle}>
+                    <Card
+                      key={s.id}
+                      tone="sunken"
+                      radius="lg"
+                      padding="sm"
+                      elevation="none"
+                      style={styles.getCardStyle(selectedSuggestionId === s.id)}
+                      onClick={() => onSelectSuggestion(selectedSuggestionId === s.id ? null : s.id)}
+                    >
                       <Row justify="between" align="start">
                         <Stack gap={0} style={styles.cardBodyStyle}>
                           <Text as="span" variant="body" weight="semibold">{s.name}</Text>
                           <Text as="span" variant="caption" tone="muted">{s.category} · {s.address}</Text>
                           <Text as="p" variant="caption" tone="muted" style={styles.reasonTextStyle}>{s.reason}</Text>
+                          {s.website && (
+                            <a
+                              href={s.website}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={(e) => e.stopPropagation()}
+                              style={styles.websiteLinkStyle}
+                            >
+                              <Icon icon={Globe} size="sm" /> <Text as="span" variant="caption">Website</Text>
+                            </a>
+                          )}
                         </Stack>
                         <button
-                          onClick={() => handleAdd(s)}
-                          disabled={addingId === s.googlePlaceId}
+                          onClick={(e) => { e.stopPropagation(); handleAdd(s); }}
+                          disabled={addingId === s.id}
                           aria-label={`Add ${s.name}`}
-                          style={styles.getAddButtonStyle(addingId === s.googlePlaceId)}
+                          style={styles.getAddButtonStyle(addingId === s.id)}
                         >
                           <Icon icon={Plus} size="sm" />
                         </button>

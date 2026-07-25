@@ -26,10 +26,14 @@ export const useAiSuggestionsPanel = (tripId: string, day: number | undefined) =
     suggestion: Suggestion,
     userId: string,
   ): Promise<Place | { error: string }> => {
-    setAddingId(suggestion.googlePlaceId);
+    setAddingId(suggestion.id);
     try {
       const targetDay = suggestion.day ?? day ?? 1;
-      const detail = await getPlaceDetail(suggestion.googlePlaceId).catch(() => null);
+      // Only Google-sourced suggestions have a Google Place ID to enrich from;
+      // RIDB suggestions use their own fields as-is, nothing to look up.
+      const detail = suggestion.source === 'google'
+        ? await getPlaceDetail(suggestion.id).catch(() => null)
+        : null;
 
       const { data: last } = await supabase
         .from('places')
@@ -50,19 +54,19 @@ export const useAiSuggestionsPanel = (tripId: string, day: number | undefined) =
         address: detail?.address ?? suggestion.address,
         lng: (detail?.coordinates ?? suggestion.coordinates)[0],
         lat: (detail?.coordinates ?? suggestion.coordinates)[1],
-        website: detail?.website ?? null,
+        website: detail?.website ?? suggestion.website ?? null,
         phone: detail?.phone ?? null,
         rating: detail?.rating ?? null,
         review_count: detail?.reviewCount ?? null,
         category: detail?.category ?? suggestion.category,
         hours: detail?.hours ?? null,
         photo_url: null,
-        google_place_id: suggestion.googlePlaceId,
+        google_place_id: suggestion.source === 'google' ? suggestion.id : null,
         description: detail?.description ?? null,
       }).select('*').single();
 
       if (insertErr || !newRow) return { error: 'Failed to add place' };
-      dismiss(suggestion.googlePlaceId);
+      dismiss(suggestion.id);
       return rowToPlace(newRow as Record<string, unknown>);
     } finally {
       setAddingId(null);

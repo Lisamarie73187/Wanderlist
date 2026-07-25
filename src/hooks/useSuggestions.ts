@@ -2,13 +2,15 @@ import { useRef, useState } from 'react';
 import { supabase } from '../lib/supabase';
 
 export interface Suggestion {
+  id: string;
+  source: 'google' | 'ridb';
   category: string;
   name: string;
   address: string;
   coordinates: [number, number];
-  googlePlaceId: string;
   reason: string;
   day?: number;
+  website?: string;
 }
 
 interface FetchOptions {
@@ -58,8 +60,8 @@ export const useSuggestions = () => {
     }
   };
 
-  const dismiss = (googlePlaceId: string) => {
-    setSuggestions((prev) => prev.filter((s) => s.googlePlaceId !== googlePlaceId));
+  const dismiss = (id: string) => {
+    setSuggestions((prev) => prev.filter((s) => s.id !== id));
   };
 
   const reset = () => {

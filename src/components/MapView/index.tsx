@@ -13,10 +13,14 @@ export function MapView({
   tripId, userId, suggestDay = null, onOpenSuggestions, onCloseSuggestions, onSuggestionAdded,
 }: MapViewProps) {
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
-  const { containerRef, showRoutes, toggleRoutes } = useMapView(places, selectedId, onSelect, visible, suggestions);
+  const [selectedSuggestionId, setSelectedSuggestionId] = useState<string | null>(null);
+  const { containerRef, showRoutes, toggleRoutes } = useMapView(
+    places, selectedId, onSelect, visible, suggestions, selectedSuggestionId, setSelectedSuggestionId,
+  );
 
   const handleClose = () => {
     setSuggestions([]);
+    setSelectedSuggestionId(null);
     onCloseSuggestions?.();
   };
 
@@ -49,6 +53,8 @@ export function MapView({
           tripId={tripId}
           userId={userId}
           day={suggestDay === 'trip' ? undefined : suggestDay}
+          selectedSuggestionId={selectedSuggestionId}
+          onSelectSuggestion={setSelectedSuggestionId}
           onClose={handleClose}
           onAdded={onSuggestionAdded}
           onSuggestionsChange={setSuggestions}

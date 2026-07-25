@@ -49,6 +49,8 @@ export const useMapView = (
   onSelect: (place: Place) => void,
   visible: boolean,
   suggestions: Suggestion[] = [],
+  selectedSuggestionId: string | null = null,
+  onSelectSuggestion?: (id: string | null) => void,
 ) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);
@@ -170,13 +172,17 @@ export const useMapView = (
 
       suggestions.forEach((suggestion) => {
         const el = document.createElement('div');
-        el.style.cssText = `
-          width:22px;height:22px;border-radius:50%;cursor:pointer;
+        el.style.cssText = `width:22px;height:22px;cursor:pointer;`;
+
+        const bubble = document.createElement('div');
+        bubble.style.cssText = `
+          width:22px;height:22px;border-radius:50%;
           background:#fff;border:2.5px solid #db2777;
           box-shadow:0 2px 8px rgba(0,0,0,0.25);
           display:flex;align-items:center;justify-content:center;
         `;
-        el.innerHTML = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#db2777" stroke-width="3"><path d="M12 5v14M5 12h14"/></svg>';
+        bubble.innerHTML = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#db2777" stroke-width="3"><path d="M12 5v14M5 12h14"/></svg>';
+        el.appendChild(bubble);
 
         const popup = new mapboxgl.Popup({ offset: 16, closeButton: false }).setHTML(`
           <div style="font-family:system-ui;padding:4px;">
@@ -190,7 +196,11 @@ export const useMapView = (
           .setPopup(popup)
           .addTo(map);
 
-        suggestionMarkersRef.current.set(suggestion.googlePlaceId, marker);
+        el.addEventListener('click', () => {
+          onSelectSuggestion?.(suggestion.id === selectedSuggestionId ? null : suggestion.id);
+        });
+
+        suggestionMarkersRef.current.set(suggestion.id, marker);
       });
     };
 
@@ -199,7 +209,31 @@ export const useMapView = (
     } else {
       map.once('places-ready', addSuggestionMarkers);
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [suggestions]);
+
+  // Highlight the selected suggestion pin — no camera movement, matching
+  // regular place selection.
+  useEffect(() => {
+    suggestionMarkersRef.current.forEach((marker, id) => {
+      const bubble = marker.getElement().firstElementChild as HTMLElement | null;
+      if (!bubble) return;
+      const isSelected = id === selectedSuggestionId;
+      bubble.style.background = isSelected ? '#db2777' : '#fff';
+      bubble.style.transform = isSelected ? 'scale(1.25)' : 'scale(1)';
+      const svg = bubble.querySelector('svg');
+      if (svg) svg.setAttribute('stroke', isSelected ? '#fff' : '#db2777');
+    });
+
+    if (selectedSuggestionId) {
+      const marker = suggestionMarkersRef.current.get(selectedSuggestionId);
+      if (marker && !marker.getPopup()?.isOpen()) marker.togglePopup();
+    } else {
+      suggestionMarkersRef.current.forEach((marker) => {
+        if (marker.getPopup()?.isOpen()) marker.togglePopup();
+      });
+    }
+  }, [selectedSuggestionId]);
 
   // Create the route-lines source + layer once, after the map loads.
   useEffect(() => {
