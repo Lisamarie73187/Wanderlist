@@ -2,12 +2,11 @@ import type { CSSProperties } from 'react';
 
 export const panelStyle: CSSProperties = {
   position: 'absolute',
-  top: '62px',
-  left: '50%',
-  transform: 'translateX(-50%)',
-  width: '560px',
+  top: '86px',
+  right: '12px',
+  width: '420px',
   maxWidth: 'calc(100% - 24px)',
-  maxHeight: 'calc(100% - 88px)',
+  maxHeight: 'calc(100% - 100px)',
   background: 'var(--color-surface)',
   borderRadius: 'var(--radius-lg)',
   boxShadow: 'var(--shadow-lg)',
@@ -72,46 +71,15 @@ export const exploreHintStyle: CSSProperties = {
   marginBottom: 'var(--space-3)',
 };
 
-export const exploreRowWrapStyle: CSSProperties = {
-  position: 'relative',
+export const exploreGridStyle: CSSProperties = {
+  display: 'grid',
+  gridTemplateColumns: 'repeat(2, 1fr)',
+  gap: '12px',
   marginBottom: 'var(--space-4)',
 };
 
-export const exploreRowStyle: CSSProperties = {
-  display: 'flex',
-  gap: '12px',
-  overflowX: 'auto',
-  paddingBottom: 'var(--space-1)',
-};
-
-export const exploreScrollHintStyle: CSSProperties = {
-  position: 'absolute',
-  top: 0,
-  right: 0,
-  bottom: 'var(--space-1)',
-  width: '40px',
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'flex-end',
-  background: 'linear-gradient(to right, transparent, var(--color-surface) 70%)',
-  pointerEvents: 'none',
-};
-
-export const exploreScrollHintIconStyle: CSSProperties = {
-  color: 'var(--color-accent)',
-  background: 'var(--color-surface)',
-  borderRadius: '999px',
-  boxShadow: 'var(--shadow-sm)',
-  width: '22px',
-  height: '22px',
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-};
-
 export const exploreCardStyle: CSSProperties = {
-  flexShrink: 0,
-  width: '210px',
+  width: '100%',
   cursor: 'pointer',
   border: 'none',
   background: 'none',
@@ -120,8 +88,8 @@ export const exploreCardStyle: CSSProperties = {
 };
 
 export const exploreCardPhotoStyle: CSSProperties = {
-  width: '210px',
-  height: '160px',
+  width: '100%',
+  height: '110px',
   objectFit: 'cover',
   borderRadius: 'var(--radius-md)',
   display: 'block',
