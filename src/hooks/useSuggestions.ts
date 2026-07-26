@@ -25,6 +25,13 @@ const getToken = async () => {
   return session?.access_token;
 };
 
+// Categories are generated from the trip's destination, which doesn't change
+// between panel opens — cache per trip/day for the browser session so
+// reopening the panel doesn't re-run the LLM call + per-category photo
+// searches every time.
+const categoriesCache = new Map<string, ExploreCategory[]>();
+const categoryCacheKey = (tripId: string, day?: number) => `${tripId}:${day ?? 'trip'}`;
+
 const postJson = async <T>(url: string, body: Record<string, unknown>): Promise<{ data?: T; error?: string }> => {
   const token = await getToken();
   const res = await fetch(url, {
@@ -86,6 +93,13 @@ export const useSuggestions = () => {
   };
 
   const fetchCategories = async (tripId: string, day?: number) => {
+    const cacheKey = categoryCacheKey(tripId, day);
+    const cached = categoriesCache.get(cacheKey);
+    if (cached) {
+      setCategories(cached);
+      return;
+    }
+
     const requestId = ++latestCategoriesRequestId.current;
     setCategoriesLoading(true);
 
@@ -94,7 +108,9 @@ export const useSuggestions = () => {
     );
     if (requestId !== latestCategoriesRequestId.current) return;
 
-    setCategories(data?.categories ?? []);
+    const categories = data?.categories ?? [];
+    if (categories.length > 0) categoriesCache.set(cacheKey, categories);
+    setCategories(categories);
     setCategoriesLoading(false);
   };
 

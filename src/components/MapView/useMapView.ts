@@ -57,6 +57,7 @@ export const useMapView = (
   const markersRef = useRef<Map<string, mapboxgl.Marker>>(new Map());
   const suggestionMarkersRef = useRef<Map<string, mapboxgl.Marker>>(new Map());
   const mapReadyRef = useRef(false);
+  const hasFitBoundsRef = useRef(false);
   const [showRoutes, setShowRoutes] = useState(false);
   const routes = useRouteLines(places, showRoutes);
 
@@ -141,12 +142,15 @@ export const useMapView = (
         markersRef.current.set(place.id, marker);
       });
 
-      if (places.length > 1) {
+      // Only auto-fit the camera once, on first load — adding/moving/editing
+      // a place afterward shouldn't reset whatever zoom/pan the user set.
+      if (!hasFitBoundsRef.current && places.length > 1) {
         const bounds = places.reduce(
           (b, p) => b.extend(p.coordinates as mapboxgl.LngLatLike),
           new mapboxgl.LngLatBounds(places[0].coordinates, places[0].coordinates),
         );
         map.fitBounds(bounds, { padding: 60 });
+        hasFitBoundsRef.current = true;
       }
     };
 
