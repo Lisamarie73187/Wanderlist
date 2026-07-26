@@ -2,11 +2,11 @@ import type { CSSProperties } from 'react';
 
 export const panelStyle: CSSProperties = {
   position: 'absolute',
-  top: '86px',
+  top: '62px',
   right: '12px',
   width: '420px',
   maxWidth: 'calc(100% - 24px)',
-  maxHeight: 'calc(100% - 100px)',
+  maxHeight: 'calc(100% - 76px)',
   background: 'var(--color-surface)',
   borderRadius: 'var(--radius-lg)',
   boxShadow: 'var(--shadow-lg)',

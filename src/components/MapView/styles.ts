@@ -29,8 +29,8 @@ export const containerStyle: React.CSSProperties = {
 
 const routeToggleButtonBaseStyle: React.CSSProperties = {
   position: 'absolute',
-  bottom: 68,
-  right: 12,
+  top: 12,
+  left: 12,
   zIndex: 1,
   height: 44,
   padding: '0 16px',
@@ -55,7 +55,7 @@ export function getRouteToggleButtonStyle(active: boolean): React.CSSProperties 
 
 export const suggestButtonStyle: React.CSSProperties = {
   position: 'absolute',
-  bottom: 12,
+  top: 12,
   right: 12,
   zIndex: 1,
   height: 44,

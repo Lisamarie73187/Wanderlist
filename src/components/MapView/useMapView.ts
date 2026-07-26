@@ -74,7 +74,7 @@ export const useMapView = (
       zoom: places.length > 0 ? 13 : 4,
     });
 
-    map.addControl(new mapboxgl.NavigationControl(), 'top-right');
+    map.addControl(new mapboxgl.NavigationControl(), 'bottom-right');
     mapRef.current = map;
 
     map.on('load', () => {
