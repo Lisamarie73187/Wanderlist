@@ -41,11 +41,11 @@ export function MapView({
         <button
           type="button"
           onClick={onOpenSuggestions}
-          aria-label="AI Suggestions"
+          aria-label="Add Places"
           style={styles.suggestButtonStyle}
         >
           <Icon icon={Sparkles} size="lg" />
-          AI Suggestions
+          Add Places
         </button>
       )}
       {suggestDay !== null && tripId && userId && onSuggestionAdded && (

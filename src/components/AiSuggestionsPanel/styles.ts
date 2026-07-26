@@ -3,8 +3,10 @@ import type { CSSProperties } from 'react';
 export const panelStyle: CSSProperties = {
   position: 'absolute',
   top: '62px',
-  right: '12px',
-  width: '320px',
+  left: '50%',
+  transform: 'translateX(-50%)',
+  width: '380px',
+  maxWidth: 'calc(100% - 24px)',
   maxHeight: 'calc(100% - 76px)',
   background: 'var(--color-surface)',
   borderRadius: 'var(--radius-lg)',
@@ -53,6 +55,70 @@ export const closeButtonStyle: CSSProperties = {
   cursor: 'pointer',
   padding: '2px',
   display: 'flex',
+};
+
+export const backButtonStyle: CSSProperties = {
+  border: 'none',
+  background: 'none',
+  color: 'var(--color-text)',
+  cursor: 'pointer',
+  padding: '2px',
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: '4px',
+};
+
+export const exploreHintStyle: CSSProperties = {
+  marginBottom: 'var(--space-2)',
+};
+
+export const exploreRowStyle: CSSProperties = {
+  display: 'flex',
+  gap: '10px',
+  overflowX: 'auto',
+  paddingBottom: 'var(--space-1)',
+  marginBottom: 'var(--space-4)',
+};
+
+export const exploreCardStyle: CSSProperties = {
+  flexShrink: 0,
+  width: '128px',
+  cursor: 'pointer',
+  border: 'none',
+  background: 'none',
+  padding: 0,
+  textAlign: 'left',
+};
+
+export const exploreCardPhotoStyle: CSSProperties = {
+  width: '128px',
+  height: '96px',
+  objectFit: 'cover',
+  borderRadius: 'var(--radius-md)',
+  display: 'block',
+  background: 'var(--color-surface-sunken)',
+};
+
+export const exploreCardPhotoPlaceholderStyle: CSSProperties = {
+  ...exploreCardPhotoStyle,
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  color: 'var(--color-text-subtle)',
+};
+
+export const exploreCardLabelStyle: CSSProperties = {
+  marginTop: '6px',
+  display: 'block',
+};
+
+export const resultPhotoStyle: CSSProperties = {
+  width: '64px',
+  height: '64px',
+  objectFit: 'cover',
+  borderRadius: 'var(--radius-md)',
+  flexShrink: 0,
+  background: 'var(--color-surface-sunken)',
 };
 
 export const searchHintStyle: CSSProperties = {

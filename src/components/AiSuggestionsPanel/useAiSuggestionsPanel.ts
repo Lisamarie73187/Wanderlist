@@ -1,24 +1,52 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { rowToPlace } from '../../hooks/useTrip';
 import { getPlaceDetail } from '../../lib/placesApi';
 import { useSuggestions, type Suggestion } from '../../hooks/useSuggestions';
 import type { Place } from '../../types';
 
+export type PanelView = 'explore' | 'category' | 'search-results';
+
 export const useAiSuggestionsPanel = (tripId: string, day: number | undefined) => {
-  const { suggestions, loading, error, fetchSuggestions, dismiss, reset } = useSuggestions();
+  const {
+    suggestions, loading, error, fetchSuggestions, browseCategory, dismiss, reset,
+    categories, categoriesLoading, fetchCategories,
+  } = useSuggestions();
+
+  const [view, setView] = useState<PanelView>('explore');
+  const [activeCategoryLabel, setActiveCategoryLabel] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [submittedQuery, setSubmittedQuery] = useState<string | null>(null);
   const [addingId, setAddingId] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetchCategories(tripId, day);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tripId, day]);
 
   const submitQuery = () => {
     const trimmed = query.trim();
     if (!trimmed) return;
     setSubmittedQuery(trimmed);
+    setView('search-results');
     fetchSuggestions(tripId, { day, query: trimmed });
   };
 
+  const selectCategory = (label: string, categoryQuery: string) => {
+    setActiveCategoryLabel(label);
+    setView('category');
+    browseCategory(tripId, categoryQuery, day);
+  };
+
+  const backToExplore = () => {
+    setView('explore');
+    setActiveCategoryLabel(null);
+    reset();
+  };
+
   const closePicker = () => {
+    setView('explore');
+    setActiveCategoryLabel(null);
     setQuery('');
     setSubmittedQuery(null);
     reset();
@@ -60,7 +88,7 @@ export const useAiSuggestionsPanel = (tripId: string, day: number | undefined) =
         hours: detail?.hours ?? null,
         photo_url: null,
         google_place_id: suggestion.id,
-        description: detail?.description ?? null,
+        description: detail?.description ?? suggestion.description ?? null,
       }).select('*').single();
 
       if (insertErr || !newRow) return { error: 'Failed to add place' };
@@ -72,6 +100,8 @@ export const useAiSuggestionsPanel = (tripId: string, day: number | undefined) =
   };
 
   return {
+    view, activeCategoryLabel, selectCategory, backToExplore,
+    categories, categoriesLoading,
     suggestions, loading, error,
     query, setQuery, submittedQuery, submitQuery, closePicker,
     addingId, addSuggestion,

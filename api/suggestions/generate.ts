@@ -2,6 +2,7 @@ import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { generateObject } from 'ai';
 import { z } from 'zod';
 import { supabaseAdmin } from '../_lib/supabaseAdmin.js';
+import { checkTripAccess, isTripAccessError } from '../_lib/tripAccess.js';
 
 const GOOGLE_API_KEY = process.env.GOOGLE_PLACES_API_KEY!;
 const PLACES_BASE = 'https://places.googleapis.com/v1';
@@ -104,12 +105,6 @@ const centroid = (places: ExistingPlace[]): [number, number] => {
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'POST') return res.status(405).end();
 
-  const jwt = req.headers.authorization?.replace('Bearer ', '');
-  if (!jwt) return res.status(401).json({ error: 'Unauthorized' });
-
-  const { data: { user: caller }, error: authErr } = await supabaseAdmin.auth.getUser(jwt);
-  if (authErr || !caller) return res.status(401).json({ error: 'Unauthorized' });
-
   const { tripId, query, day } = req.body as { tripId?: string; query?: string; day?: number };
   if (!tripId) return res.status(400).json({ error: 'tripId required' });
   if (!query || !query.trim()) return res.status(400).json({ error: 'query required' });
@@ -117,23 +112,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(400).json({ error: 'Invalid day' });
   }
 
-  const { data: trip } = await supabaseAdmin
-    .from('trips')
-    .select('user_id')
-    .eq('id', tripId)
-    .single();
-  if (!trip) return res.status(404).json({ error: 'Trip not found' });
-
-  const { data: collaborator } = await supabaseAdmin
-    .from('trip_collaborators')
-    .select('user_id')
-    .eq('trip_id', tripId)
-    .eq('user_id', caller.id)
-    .maybeSingle();
-
-  if (trip.user_id !== caller.id && !collaborator) {
-    return res.status(403).json({ error: 'You do not have access to this trip' });
-  }
+  const access = await checkTripAccess(req, tripId);
+  if (isTripAccessError(access)) return res.status(access.status).json({ error: access.error });
 
   let placesQuery = supabaseAdmin
     .from('places')

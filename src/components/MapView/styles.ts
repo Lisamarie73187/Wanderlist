@@ -56,7 +56,8 @@ export function getRouteToggleButtonStyle(active: boolean): React.CSSProperties 
 export const suggestButtonStyle: React.CSSProperties = {
   position: 'absolute',
   top: 12,
-  right: 58,
+  left: '50%',
+  transform: 'translateX(-50%)',
   zIndex: 1,
   height: 44,
   padding: '0 16px',
