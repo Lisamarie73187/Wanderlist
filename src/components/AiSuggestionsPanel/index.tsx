@@ -64,7 +64,7 @@ export function AiSuggestionsPanel({
       <div style={styles.bodyStyle}>
         {view === 'explore' && (
           <>
-            <Text variant="caption" tone="muted" style={styles.exploreHintStyle}>
+            <Text variant="subheading" weight="semibold" style={styles.exploreHintStyle}>
               Explore
             </Text>
             <div style={styles.exploreRowWrapStyle}>

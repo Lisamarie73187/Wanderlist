@@ -69,7 +69,7 @@ export const backButtonStyle: CSSProperties = {
 };
 
 export const exploreHintStyle: CSSProperties = {
-  marginBottom: 'var(--space-2)',
+  marginBottom: 'var(--space-3)',
 };
 
 export const exploreRowWrapStyle: CSSProperties = {
@@ -111,7 +111,7 @@ export const exploreScrollHintIconStyle: CSSProperties = {
 
 export const exploreCardStyle: CSSProperties = {
   flexShrink: 0,
-  width: '160px',
+  width: '210px',
   cursor: 'pointer',
   border: 'none',
   background: 'none',
@@ -120,8 +120,8 @@ export const exploreCardStyle: CSSProperties = {
 };
 
 export const exploreCardPhotoStyle: CSSProperties = {
-  width: '160px',
-  height: '120px',
+  width: '210px',
+  height: '160px',
   objectFit: 'cover',
   borderRadius: 'var(--radius-md)',
   display: 'block',
@@ -137,8 +137,9 @@ export const exploreCardPhotoPlaceholderStyle: CSSProperties = {
 };
 
 export const exploreCardLabelStyle: CSSProperties = {
-  marginTop: '6px',
+  marginTop: '8px',
   display: 'block',
+  fontSize: 'var(--font-size-base)',
 };
 
 export const resultPhotoStyle: CSSProperties = {
