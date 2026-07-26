@@ -5,9 +5,9 @@ export const panelStyle: CSSProperties = {
   top: '62px',
   left: '50%',
   transform: 'translateX(-50%)',
-  width: '380px',
+  width: '560px',
   maxWidth: 'calc(100% - 24px)',
-  maxHeight: 'calc(100% - 76px)',
+  maxHeight: 'calc(100% - 88px)',
   background: 'var(--color-surface)',
   borderRadius: 'var(--radius-lg)',
   boxShadow: 'var(--shadow-lg)',
@@ -72,17 +72,46 @@ export const exploreHintStyle: CSSProperties = {
   marginBottom: 'var(--space-2)',
 };
 
+export const exploreRowWrapStyle: CSSProperties = {
+  position: 'relative',
+  marginBottom: 'var(--space-4)',
+};
+
 export const exploreRowStyle: CSSProperties = {
   display: 'flex',
-  gap: '10px',
+  gap: '12px',
   overflowX: 'auto',
   paddingBottom: 'var(--space-1)',
-  marginBottom: 'var(--space-4)',
+};
+
+export const exploreScrollHintStyle: CSSProperties = {
+  position: 'absolute',
+  top: 0,
+  right: 0,
+  bottom: 'var(--space-1)',
+  width: '40px',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'flex-end',
+  background: 'linear-gradient(to right, transparent, var(--color-surface) 70%)',
+  pointerEvents: 'none',
+};
+
+export const exploreScrollHintIconStyle: CSSProperties = {
+  color: 'var(--color-accent)',
+  background: 'var(--color-surface)',
+  borderRadius: '999px',
+  boxShadow: 'var(--shadow-sm)',
+  width: '22px',
+  height: '22px',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
 };
 
 export const exploreCardStyle: CSSProperties = {
   flexShrink: 0,
-  width: '128px',
+  width: '160px',
   cursor: 'pointer',
   border: 'none',
   background: 'none',
@@ -91,8 +120,8 @@ export const exploreCardStyle: CSSProperties = {
 };
 
 export const exploreCardPhotoStyle: CSSProperties = {
-  width: '128px',
-  height: '96px',
+  width: '160px',
+  height: '120px',
   objectFit: 'cover',
   borderRadius: 'var(--radius-md)',
   display: 'block',
@@ -113,8 +142,8 @@ export const exploreCardLabelStyle: CSSProperties = {
 };
 
 export const resultPhotoStyle: CSSProperties = {
-  width: '64px',
-  height: '64px',
+  width: '84px',
+  height: '84px',
   objectFit: 'cover',
   borderRadius: 'var(--radius-md)',
   flexShrink: 0,

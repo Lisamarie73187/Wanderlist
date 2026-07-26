@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Sparkles, Plus, X, Search, Globe, ChevronLeft, Image as ImageIcon } from 'lucide-react';
+import { Sparkles, Plus, X, Search, Globe, ChevronLeft, ChevronRight, Image as ImageIcon } from 'lucide-react';
 import { Text, Row, Stack, Card, Icon, Input } from '../ui';
 import type { AiSuggestionsPanelProps } from './types';
 import { useAiSuggestionsPanel } from './useAiSuggestionsPanel';
@@ -67,28 +67,37 @@ export function AiSuggestionsPanel({
             <Text variant="caption" tone="muted" style={styles.exploreHintStyle}>
               Explore
             </Text>
-            <div style={styles.exploreRowStyle}>
-              {categoriesLoading && (
-                <Text variant="caption" tone="subtle">Finding things to explore…</Text>
+            <div style={styles.exploreRowWrapStyle}>
+              <div style={styles.exploreRowStyle}>
+                {categoriesLoading && (
+                  <Text variant="caption" tone="subtle">Finding things to explore…</Text>
+                )}
+                {!categoriesLoading && categories.map((c) => (
+                  <button
+                    key={c.label}
+                    style={styles.exploreCardStyle}
+                    onClick={() => selectCategory(c.label, c.query)}
+                  >
+                    {c.photoUrl ? (
+                      <img src={c.photoUrl} alt={c.label} style={styles.exploreCardPhotoStyle} />
+                    ) : (
+                      <div style={styles.exploreCardPhotoPlaceholderStyle}>
+                        <Icon icon={ImageIcon} size="lg" />
+                      </div>
+                    )}
+                    <Text as="span" variant="caption" weight="semibold" style={styles.exploreCardLabelStyle}>
+                      {c.label}
+                    </Text>
+                  </button>
+                ))}
+              </div>
+              {!categoriesLoading && categories.length > 0 && (
+                <div style={styles.exploreScrollHintStyle}>
+                  <span style={styles.exploreScrollHintIconStyle}>
+                    <Icon icon={ChevronRight} size="sm" />
+                  </span>
+                </div>
               )}
-              {!categoriesLoading && categories.map((c) => (
-                <button
-                  key={c.label}
-                  style={styles.exploreCardStyle}
-                  onClick={() => selectCategory(c.label, c.query)}
-                >
-                  {c.photoUrl ? (
-                    <img src={c.photoUrl} alt={c.label} style={styles.exploreCardPhotoStyle} />
-                  ) : (
-                    <div style={styles.exploreCardPhotoPlaceholderStyle}>
-                      <Icon icon={ImageIcon} size="lg" />
-                    </div>
-                  )}
-                  <Text as="span" variant="caption" weight="semibold" style={styles.exploreCardLabelStyle}>
-                    {c.label}
-                  </Text>
-                </button>
-              ))}
             </div>
 
             <Text variant="caption" tone="muted" style={styles.searchHintStyle}>
