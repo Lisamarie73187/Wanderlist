@@ -7,7 +7,7 @@ import { checkTripAccess, isTripAccessError } from '../_lib/tripAccess.js';
 const GOOGLE_API_KEY = process.env.GOOGLE_PLACES_API_KEY!;
 const PLACES_BASE = 'https://places.googleapis.com/v1';
 const BIAS_RADIUS_METERS = 25000;
-const CATEGORY_COUNT = 5;
+const CATEGORY_COUNT = 4;
 
 const categoriesSchema = z.object({
   categories: z.array(
