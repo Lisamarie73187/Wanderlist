@@ -86,6 +86,63 @@ export const textStyle: React.CSSProperties = {
   wordBreak: 'break-word',
 };
 
+export const commentPhotoStyle: React.CSSProperties = {
+  display: 'block',
+  maxWidth: '220px',
+  maxHeight: '220px',
+  width: 'auto',
+  borderRadius: '10px',
+  marginTop: '6px',
+  objectFit: 'cover',
+};
+
+export const photoButtonStyle: React.CSSProperties = {
+  all: 'unset',
+  cursor: 'pointer',
+  display: 'inline-flex',
+  alignItems: 'center',
+  color: '#9ca3af',
+  padding: '4px',
+};
+
+export const draftPhotoPreviewWrapStyle: React.CSSProperties = {
+  position: 'relative',
+  display: 'inline-block',
+  marginTop: '4px',
+};
+
+export const draftPhotoPreviewStyle: React.CSSProperties = {
+  display: 'block',
+  maxWidth: '120px',
+  maxHeight: '120px',
+  borderRadius: '10px',
+  objectFit: 'cover',
+};
+
+export const removeDraftPhotoButtonStyle: React.CSSProperties = {
+  position: 'absolute',
+  top: '-6px',
+  right: '-6px',
+  width: '20px',
+  height: '20px',
+  borderRadius: '50%',
+  border: 'none',
+  background: '#1e1b4b',
+  color: '#fff',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  cursor: 'pointer',
+  padding: 0,
+};
+
+export const composerActionsRowStyle: React.CSSProperties = {
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: '8px',
+};
+
 export const actionsRowStyle: React.CSSProperties = {
   display: 'flex',
   gap: '12px',

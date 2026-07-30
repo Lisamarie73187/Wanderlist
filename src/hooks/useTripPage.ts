@@ -4,7 +4,7 @@ import { useTrip } from './useTrip';
 import { useAuth } from './useAuth';
 import { useComments } from './useComments';
 import { supabase } from '../lib/supabase';
-import { deleteTrip, renameTrip, setTripStartDate } from '../lib/tripMutations';
+import { deleteTrip, renameTrip, setTripDates } from '../lib/tripMutations';
 import type { Trip } from '../types';
 
 interface Member {
@@ -89,11 +89,19 @@ export const useTripPage = () => {
     return { slug: newSlug };
   };
 
-  const saveStartDate = async (tripId: string, nextDate: string | null): Promise<{ error: string } | null> => {
-    const saveErr = await setTripStartDate(tripId, nextDate);
+  const saveDates = async (
+    tripId: string,
+    nextStartDate: string | null,
+    nextEndDate: string | null,
+  ): Promise<{ error: string } | null> => {
+    const saveErr = await setTripDates(tripId, nextStartDate, nextEndDate);
     if (saveErr) return { error: saveErr };
 
-    setTrip((prev) => (prev ? { ...prev, startDate: nextDate ?? undefined } : prev));
+    setTrip((prev) => (prev ? {
+      ...prev,
+      startDate: nextStartDate ?? undefined,
+      endDate: nextEndDate ?? undefined,
+    } : prev));
     return null;
   };
 
@@ -114,7 +122,7 @@ export const useTripPage = () => {
     isOwner, canEdit, maxDay, readyToShow,
     members,
     comments, addComment, updateComment, deleteComment,
-    deletePlace, saveTripName, saveStartDate, removeTrip, logout,
+    deletePlace, saveTripName, saveDates, removeTrip, logout,
     navigate,
   };
 };

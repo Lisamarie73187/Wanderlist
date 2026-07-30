@@ -49,3 +49,14 @@ export const formatDayLabel = (startDate: string | undefined, day: number): stri
     day: 'numeric',
   });
 };
+
+/** Inclusive number of days between start and end date, or null if either is missing/invalid. */
+export const dayCountBetween = (startDate: string, endDate: string): number | null => {
+  const start = parseTripDate(startDate);
+  const end = parseTripDate(endDate);
+  if (!start || !end) return null;
+
+  const msPerDay = 24 * 60 * 60 * 1000;
+  const diff = Math.round((end.getTime() - start.getTime()) / msPerDay) + 1;
+  return diff > 0 ? diff : null;
+};

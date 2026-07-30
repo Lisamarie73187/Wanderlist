@@ -6,12 +6,12 @@ import { PlaceDrawer } from '../../components/PlaceDrawer';
 import { AddPlaceModal } from '../../components/AddPlaceModal';
 import { EditPlaceModal } from '../../components/EditPlaceModal';
 import { CollaboratorsPanel } from '../../components/CollaboratorsPanel';
+import { TripDatesModal } from '../../components/TripDatesModal';
 import { ShareButton } from '../../components/ShareButton';
 import { TripLayout } from '../../components/TripLayout';
 import { Map, SearchX, Menu, Wallet } from 'lucide-react';
 import { Page, Text, Icon } from '../../components/ui';
 import { useTripPage } from '../../hooks/useTripPage';
-import { parseTripDate } from '../../lib/tripDates';
 import type { Place } from '../../types';
 
 export function TripPage() {
@@ -21,7 +21,7 @@ export function TripPage() {
     isOwner, canEdit, maxDay, readyToShow,
     members,
     comments, addComment, updateComment, deleteComment,
-    deletePlace, saveTripName, saveStartDate, removeTrip, logout,
+    deletePlace, saveTripName, saveDates, removeTrip, logout,
     navigate,
   } = useTripPage();
 
@@ -32,6 +32,7 @@ export function TripPage() {
   const [showAddPlace, setShowAddPlace] = useState(false);
   const [editPlace, setEditPlace] = useState<Place | null>(null);
   const [showCollaborators, setShowCollaborators] = useState(false);
+  const [showTripDates, setShowTripDates] = useState(false);
   const [suggestDay, setSuggestDay] = useState<number | 'trip' | null>(null);
   const [activeLeftPanel, setActiveLeftPanel] = useState<'list' | 'budget'>('list');
 
@@ -66,26 +67,6 @@ export function TripPage() {
       return;
     }
     navigate(`/trip/${result.slug}`, { replace: true });
-  };
-
-  const handleSetStartDate = async () => {
-    if (!trip) return;
-
-    const entered = window.prompt(
-      'Trip start date (YYYY-MM-DD). Day 1 falls on this date. Leave blank to remove dates.',
-      trip.startDate ?? '',
-    );
-    if (entered === null) return;
-
-    const trimmed = entered.trim();
-
-    if (trimmed && !parseTripDate(trimmed)) {
-      window.alert('Please enter a valid date as YYYY-MM-DD, e.g. 2026-08-15');
-      return;
-    }
-
-    const result = await saveStartDate(trip.id, trimmed || null);
-    if (result) window.alert(result.error);
   };
 
   const handleDeleteTrip = async () => {
@@ -170,7 +151,7 @@ export function TripPage() {
             onDashboard={() => navigate('/dashboard')}
             onManageCollaborators={isOwner ? () => setShowCollaborators(true) : undefined}
             onRenameTrip={isOwner ? handleRenameTrip : undefined}
-            onSetStartDate={isOwner ? handleSetStartDate : undefined}
+            onSetStartDate={isOwner ? () => setShowTripDates(true) : undefined}
             onDeleteTrip={isOwner ? handleDeleteTrip : undefined}
             onReorder={setPlaces}
             shareButton={<ShareButton />}
@@ -204,7 +185,7 @@ export function TripPage() {
           onEdit={(p) => setEditPlace(p)}
           comments={drawerPlace ? comments.filter((c) => c.placeId === drawerPlace.id) : []}
           currentUserId={user?.id}
-          onAddComment={(body) => drawerPlace && user && addComment(drawerPlace.id, user.id, body)}
+          onAddComment={(body, photo) => drawerPlace && user && addComment(drawerPlace.id, user.id, body, photo)}
           onUpdateComment={updateComment}
           onDeleteComment={deleteComment}
         />
@@ -255,6 +236,13 @@ export function TripPage() {
         <CollaboratorsPanel
           tripId={trip.id}
           onClose={() => setShowCollaborators(false)}
+        />
+      )}
+      {showTripDates && isOwner && (
+        <TripDatesModal
+          trip={trip}
+          onClose={() => setShowTripDates(false)}
+          onSaveDates={saveDates}
         />
       )}
     </TripLayout>

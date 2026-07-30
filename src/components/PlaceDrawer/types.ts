@@ -8,7 +8,7 @@ export interface PlaceDrawerProps {
   isMobile?: boolean;
   comments?: Comment[];
   currentUserId?: string;
-  onAddComment?: (body: string) => void;
+  onAddComment?: (body: string, photo?: File) => void;
   onUpdateComment?: (id: string, body: string) => void;
   onDeleteComment?: (id: string) => void;
 }

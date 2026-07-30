@@ -29,7 +29,7 @@ export function ItineraryList({
   onLogout, onDashboard, onManageCollaborators, onRenameTrip, onSetStartDate, onDeleteTrip, shareButton, onReorder,
   onOpenBudget, onSaveTrip, onLogIn, isGuest = false, onSuggestPlaces,
 }: ItineraryListProps) {
-  const { days, byDay, dayLabel, legs, overnightLeg, handleDragEnd } = useItineraryList(places, onReorder, isGuest, trip.startDate);
+  const { days, byDay, dayLabel, legs, overnightLeg, handleDragEnd } = useItineraryList(places, onReorder, isGuest, trip.startDate, trip.endDate);
   const placeIds = places.map((p) => p.id);
   const { getRank, setRank, isLoggedIn } = useRankings(placeIds);
   const commentCountFor = (placeId: string) => comments?.filter((c) => c.placeId === placeId).length ?? 0;
@@ -103,7 +103,7 @@ export function ItineraryList({
                     )}
                     {onSetStartDate && (
                       <button style={menuItemStyle} onClick={() => { onSetStartDate(); setMenuOpen(false); }}>
-                        <Icon icon={Calendar} size="md" /> {trip.startDate ? 'Change Dates' : 'Set Start Date'}
+                        <Icon icon={Calendar} size="md" /> {trip.startDate ? 'Trip Dates' : 'Set Trip Dates'}
                       </button>
                     )}
                     {onDeleteTrip && (
@@ -147,7 +147,7 @@ export function ItineraryList({
 
         <DragDropContext onDragEnd={handleDragEnd}>
           {days.map((day, i) => {
-            const color = DAY_COLORS[i % DAY_COLORS.length];
+            const color = DAY_COLORS[(day - 1) % DAY_COLORS.length];
             const nightLeg = overnightLeg(day);
             return (
               <div key={day}>

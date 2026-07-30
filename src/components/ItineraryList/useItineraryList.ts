@@ -1,7 +1,7 @@
 import type { DropResult } from '@hello-pangea/dnd';
 import { supabase } from '../../lib/supabase';
 import { useDistances } from '../../hooks/useDistances';
-import { formatDayLabel } from '../../lib/tripDates';
+import { formatDayLabel, dayCountBetween } from '../../lib/tripDates';
 import type { Place } from '../../types';
 
 export const useItineraryList = (
@@ -9,8 +9,14 @@ export const useItineraryList = (
   onReorder: (places: Place[]) => void,
   isGuest = false,
   startDate?: string,
+  endDate?: string,
 ) => {
-  const days = Array.from(new Set(places.map((p) => p.day))).sort((a, b) => a - b);
+  const placeDays = new Set(places.map((p) => p.day));
+  const rangeDayCount = startDate && endDate ? dayCountBetween(startDate, endDate) : null;
+  if (rangeDayCount) {
+    for (let day = 1; day <= rangeDayCount; day += 1) placeDays.add(day);
+  }
+  const days = Array.from(placeDays).sort((a, b) => a - b);
   const dayLabel = (day: number) => formatDayLabel(startDate, day);
   const byDay = (day: number) => places.filter((p) => p.day === day).sort((a, b) => a.orderIndex - b.orderIndex);
   const legs = useDistances(places);

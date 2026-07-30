@@ -1,3 +1,6 @@
+import { useEffect, useRef, useState } from 'react';
+import { Image, X } from 'lucide-react';
+import { Icon } from '../ui';
 import { useCommentThread } from './useCommentThread';
 import type { CommentThreadProps } from './types';
 import type { Comment } from '../../types';
@@ -59,7 +62,10 @@ function CommentRow({ comment, isOwn, isEditing, editDraft, onEditDraftChange, o
           </div>
         ) : (
           <>
-            <p style={styles.textStyle}>{comment.body}</p>
+            {comment.body && <p style={styles.textStyle}>{comment.body}</p>}
+            {comment.photoUrl && (
+              <img src={comment.photoUrl} alt="" style={styles.commentPhotoStyle} />
+            )}
             {isOwn && (
               <div style={styles.actionsRowStyle}>
                 <button onClick={onStartEdit} style={styles.actionButtonStyle}>Edit</button>
@@ -75,9 +81,18 @@ function CommentRow({ comment, isOwn, isEditing, editDraft, onEditDraftChange, o
 
 export function CommentThread({ comments, currentUserId, onAdd, onUpdate, onDelete }: CommentThreadProps) {
   const {
-    draft, setDraft, submitDraft,
+    draft, setDraft, draftPhoto, setDraftPhoto, submitDraft,
     editingId, editDraft, setEditDraft, startEdit, cancelEdit, submitEdit,
   } = useCommentThread({ onAdd, onUpdate });
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [draftPhotoUrl, setDraftPhotoUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!draftPhoto) { setDraftPhotoUrl(null); return; }
+    const url = URL.createObjectURL(draftPhoto);
+    setDraftPhotoUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [draftPhoto]);
 
   return (
     <div>
@@ -123,11 +138,38 @@ export function CommentThread({ comments, currentUserId, onAdd, onUpdate, onDele
               style={styles.textareaStyle}
               rows={1}
             />
-            <div style={styles.composerFooterStyle}>
+            {draftPhotoUrl && (
+              <div style={styles.draftPhotoPreviewWrapStyle}>
+                <img src={draftPhotoUrl} alt="" style={styles.draftPhotoPreviewStyle} />
+                <button
+                  onClick={() => setDraftPhoto(null)}
+                  style={styles.removeDraftPhotoButtonStyle}
+                  aria-label="Remove photo"
+                >
+                  <Icon icon={X} size="sm" />
+                </button>
+              </div>
+            )}
+            <div style={styles.composerActionsRowStyle}>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                onChange={(e) => setDraftPhoto(e.target.files?.[0] ?? null)}
+                style={{ display: 'none' }}
+              />
+              <button
+                onClick={() => fileInputRef.current?.click()}
+                style={styles.photoButtonStyle}
+                aria-label="Attach a photo"
+                title="Attach a photo"
+              >
+                <Icon icon={Image} size="md" />
+              </button>
               <button
                 onClick={submitDraft}
-                disabled={!draft.trim()}
-                style={styles.getPostButtonStyle(!draft.trim())}
+                disabled={!draft.trim() && !draftPhoto}
+                style={styles.getPostButtonStyle(!draft.trim() && !draftPhoto)}
               >
                 Post
               </button>

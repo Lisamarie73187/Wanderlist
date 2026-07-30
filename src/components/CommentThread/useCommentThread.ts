@@ -3,14 +3,16 @@ import type { CommentThreadProps } from './types';
 
 export const useCommentThread = ({ onAdd, onUpdate }: Pick<CommentThreadProps, 'onAdd' | 'onUpdate'>) => {
   const [draft, setDraft] = useState('');
+  const [draftPhoto, setDraftPhoto] = useState<File | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editDraft, setEditDraft] = useState('');
 
   const submitDraft = () => {
     const trimmed = draft.trim();
-    if (!trimmed) return;
-    onAdd(trimmed);
+    if (!trimmed && !draftPhoto) return;
+    onAdd(trimmed, draftPhoto ?? undefined);
     setDraft('');
+    setDraftPhoto(null);
   };
 
   const startEdit = (id: string, body: string) => {
@@ -31,7 +33,7 @@ export const useCommentThread = ({ onAdd, onUpdate }: Pick<CommentThreadProps, '
   };
 
   return {
-    draft, setDraft, submitDraft,
+    draft, setDraft, draftPhoto, setDraftPhoto, submitDraft,
     editingId, editDraft, setEditDraft, startEdit, cancelEdit, submitEdit,
   };
 };

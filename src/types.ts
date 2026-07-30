@@ -6,6 +6,7 @@ export interface Trip {
   userId?: string;
   ownerEmail?: string;
   startDate?: string; // YYYY-MM-DD; day N === startDate + (N - 1)
+  endDate?: string; // YYYY-MM-DD; inclusive end of the trip
 }
 
 export interface Place {
@@ -70,4 +71,5 @@ export interface Comment {
   authorEmail: string;
   body: string;
   createdAt: string;
+  photoUrl?: string;
 }

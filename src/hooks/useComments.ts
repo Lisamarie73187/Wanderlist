@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
+import { uploadCommentPhoto } from '../lib/commentPhotos';
 import type { Comment } from '../types';
 
 interface Member {
@@ -14,6 +15,7 @@ interface CommentRow {
   author_id: string;
   body: string;
   created_at: string;
+  photo_url: string | null;
 }
 
 const rowToComment = (row: CommentRow, members: Member[]): Comment => {
@@ -26,6 +28,7 @@ const rowToComment = (row: CommentRow, members: Member[]): Comment => {
     authorEmail: member?.email ?? row.author_id,
     body: row.body,
     createdAt: row.created_at,
+    photoUrl: row.photo_url ?? undefined,
   };
 };
 
@@ -44,28 +47,39 @@ export const useComments = (tripId: string, members: Member[]) => {
       });
   }, [tripId, members]);
 
-  const addComment = (placeId: string, authorId: string, body: string) => {
+  const addComment = async (placeId: string, authorId: string, body: string, photo?: File) => {
+    const commentId = crypto.randomUUID();
     const optimistic: Comment = {
-      id: crypto.randomUUID(),
+      id: commentId,
       tripId,
       placeId,
       authorId,
       authorEmail: members.find((m) => m.user_id === authorId)?.email ?? authorId,
       body,
       createdAt: new Date().toISOString(),
+      photoUrl: photo ? URL.createObjectURL(photo) : undefined,
     };
     setComments((prev) => [...prev, optimistic]);
 
-    supabase.from('place_comments').insert({
+    const uploadResult = photo ? await uploadCommentPhoto(tripId, commentId, photo) : null;
+    if (uploadResult && 'error' in uploadResult) {
+      console.error('Comment photo upload failed:', uploadResult.error);
+    }
+    const resolvedPhotoUrl = uploadResult && 'url' in uploadResult ? uploadResult.url : null;
+
+    const { data: row, error: insertErr } = await supabase.from('place_comments').insert({
       trip_id: tripId,
       place_id: placeId,
       author_id: authorId,
       body,
-    }).select().single().then(({ data: row }) => {
-      if (row) {
-        setComments((prev) => prev.map((c) => c.id === optimistic.id ? rowToComment(row as CommentRow, members) : c));
-      }
-    });
+      photo_url: resolvedPhotoUrl,
+    }).select().single();
+
+    if (insertErr) console.error('Failed to save comment:', insertErr.message);
+
+    if (row) {
+      setComments((prev) => prev.map((c) => c.id === optimistic.id ? rowToComment(row as CommentRow, members) : c));
+    }
   };
 
   const updateComment = (id: string, body: string) => {
