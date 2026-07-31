@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { supabase } from '../lib/supabase';
 import { uploadCommentPhoto } from '../lib/commentPhotos';
 import type { Comment } from '../types';
@@ -18,23 +18,25 @@ interface CommentRow {
   photo_url: string | null;
 }
 
-const rowToComment = (row: CommentRow, members: Member[]): Comment => {
-  const member = members.find((m) => m.user_id === row.author_id);
-  return {
-    id: row.id,
-    tripId: row.trip_id,
-    placeId: row.place_id,
-    authorId: row.author_id,
-    authorEmail: member?.email ?? row.author_id,
-    body: row.body,
-    createdAt: row.created_at,
-    photoUrl: row.photo_url ?? undefined,
-  };
-};
+const rowToComment = (row: CommentRow): Comment => ({
+  id: row.id,
+  tripId: row.trip_id,
+  placeId: row.place_id,
+  authorId: row.author_id,
+  authorEmail: row.author_id,
+  body: row.body,
+  createdAt: row.created_at,
+  photoUrl: row.photo_url ?? undefined,
+});
 
 export const useComments = (tripId: string, members: Member[]) => {
   const [comments, setComments] = useState<Comment[]>([]);
 
+  // Fetches only when the trip changes. `members` is joined in at read time
+  // (below) instead of being a dependency here — re-running this on every
+  // `members` reference change would refetch and clobber optimistic
+  // mutations, since `members` gets a new array identity on unrelated
+  // trip-state updates in useTripPage.
   useEffect(() => {
     if (!tripId) return;
     supabase
@@ -43,9 +45,14 @@ export const useComments = (tripId: string, members: Member[]) => {
       .eq('trip_id', tripId)
       .order('created_at', { ascending: true })
       .then(({ data }) => {
-        if (data) setComments((data as CommentRow[]).map((r) => rowToComment(r, members)));
+        if (data) setComments((data as CommentRow[]).map(rowToComment));
       });
-  }, [tripId, members]);
+  }, [tripId]);
+
+  const commentsWithAuthors = useMemo(() => comments.map((c) => {
+    const member = members.find((m) => m.user_id === c.authorId);
+    return member ? { ...c, authorEmail: member.email } : c;
+  }), [comments, members]);
 
   const addComment = async (placeId: string, authorId: string, body: string, photo?: File) => {
     const commentId = crypto.randomUUID();
@@ -54,7 +61,7 @@ export const useComments = (tripId: string, members: Member[]) => {
       tripId,
       placeId,
       authorId,
-      authorEmail: members.find((m) => m.user_id === authorId)?.email ?? authorId,
+      authorEmail: authorId,
       body,
       createdAt: new Date().toISOString(),
       photoUrl: photo ? URL.createObjectURL(photo) : undefined,
@@ -78,19 +85,23 @@ export const useComments = (tripId: string, members: Member[]) => {
     if (insertErr) console.error('Failed to save comment:', insertErr.message);
 
     if (row) {
-      setComments((prev) => prev.map((c) => c.id === optimistic.id ? rowToComment(row as CommentRow, members) : c));
+      setComments((prev) => prev.map((c) => c.id === optimistic.id ? rowToComment(row as CommentRow) : c));
     }
   };
 
   const updateComment = (id: string, body: string) => {
     setComments((prev) => prev.map((c) => c.id === id ? { ...c, body } : c));
-    supabase.from('place_comments').update({ body }).eq('id', id);
+    supabase.from('place_comments').update({ body }).eq('id', id).then(({ error }) => {
+      if (error) console.error('Failed to update comment:', error.message);
+    });
   };
 
   const deleteComment = (id: string) => {
     setComments((prev) => prev.filter((c) => c.id !== id));
-    supabase.from('place_comments').delete().eq('id', id);
+    supabase.from('place_comments').delete().eq('id', id).then(({ error }) => {
+      if (error) console.error('Failed to delete comment:', error.message);
+    });
   };
 
-  return { comments, addComment, updateComment, deleteComment };
+  return { comments: commentsWithAuthors, addComment, updateComment, deleteComment };
 };
