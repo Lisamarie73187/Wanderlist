@@ -147,7 +147,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
 
     const { object } = await generateObject({
-      model: 'anthropic/claude-sonnet-5',
+      model: 'anthropic/claude-haiku-4.5',
       schema: suggestionSchema,
       prompt: `You are helping plan a trip. The user asked for: "${query.trim()}"
 

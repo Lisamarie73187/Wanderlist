@@ -78,7 +78,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   try {
     const { object } = await generateObject({
-      model: 'anthropic/claude-sonnet-5',
+      model: 'anthropic/claude-haiku-4.5',
       schema: categoriesSchema,
       prompt: `You are helping plan a trip. Here are the places already on the itinerary:
 ${placeRows.map((p) => `- ${p.name} (${p.category ?? 'Place'}) at ${p.address}`).join('\n')}
