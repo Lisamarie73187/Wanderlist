@@ -1,73 +1,66 @@
-# React + TypeScript + Vite
+# WanderList
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A collaborative travel itinerary planner. Build a day-by-day trip on a map, add places from Google, share it with friends, and plan the budget together.
 
-Currently, two official plugins are available:
+**Live demo:** _add your Vercel URL here_
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+<!-- Add a screenshot or GIF: ![WanderList](docs/demo.gif) -->
 
-## React Compiler
+## Features
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Try it without an account.** Guests can build a trip locally, then save it by signing up.
+- **Day-by-day itinerary** with drag-and-drop reordering across days.
+- **Interactive map** (Mapbox) with route lines and driving times between stops.
+- **Place search** via Google Places: photos, hours, ratings and websites.
+- **Collaboration.** Invite people by email; owners and collaborators have different permissions.
+- **Comments with photos** on each place.
+- **Shared budget** with expense splitting.
+- **AI place suggestions** per day or for the whole trip.
 
-## Expanding the ESLint configuration
+## Tech stack
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+React 19, TypeScript (strict), Vite, Supabase (Postgres, Auth, Storage), Mapbox GL, Google Places API, Vercel (hosting + serverless functions), Vitest.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## Architecture highlights
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+- **Optimistic updates, no refetching.** Mutations update React state immediately and persist in the background. State lives in `useState`/hooks plus a small context; there is deliberately no Redux/Zustand/TanStack Query.
+- **Security at the database.** Access rules are enforced with Postgres Row Level Security, not duplicated in the client. The service-role key exists only in `api/` serverless functions (used for collaborator invites) and is never bundled for the browser.
+- **Design system.** UI primitives in `src/components/ui/` (Text, Stack, Card, Field, Button, ...) are driven by CSS custom-property tokens. `/styleguide` renders every primitive and variant.
+- **Shared trip shell.** `TripLayout` + `useTripView` power both the guest and the signed-in trip pages, so the two share one split-pane layout and one set of selection/modal logic.
+- **Code splitting** at the route level.
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```
+src/
+  components/   feature components (own folder: index, styles, types, hook) and ui/ primitives
+  hooks/        data fetching and shared state (useTrip, useTripView, useComments, ...)
+  pages/        route-level screens
+  lib/          singleton clients (Supabase, Places)
+api/            Vercel functions that need the service-role key
+supabase/       SQL migrations
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## Getting started
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
+cp .env.example .env.local   # then fill in the values below
+npm run dev                  # http://localhost:5173
 ```
+
+| Variable | Purpose |
+|---|---|
+| `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` | Supabase client (browser) |
+| `VITE_MAPBOX_TOKEN` | Map and directions |
+| `VITE_GOOGLE_PLACES_API_KEY` | Place search |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | API routes only (production / `vercel dev`) |
+
+Apply database migrations with `supabase db push`.
+
+## Scripts
+
+| Command | |
+|---|---|
+| `npm run dev` | Dev server |
+| `npm run build` | Type-check and production build |
+| `npm test` | Unit tests (Vitest) |
+| `npm run lint` | ESLint |

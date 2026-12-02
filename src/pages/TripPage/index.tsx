@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { ItineraryList } from '../../components/ItineraryList';
 import { BudgetPanel } from '../../components/BudgetPanel';
 import { MapView } from '../../components/MapView';
@@ -12,45 +12,28 @@ import { TripLayout } from '../../components/TripLayout';
 import { Map, SearchX, Menu, Wallet } from 'lucide-react';
 import { Page, Text, Icon } from '../../components/ui';
 import { useTripPage } from '../../hooks/useTripPage';
-import type { Place } from '../../types';
+import { useTripView } from '../../hooks/useTripView';
+import { TripViewProvider } from '../../hooks/TripViewContext';
 
 export function TripPage() {
   const {
     user, trip, places, setPlaces,
     error,
-    isOwner, canEdit, maxDay, readyToShow,
+    isOwner, canEdit, readyToShow,
     members,
     comments, addComment, updateComment, deleteComment,
     deletePlace, saveTripName, saveDates, removeTrip, logout,
     navigate,
   } = useTripPage();
 
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [drawerPlace, setDrawerPlace] = useState<Place | null>(null);
+  const view = useTripView({ places, setPlaces, removePlace: deletePlace });
+
   const [mobileView, setMobileView] = useState<'list' | 'map' | 'budget'>('list');
-  const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
-  const [showAddPlace, setShowAddPlace] = useState(false);
-  const [editPlace, setEditPlace] = useState<Place | null>(null);
   const [showCollaborators, setShowCollaborators] = useState(false);
   const [showTripDates, setShowTripDates] = useState(false);
   const [suggestDay, setSuggestDay] = useState<number | 'trip' | null>(null);
   const [activeLeftPanel, setActiveLeftPanel] = useState<'list' | 'budget'>('list');
-
-  useEffect(() => {
-    const handler = () => setIsMobile(window.innerWidth <= 768);
-    window.addEventListener('resize', handler);
-    return () => window.removeEventListener('resize', handler);
-  }, []);
-
-  const handleSelectPlace = (place: Place) => {
-    setSelectedId(place.id === selectedId ? null : place.id);
-    setDrawerPlace(place);
-  };
-
-  const handleDelete = async (place: Place) => {
-    if (!window.confirm(`Remove "${place.name}" from this itinerary?`)) return;
-    await deletePlace(place.id);
-  };
+  const { isMobile } = view;
 
   const handleRenameTrip = async () => {
     if (!trip) return;
@@ -85,14 +68,6 @@ export function TripPage() {
     navigate('/dashboard');
   };
 
-  const handlePlaceAdded = (place: Place) => {
-    setPlaces((prev) => [...prev, place]);
-  };
-
-  const handlePlaceSaved = (updated: Place) => {
-    setPlaces((prev) => prev.map((p) => p.id === updated.id ? updated : p));
-  };
-
   if (!readyToShow) {
     return (
       <Page align="center">
@@ -120,6 +95,7 @@ export function TripPage() {
   const showMap = !isMobile || mobileView === 'map';
 
   return (
+    <TripViewProvider value={view.viewContext}>
     <TripLayout
       isMobile={isMobile}
       showLeftPanel={showLeftPanel}
@@ -141,12 +117,8 @@ export function TripPage() {
             trip={trip}
             places={places}
             comments={comments}
-            selectedId={selectedId}
-            onSelect={handleSelectPlace}
             isOwner={canEdit}
-            onAddPlace={() => setShowAddPlace(true)}
-            onEditPlace={(p) => setEditPlace(p)}
-            onDeletePlace={handleDelete}
+            onAddPlace={view.openAddPlace}
             onLogout={logout}
             onDashboard={() => navigate('/dashboard')}
             onManageCollaborators={isOwner ? () => setShowCollaborators(true) : undefined}
@@ -166,26 +138,26 @@ export function TripPage() {
       mapView={
         <MapView
           places={places}
-          selectedId={selectedId}
-          onSelect={handleSelectPlace}
+          selectedId={view.selectedId}
+          onSelect={view.viewContext.onSelectPlace}
           visible={!isMobile || mobileView === 'map'}
           tripId={trip.id}
           userId={user?.id}
           suggestDay={suggestDay}
           onOpenSuggestions={canEdit ? () => setSuggestDay('trip') : undefined}
           onCloseSuggestions={() => setSuggestDay(null)}
-          onSuggestionAdded={handlePlaceAdded}
+          onSuggestionAdded={view.handlePlaceAdded}
         />
       }
       placeDrawer={
         <PlaceDrawer
-          place={drawerPlace}
-          onClose={() => { setDrawerPlace(null); setSelectedId(null); }}
+          place={view.drawerPlace}
+          onClose={view.closeDrawer}
           isEditMode={canEdit}
-          onEdit={(p) => setEditPlace(p)}
-          comments={drawerPlace ? comments.filter((c) => c.placeId === drawerPlace.id) : []}
+          onEdit={view.openEditPlace}
+          comments={view.drawerPlace ? comments.filter((c) => c.placeId === view.drawerPlace!.id) : []}
           currentUserId={user?.id}
-          onAddComment={(body, photo) => drawerPlace && user && addComment(drawerPlace.id, user.id, body, photo)}
+          onAddComment={(body, photo) => view.drawerPlace && user && addComment(view.drawerPlace.id, user.id, body, photo)}
           onUpdateComment={updateComment}
           onDeleteComment={deleteComment}
         />
@@ -214,22 +186,22 @@ export function TripPage() {
         }] : []),
       ]}
     >
-      {showAddPlace && user && (
+      {view.showAddPlace && user && (
         <AddPlaceModal
           tripId={trip.id}
           userId={user.id}
           places={places}
-          maxDay={maxDay}
-          onClose={() => setShowAddPlace(false)}
-          onAdded={handlePlaceAdded}
+          maxDay={view.maxDay}
+          onClose={view.closeAddPlace}
+          onAdded={view.handlePlaceAdded}
         />
       )}
-      {editPlace && (
+      {view.editPlace && (
         <EditPlaceModal
-          place={editPlace}
-          maxDay={maxDay}
-          onClose={() => setEditPlace(null)}
-          onSaved={handlePlaceSaved}
+          place={view.editPlace}
+          maxDay={view.maxDay}
+          onClose={view.closeEditPlace}
+          onSaved={view.handlePlaceSaved}
         />
       )}
       {showCollaborators && isOwner && (
@@ -246,5 +218,6 @@ export function TripPage() {
         />
       )}
     </TripLayout>
+    </TripViewProvider>
   );
 }

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ItineraryList } from '../../components/ItineraryList';
 import { MapView } from '../../components/MapView';
@@ -11,66 +11,38 @@ import { TripLayout } from '../../components/TripLayout';
 import { Menu, Map } from 'lucide-react';
 import { Icon } from '../../components/ui';
 import { useGuestTrip } from '../../hooks/useGuestTrip';
-import type { Place } from '../../types';
+import { useTripView } from '../../hooks/useTripView';
+import { TripViewProvider } from '../../hooks/TripViewContext';
 
 export function GuestTripPage() {
   const navigate = useNavigate();
   const { trip, places, setPlaces } = useGuestTrip();
+  const view = useTripView({
+    places,
+    setPlaces,
+    removePlace: (id) => setPlaces((prev) => prev.filter((p) => p.id !== id)),
+  });
 
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [drawerPlace, setDrawerPlace] = useState<Place | null>(null);
   const [mobileView, setMobileView] = useState<'list' | 'map'>('list');
-  const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
-  const [showAddPlace, setShowAddPlace] = useState(false);
-  const [editPlace, setEditPlace] = useState<Place | null>(null);
   const [showSaveTrip, setShowSaveTrip] = useState(false);
   const [showLogIn, setShowLogIn] = useState(false);
 
-  useEffect(() => {
-    const handler = () => setIsMobile(window.innerWidth <= 768);
-    window.addEventListener('resize', handler);
-    return () => window.removeEventListener('resize', handler);
-  }, []);
-
-  const maxDay = places.length > 0 ? Math.max(...places.map((p) => p.day)) : 3;
-
-  const handleSelectPlace = (place: Place) => {
-    setSelectedId(place.id === selectedId ? null : place.id);
-    setDrawerPlace(place);
-  };
-
-  const handleDelete = (place: Place) => {
-    if (!window.confirm(`Remove "${place.name}" from this itinerary?`)) return;
-    setPlaces((prev) => prev.filter((p) => p.id !== place.id));
-  };
-
-  const handlePlaceAdded = (place: Place) => {
-    setPlaces((prev) => [...prev, place]);
-  };
-
-  const handlePlaceSaved = (updated: Place) => {
-    setPlaces((prev) => prev.map((p) => p.id === updated.id ? updated : p));
-  };
-
-  const showLeftPanel = !isMobile || mobileView === 'list';
-  const showMap = !isMobile || mobileView === 'map';
+  const showLeftPanel = !view.isMobile || mobileView === 'list';
+  const showMap = !view.isMobile || mobileView === 'map';
 
   return (
+    <TripViewProvider value={view.viewContext}>
     <TripLayout
-      isMobile={isMobile}
+      isMobile={view.isMobile}
       showLeftPanel={showLeftPanel}
       showMap={showMap}
       leftPanel={
         <ItineraryList
           trip={trip}
           places={places}
-          selectedId={selectedId}
-          onSelect={handleSelectPlace}
           isOwner
           isGuest
-          onAddPlace={() => setShowAddPlace(true)}
-          onEditPlace={(p) => setEditPlace(p)}
-          onDeletePlace={handleDelete}
+          onAddPlace={view.openAddPlace}
           onReorder={setPlaces}
           onSaveTrip={() => setShowSaveTrip(true)}
           onLogIn={() => setShowLogIn(true)}
@@ -80,17 +52,17 @@ export function GuestTripPage() {
       mapView={
         <MapView
           places={places}
-          selectedId={selectedId}
-          onSelect={handleSelectPlace}
-          visible={!isMobile || mobileView === 'map'}
+          selectedId={view.selectedId}
+          onSelect={view.viewContext.onSelectPlace}
+          visible={showMap}
         />
       }
       placeDrawer={
         <PlaceDrawer
-          place={drawerPlace}
-          onClose={() => { setDrawerPlace(null); setSelectedId(null); }}
+          place={view.drawerPlace}
+          onClose={view.closeDrawer}
           isEditMode
-          onEdit={(p) => setEditPlace(p)}
+          onEdit={view.openEditPlace}
         />
       }
       navButtons={[
@@ -110,23 +82,23 @@ export function GuestTripPage() {
         },
       ]}
     >
-      {showAddPlace && (
+      {view.showAddPlace && (
         <AddPlaceModal
           tripId={null}
           userId={null}
           places={places}
-          maxDay={maxDay}
-          onClose={() => setShowAddPlace(false)}
-          onAdded={handlePlaceAdded}
+          maxDay={view.maxDay}
+          onClose={view.closeAddPlace}
+          onAdded={view.handlePlaceAdded}
         />
       )}
-      {editPlace && (
+      {view.editPlace && (
         <EditPlaceModal
-          place={editPlace}
-          maxDay={maxDay}
+          place={view.editPlace}
+          maxDay={view.maxDay}
           isGuest
-          onClose={() => setEditPlace(null)}
-          onSaved={handlePlaceSaved}
+          onClose={view.closeEditPlace}
+          onSaved={view.handlePlaceSaved}
         />
       )}
       {showSaveTrip && (
@@ -138,5 +110,6 @@ export function GuestTripPage() {
       )}
       {showLogIn && <LogInModal onClose={() => setShowLogIn(false)} />}
     </TripLayout>
+    </TripViewProvider>
   );
 }

@@ -24,8 +24,8 @@ import {
 } from './styles';
 
 export function ItineraryList({
-  trip, places, comments, selectedId, onSelect,
-  isOwner, onAddPlace, onEditPlace, onDeletePlace,
+  trip, places, comments,
+  isOwner, onAddPlace,
   onLogout, onDashboard, onManageCollaborators, onRenameTrip, onSetStartDate, onDeleteTrip, shareButton, onReorder,
   onOpenBudget, onSaveTrip, onLogIn, isGuest = false, onSuggestPlaces,
 }: ItineraryListProps) {
@@ -175,6 +175,18 @@ export function ItineraryList({
                       {byDay(day).map((place, idx, dayArr) => {
                         const nextPlace = dayArr[idx + 1];
                         const leg = nextPlace ? legs[`${place.id}-${nextPlace.id}`] : null;
+                        const card = (
+                          <PlaceCard
+                            place={place}
+                            index={idx}
+                            accentColor={color}
+                            getRank={getRank}
+                            setRank={setRank}
+                            isLoggedIn={isLoggedIn}
+                            isEditMode={isOwner}
+                            commentCount={commentCountFor(place.id)}
+                          />
+                        );
                         return (
                           <div key={place.id}>
                             {isOwner ? (
@@ -192,39 +204,11 @@ export function ItineraryList({
                                     >
                                       <span style={dragHandleIconStyle}><Icon icon={GripVertical} /></span>
                                     </div>
-                                    <PlaceCard
-                                      place={place}
-                                      index={idx}
-                                      isSelected={selectedId === place.id}
-                                      onSelect={onSelect}
-                                      accentColor={color}
-                                      getRank={getRank}
-                                      setRank={setRank}
-                                      isLoggedIn={isLoggedIn}
-                                      isEditMode={isOwner}
-                                      onEdit={onEditPlace}
-                                      onDelete={onDeletePlace}
-                                      commentCount={commentCountFor(place.id)}
-                                    />
+                                    {card}
                                   </div>
                                 )}
                               </Draggable>
-                            ) : (
-                              <PlaceCard
-                                place={place}
-                                index={idx}
-                                isSelected={selectedId === place.id}
-                                onSelect={onSelect}
-                                accentColor={color}
-                                getRank={getRank}
-                                setRank={setRank}
-                                isLoggedIn={isLoggedIn}
-                                isEditMode={false}
-                                onEdit={onEditPlace}
-                                onDelete={onDeletePlace}
-                                commentCount={commentCountFor(place.id)}
-                              />
-                            )}
+                            ) : card}
                             {leg && (
                               <div style={legConnectorStyle}>
                                 <div style={{ ...legLineStyle, background: color, opacity: 0.3 }} />

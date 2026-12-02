@@ -4,12 +4,8 @@ export interface ItineraryListProps {
   trip: Trip;
   places: Place[];
   comments?: Comment[];
-  selectedId: string | null;
-  onSelect: (place: Place) => void;
   isOwner: boolean;
   onAddPlace: () => void;
-  onEditPlace: (place: Place) => void;
-  onDeletePlace: (place: Place) => void;
   onLogout?: () => void;
   onDashboard?: () => void;
   onManageCollaborators?: () => void;

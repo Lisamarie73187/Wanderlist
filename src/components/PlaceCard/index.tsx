@@ -1,6 +1,7 @@
 import { Pencil, Trash2, ArrowRight, Phone, MessageCircle } from 'lucide-react';
 import type { PlaceCardProps } from './types';
 import { usePlaceCard, RANK_LABELS, type Rank } from './usePlaceCard';
+import { useTripViewContext } from '../../hooks/TripViewContext';
 import { usePlaceImage } from '../../hooks/usePlaceImage';
 import { Icon, StarRating } from '../ui';
 import {
@@ -15,12 +16,14 @@ import {
   commentChipStyle,
 } from './styles';
 
-export function PlaceCard({ place, isSelected, onSelect, index, accentColor, getRank, setRank, isLoggedIn, isEditMode, onEdit, onDelete, commentCount }: PlaceCardProps) {
+export function PlaceCard({ place, index, accentColor, getRank, setRank, isLoggedIn, isEditMode, commentCount }: PlaceCardProps) {
+  const { selectedId, onSelectPlace, onEditPlace, onDeletePlace } = useTripViewContext();
+  const isSelected = selectedId === place.id;
   const { categoryColors, currentRank, handleRank } = usePlaceCard({ place, getRank, setRank });
   const { src: photoSrc, handleError: onPhotoError } = usePlaceImage(place);
 
   return (
-    <div onClick={() => onSelect(place)} style={getCardStyle(isSelected, accentColor)}>
+    <div onClick={() => onSelectPlace(place)} style={getCardStyle(isSelected, accentColor)}>
       {photoSrc && (
         <div style={photoWrapperStyle}>
           <img src={photoSrc} alt={place.name} style={photoStyle} onError={onPhotoError} />
@@ -41,13 +44,13 @@ export function PlaceCard({ place, isSelected, onSelect, index, accentColor, get
             {isEditMode && (
               <>
                 <button
-                  onClick={(e) => { e.stopPropagation(); onEdit?.(place); }}
+                  onClick={(e) => { e.stopPropagation(); onEditPlace(place); }}
                   title="Edit"
                   aria-label="Edit"
                   style={editButtonStyle}
                 ><Icon icon={Pencil} size="sm" /></button>
                 <button
-                  onClick={(e) => { e.stopPropagation(); onDelete?.(place); }}
+                  onClick={(e) => { e.stopPropagation(); onDeletePlace(place); }}
                   title="Remove"
                   aria-label="Remove"
                   style={deleteButtonStyle}
@@ -93,7 +96,7 @@ export function PlaceCard({ place, isSelected, onSelect, index, accentColor, get
 
         {!!commentCount && (
           <button
-            onClick={(e) => { e.stopPropagation(); onSelect(place); }}
+            onClick={(e) => { e.stopPropagation(); onSelectPlace(place); }}
             style={commentChipStyle}
           >
             <Icon icon={MessageCircle} size="sm" /> {commentCount}

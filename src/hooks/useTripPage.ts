@@ -73,7 +73,6 @@ export const useTripPage = () => {
   const { comments, addComment, updateComment, deleteComment } = useComments(trip?.id ?? '', members);
 
   const canEdit = isOwner || isCollaborator;
-  const maxDay = places.length > 0 ? Math.max(...places.map((p) => p.day)) : 3;
   const readyToShow = !authLoading && !loading && (isOwner || collaboratorChecked);
 
   const deletePlace = async (placeId: string) => {
@@ -119,7 +118,7 @@ export const useTripPage = () => {
   return {
     user, trip, places, setPlaces,
     loading, error, authLoading,
-    isOwner, canEdit, maxDay, readyToShow,
+    isOwner, canEdit, readyToShow,
     members,
     comments, addComment, updateComment, deleteComment,
     deletePlace, saveTripName, saveDates, removeTrip, logout,
