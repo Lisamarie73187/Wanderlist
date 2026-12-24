@@ -2,8 +2,6 @@
 
 A collaborative travel itinerary planner. Build a day-by-day trip on a map, add places from Google, share it with friends, and plan the budget together.
 
-**Live demo:** _add your Vercel URL here_
-
 <!-- Add a screenshot or GIF: ![WanderList](docs/demo.gif) -->
 
 ## Features
